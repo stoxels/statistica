@@ -7,6 +7,7 @@ const farFrom = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * SQ), within = (A, 
 // Guardians that are beaten stay beaten, also after closing the page (kept in this browser). Picking one in the list below the picture brings it back
 const AWAKE = new Set(); try { for (const k of JSON.parse(localStorage.getItem('statistica-guardians') || '[]')) AWAKE.add(k); } catch { /* no storage: only for this visit */ }
 function keepAwake() { try { localStorage.setItem('statistica-guardians', JSON.stringify([...AWAKE])); } catch { /* the same */ } }
+const OFF9 = new Set(); // things of the land that a fight has taken away for the moment (off: their name)
 let fight = null, quake = 0, sore = 0, gloom = 1, flash = 0; const kick = { x: 0, y: 0, t: 0 };
 const tint = (a, b, k) => { const n = 256 - k; return (255 << 24 | ((a >>> 16 & 255) * n + (b >>> 16 & 255) * k >> 8) << 16 | ((a >>> 8 & 255) * n + (b >>> 8 & 255) * k >> 8) << 8 | (a & 255) * n + (b & 255) * k >> 8) >>> 0; };
 // pictures for the fights are drawn once, when somebody first comes near

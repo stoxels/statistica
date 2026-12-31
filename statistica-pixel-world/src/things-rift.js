@@ -27,11 +27,40 @@ const scope5 = [limb(V(0, 15, 0), V(-6, 0, 4), .8, .7, C.wood), limb(V(0, 15, 0)
 const dish = [box(0, 1.5, 0, 6, 2, 6, K.slate, { rd: .6 }), limb(V(0, 0, 0), V(0, 20, 0), 1.6, 1.2, K.slate), ball(0, 26, 2, [10, 9, 5], K.ash, { cut: (x, y, z) => 7 - Math.hypot(x * .9, y - 26, z - 9) }), limb(V(0, 26, 2), V(3, 28, 13), .6, .5, K.slate), ball(3, 28, 13, 1.4, K.vio.slice(2), { e: 1 })];
 // ---------------------------------------------------------------- animals, monsters, bosses, plants
 // The Puddle and The Dancer are the two trial bosses of this world in the game
-const AREAS = []; // bosses do not wander: each gets an area of its own (areas.js, fights.js)
+// The Lodestone is the guardian of Stoxel 10. bare: nothing from outside grows here
+// SCRAP9, what sticks in the ground: kind, angle, distance. Free are the ways in (west, south-east) and the way to the cave (south)
+// scraps: where every piece lies, measured from the middle; the fight (fights-lodestone.js) tears them out
+const SCRAP9 = [['sword', -2.86, 1.1], ['shield', -2.62, 1.2], ['pike', -2.42, 1.12], ['chain', -2.2, 1.22], ['sword', -1.98, 1.1], ['sword', -1.14, 1.12], ['chain', -.86, 1.2], ['pike', -.62, 1.14], ['wheel', -.4, 1.24], ['sword', -.2, 1.12], ['shield', .02, 1.2], ['pike', .2, 1.12], ['wheel', .98, 1.2], ['sword', 1.16, 1.1], ['chain', 1.98, 1.24], ['sword', 2.14, 1.1], ['shield', 2.32, 1.22], ['pike', 2.5, 1.12], ['wheel', 2.72, 1.24]];
+const AREAS = [{ boss: 'boss_lodestone0', guard: '10', play: 'lodestone', start: .8, bare: 1.1, scraps: SCRAP9.map(([, t, E]) => [Math.round(Math.cos(t) * E * MAGNET9.a), Math.round(Math.sin(t) * E * MAGNET9.b)]), ...MAGNET9, visit: [1950, 3445] }];
+// ---------------------------------------------------------------- scrap iron around The Lodestone. Everything leans towards it: (u, w) is the direction to it, w = towards the viewer
+const RUST9 = R('#2c1612 #54281c #84442a #ac6638 #cc9058'), WOOD9 = R('#2e1c16 #4c3022 #6e4a30 #926a44'), LEATH9 = R('#2c1820 #4a2a30 #6c4040');
+const hoop9 = (c, r, th, u, v, mat, n = 14, a0 = 0, a1 = TAU) => Array.from({ length: n }, (_, i) => { const at9 = k => { const a = lerp(a0, a1, k / n); return V(c[0] + u[0] * Math.cos(a) * r + v[0] * Math.sin(a) * r, c[1] + u[1] * Math.cos(a) * r + v[1] * Math.sin(a) * r, c[2] + u[2] * Math.cos(a) * r + v[2] * Math.sin(a) * r); }; return limb(at9(i), at9(i + 1), th, th, mat); });
+const lean9 = (u, w, l, y0 = 0) => k => V(u * l * k, y0 + Math.sqrt(1 - l * l) * k, w * l * k); // a point k along something that leans by l
+const sword9 = (u, w, l = .55) => { const p = lean9(u, w, l), d = p(1), q = Math.hypot(d[0], d[1]), nx = -d[1] / q, ny = d[0] / q, to = (k, s) => { const c = p(k); return V(c[0] + nx * s, c[1] + ny * s, c[2]); }, blade = IRON9.slice(2); return [limb(to(-2, -1.3), to(24, -1.7), 1.2, 1.2, blade), limb(to(-2, 1.3), to(24, 1.7), 1.2, 1.2, blade), limb(p(-2), p(24), 1, 1, IRON9.slice(1)), limb(to(25.4, -7.5), to(25.4, 7.5), 1.7, 1.7, K.gold), limb(p(26), p(34), 1.6, 1.5, LEATH9), ball(...p(36), 2.5, K.gold)]; };
+const pike9 = (u, w) => { const p = lean9(u, w, .62); return [limb(p(-2), p(40), 1, 1, WOOD9), limb(p(40), p(43), 2.6, 2.6, IRON9), limb(p(43), p(52), 2.4, .3, IRON9)]; };
+const wheel9 = (u, w) => { const v = [u * .5, .86, w * .5], a = [1, 0, 0], c = [v[0] * 13, 12.6, v[2] * 13]; return [...hoop9(c, 13, 1.7, a, v, RUST9, 18), ...[0, 1, 2, 3].map(i => { const t = i / 4 * Math.PI, f = s => V(c[0] + s * (a[0] * Math.cos(t) + v[0] * Math.sin(t)) * 12, c[1] + s * v[1] * Math.sin(t) * 12, c[2] + s * v[2] * Math.sin(t) * 12); return limb(f(-1), f(1), .9, .9, WOOD9); }), ball(c[0], c[1], c[2] + .6, 2.8, IRON9)]; };
+const shield9 = (u, w) => [ball(u * 5, 10, w * 5, [10.4, 11.4, 2.6], POLE9[u > 0 ? 0 : 1].slice(0, 4), { p: (x, y, z) => { const d = Math.hypot(x - u * 5, (y - 10) * .92); return d > 8.4 ? IRON9.slice(2) : Math.abs(x - u * 5) < 1.2 || Math.abs(y - 10) < 1.2 ? IRON9.slice(3) : null; } }), ball(u * 5, 10, w * 5 + 2.4, 2.4, IRON9.slice(2))];
+// an iron ball on a chain: it is pulled so hard that the chain stands in the air
+const chain9 = (u, w) => { const p = k => V(u * 5.4 * k, 1 + 4.4 * k - .13 * k * k, w * 5.4 * k); return [cone(0, 3, 5, 3.6, .5, RUST9), ...Array.from({ length: 7 }, (_, i) => { const a = p(i), b = p(i + 1); return i & 1 ? limb(a, b, 1, 1, IRON9.slice(1)) : limb(a, b, 1.9, 1.9, IRON9); }), ball(...p(8.2), 6.2, IRON9)]; };
+const anvil9 = [box(0, 2, 0, 7.4, 2, 5, IRON9, { rd: .6 }), box(0, 7, 0, 4, 4, 3.2, IRON9, { rd: .8 }), box(0, 12.6, 0, 9, 3, 4.6, IRON9, { rd: .6 }), limb(V(8, 13, 0), V(17, 13.6, 0), 2.6, .5, IRON9)];
+const shoe9 = [...hoop9([0, 0, 0], 7, 2, [1, 0, 0], [0, 1, 0], IRON9, 12, -.7, Math.PI + .7)], gear9 = [...hoop9([0, 0, 0], 6.4, 2.2, [1, 0, 0], [0, 1, .2], RUST9, 14), ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * TAU; return limb(V(Math.cos(a) * 7, Math.sin(a) * 7, 0), V(Math.cos(a) * 10.4, Math.sin(a) * 10.4, 0), 1.7, 1.5, RUST9); })], helm9 = [ball(0, 0, 0, [7, 7.6, 7], IRON9, { cut: (x, y) => -6 - y, p: (x, y, z) => z > 2 && (Math.abs(y + .6) < 1 && Math.abs(x) < 5 || Math.abs(x) < .8 && y < 0) ? K.hole.slice(0, 1) : Math.abs(x) < .8 ? K.gold : null })];
+const flat9 = a => { const c = Math.cos(a), s = Math.sin(a), p = k => V(c * k, s * k, 0); return [limb(p(-16), p(4), .6, 2.2, IRON9), limb(V(c * 5 - s * 6, s * 5 + c * 6, 0), V(c * 5 + s * 6, s * 5 - c * 6, 0), 1.3, 1.3, K.gold), limb(p(5), p(12), 1.2, 1.2, LEATH9), ball(c * 13, s * 13, 0, 1.9, K.gold)]; };
+function scrap9() {
+  const A = MAGNET9, on = (t, E) => [Math.round(A.x + Math.cos(t) * E * A.a), Math.round(A.y + Math.sin(t) * E * A.b)], O = (yaw, pitch, zoom) => ({ yaw, pitch, zoom });
+  for (let i = 0; i < 8; i++) SPR['stone' + i] = snug(sprite(250, 250, 125, 206, MON.LIST.boss_lodestone[1](i / 8 * TAU), O(.12, .34, 2.1)));
+  [flat9(2.5), shoe9, gear9, flat9(.5), helm9, flat9(4), gear9, shoe9].forEach((P, i) => SPR['fly' + i] = snug(sprite(60, 60, 30, 30, P, O(i & 1 ? .4 : -.3, .3, 1.35))));
+  const make = { sword: sword9, shield: shield9, pike: pike9, chain: chain9, wheel: wheel9 };
+  SCRAP9.forEach(([k, t, E], i) => { const u = -Math.cos(t), w = -Math.sin(t); SPR['scrap' + i] = snug(sprite(150, 130, 75, 94, make[k](u, w), O(0, .4, 1.35))); add('scrap' + i, ...on(t, E), k === 'pike' || k === 'sword' ? 7 : 12, { off: 's' + i }); });
+  SPR.anvil = snug(sprite(70, 56, 35, 42, anvil9, O(.4, .45, 1.4))); add('anvil', ...on(.86, 1.34), 14); add('anvil', ...on(-2.74, 1.4), 14);
+  // the two poles shine
+  home(A.x, A.y).l.push([A.x - 165, A.y, 20, 150, .6, .2, .1], [A.x + 165, A.y, 20, 150, .1, .3, .62]);
+  blocker(A.x, A.y, 34);
+  add('sign', 1940, 3408, 5, { say: 'The Leverage Point. One single stone pulls the whole line towards itself. Leave your iron outside' });
+}
 const EXIT6 = { x: 1590, y: 3570 }; // the cave to world 6
 const FAUNA = { gorge: ['slime', 'demon', 'eye', 'crystal', 'starspawn', 'skull', 'bat'], ruins: ['ghost', 'zombie', 'rat', 'owl', 'spider'], high: ['meteor', 'cyclone', 'ufo', 'golem_iron', 'dragon', 'moon'], lake: ['frog', 'crab', 'moth', 'owl', 'ghost'], plain: ['scorpion', 'snake', 'golem', 'skull', 'lion', 'rhino', 'beetle', 'cyclone', 'volcano', 'ogre'] };
 function cell(cx, cy) {
-  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const r = rng(cx * 173 + cy * 5011 + 29);
+  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const placed = c.e.length, r = rng(cx * 173 + cy * 5011 + 29);
   const even = (x, y) => { const h = yOf(x, y); return Math.abs(yOf(x + 7, y) - h) < 5 && Math.abs(yOf(x - 7, y) - h) < 5 && Math.abs(yOf(x, y + 6) - h) < 6; }, apart = (x, y, g) => !nearE(x, y, e => Math.hypot(e.x - x, (e.y - y) * 1.6) < e.rad + g);
   const open = (x, y, g) => { yOf(x, y); const m = heightAt.m; return (m === 0 || m === 16) && x > -700 && x < WW - 20 && y > (NORTH ? 420 : 1090) && y < WH - 20 && lineD(ROAD, x, y) > 14 && lineD(TRAIL, x, y) > 9 && lineD(CHASM, x, y) > 14 && lineD(RIVER, x, y) > 12 && even(x, y) && !(g && !apart(x, y, g)); };
   const put = (n, g, fn, ok = open) => { for (let i = 0; i < n; i++) { const x = (cx + r()) * CS | 0, y = (cy + r()) * CS | 0; if (fn(x, y, 1) && ok(x, y, g)) fn(x, y, 0); } };
@@ -47,6 +76,8 @@ function cell(cx, cy) {
   put(210, 0, (x, y, t) => t ? meadow(x, y) > .5 || r() < .12 : c.t.push({ x, y, z: yOf(x, y), h: 4 + r() * 7 | 0, n: 3 + r() * 4 | 0 }), (x, y) => { yOf(x, y); return heightAt.m === 0 && !deep(x, y) && y > (NORTH ? 420 : 1080) && lineD(ROAD, x, y) > 4 && lineD(TRAIL, x, y) > 1 && rot(x, y) < .4; }); c.t.sort((a, b) => a.y - b.y);
   const live = (k, x, y, o) => { const [, , , , , , go, speed, step] = MON.LIST[k.slice(0, -1)]; c.m.push({ k, go, speed, step, x, y, hx: x, hy: y, a: r() * TAU, ph: r() * 6, dead: 0, ...o }); }, look = n => n + (r() * (MON.LIST[n][9] || 3) | 0);
   put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 3660, y - 1800) > 330 && Math.hypot(x - OBS.x, (y - 2100) * 1.4) > 300 && r() < .5; const l = FAUNA[deep(x, y) ? 'gorge' : ruin(x, y) ? 'ruins' : yOf(x, y) > 235 ? 'high' : shore(x, y) < 1.4 ? 'lake' : 'plain'].filter(k => MON.LIST[k]); live(look(local('rift', l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0], x, y, solid)), x, y); });
+  // around The Lodestone nothing grows, and no monster lives there
+  if (Math.abs((cx + .5) * CS - MAGNET9.x) < 760 && Math.abs((cy + .5) * CS - MAGNET9.y) < 540) { c.e = c.e.filter((e, i) => i < placed || magnetE(e.x, e.y) > 1.42); c.t = c.t.filter(t => magnetE(t.x, t.y) > 1.06); c.m = c.m.filter(m => magnetE(m.x, m.y) > 1.9); }
   return c;
 }
 function furnish() {
@@ -69,8 +100,9 @@ function furnish() {
   // three large old trees at the lake
   for (const [i, x, y] of [[0, 640, 2250], [1, 2290, 1930], [2, 900, 2470], [3, 2440, 3420], [4, 4180, 3900]]) { SPR['old' + i] = deadTree(i * 13 + 5, 1.9 + i % 2 * .3); add('old' + i, x, y, 14, { sway: .15 }); }
   const sign = (x, y, say) => add('sign', x, y, 5, { say });
-  sign(2450, 1230, 'North: Frequency Forest'); sign(3200, 1330, 'North: through the gorge to Frequency Forest'); sign(5060, 1400, 'North: down into Frequency Forest'); sign(520, 2350, 'West: Sampling Savanna'); sign(640, 3240, 'West: down the slope to Sampling Savanna'); sign(1660, 3640, 'The cave is a short cut to Frequency Forest'); sign(3730, 1790, 'The tunnel leads back to world 4: The Vortex of Possibilities'); sign(3790, 1930, 'East: The OLS Observatory. West: Gradient Descent Gorge'); sign(5190, 2030, 'North: Prediction Plateau. Expect rain, 95% sure'); sign(3620, 2150, 'West: Gradient Descent Gorge. Descend to the minimum'); sign(6190, 2400, 'South: Outlier Obsidian Obelisk and The Sum of Squares Spire'); sign(5000, 3860, 'North: Correlation Canyon. It proves nothing'); sign(2560, 2590, 'East: Gradient Descent Gorge. North: Least Squares Lake'); sign(2390, 2200, 'Least Squares Lake. The stars in it are the best fit'); sign(3260, 2790, 'The river of data. It runs uphill, towards its own source'); sign(1560, 3210, 'Residual Ravine. Everything the line could not explain'); sign(2290, 3860, 'East: Gradient Descent Gorge. North: Residual Ravine');
-  placeStoxels();
+  sign(2450, 1230, 'North: Frequency Forest'); sign(3200, 1330, 'North: through the gorge to Frequency Forest'); sign(5060, 1400, 'North: down into Frequency Forest'); sign(520, 2350, 'West: Sampling Savanna'); sign(640, 3240, 'West: down the slope to Sampling Savanna'); sign(1660, 3640, 'The cave is a short cut to Frequency Forest'); sign(3730, 1790, 'The tunnel leads back to world 4: The Vortex of Possibilities'); sign(3790, 1930, 'East: The OLS Observatory. West: Gradient Descent Gorge'); sign(5190, 2030, 'North: Prediction Plateau. Expect rain, 95% sure'); sign(3620, 2150, 'West: Gradient Descent Gorge. Descend to the minimum'); sign(6190, 2400, 'South: Outlier Obsidian Obelisk and The Sum of Squares Spire'); sign(5000, 3860, 'North: Correlation Canyon. It proves nothing'); sign(2560, 2590, 'East: Gradient Descent Gorge. North: Least Squares Lake'); sign(2390, 2200, 'Least Squares Lake. The stars in it are the best fit'); sign(3260, 2790, 'The river of data. It runs uphill, towards its own source'); sign(1200, 3150, 'Residual Ravine. Everything the line could not explain'); sign(2290, 3860, 'East: Gradient Descent Gorge. North: Residual Ravine');
+  scrap9();
+  placeStoxels({ by: { 10: 'boss_lodestone0' }, cover: RUST9.slice(1), asleep: { 10: 'Stoxel 10 is asleep, and rusty iron sticks to it. The Lodestone does not let go of anything' } });
 }
 // ---------------------------------------------------------------- light, storm sky and moving extras
 const TIME = {

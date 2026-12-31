@@ -1,0 +1,107 @@
+// ================================================================ The Lodestone in The Leverage Point (guardian of world 5)
+// A living magnet over its crater. It is red or blue, and so is the hero: whoever steps on one of the two poles takes over its colour. Different colours
+// pull each other, the same colours push each other away. It tears swords and wheels out of the ground, they fly to it straight through the field, and
+// then it throws them at the hero in a fan. When it charges, it always has the other colour than the hero: whoever changes to its colour in time throws
+// it back against the cliff, where it lies dizzy, takes double damage, and the hero gets a heart back. From half life on it sometimes changes its colour
+// once more in the middle of the charge. In the end it wears all the scrap as armour, the poles swap their colours, and every wave that meets a hero of
+// the same colour breaks pieces off.
+// Different from the original (js/combat/bosses/boss-lodestone.js): pull, push and the flying iron come from there; new are the hero's own colour, the
+// poles, throwing it against the cliff and the armour. The vortex, the railgun and the chain are left out.
+{
+  const E9 = { hits: 124, hearts: 6, size: 2.1, walk: 46, keep: 125, pull: 62, push: 52, far: 330, poleR: 24, near: 84, nearFor: 2, squashR: 98, bitR: 17, inV: 330, outV: 250, pullWarn: 1.15, tossWarn: 1, spread: .44, rushWarn: 3.3, rushLate: 4.1, feint: 1.5, lock: .4, rushV: 470, rushW: 34, bounceR: 82, dizzy: 5.4, last: [3.8, 3.5, 3.3, 3.1, 3], plates: 15 };
+  const KIND = 'boss_lodestone0', NAME = ['RED', 'BLUE'], COL9 = [R('#7a1c18 #d83420 #ff5030 #ffc8a8'), R('#205088 #3a8ae8 #78c4ff #dcf4ff')], SPARK = R('#605e6c #b4b2b8 #ffffff'), GLOW9 = [[.6, .22, .1], [.12, .34, .68]];
+  const { half, tell, once, stoneOf, shadow, shown, starsAt, beaten, sayAfter, stoneLight } = GUARD9;
+  const poleAt = (A, i) => ({ x: A.x + (i ? 165 : -165), y: A.y }), poleCol = (f, i) => f.swap ? 1 - i : i, same = f => f.c === f.m.c, pic = n => SPR['rift ' + n];
+  const cliff = A => ({ x: A.x + 158, y: A.y - 118 }); // the foot of the striped cliff
+  // it floats sideways too, so its face can always be seen
+  const look = m => { m.a = clamp(Math.atan2(hero.x - m.x, Math.abs(hero.y - m.y) + 30), -.8, .8); };
+  // the hero is only moved where one can walk
+  const slide = (g, u) => { const x = hero.x + Math.cos(g) * u, y = hero.y + Math.sin(g) * u / SQ; if (!blocked(x, hero.y)) hero.x = x; if (!blocked(hero.x, y)) hero.y = y; };
+  const shove = (f, k) => { const g = aim(f.m, hero) + (same(f) ? 0 : Math.PI); kick.x = Math.cos(g) * 300 * k; kick.y = Math.sin(g) * 240 * k; kick.t = .24; };
+  const wave = (f, x, y) => { f.waves.push({ x, y, r: 20, c: f.m.c }); f.A.lights.push({ x, y, r: 260, t: 0, l: .5, c: GLOW9[f.m.c].map(v => v * 1.6) }); };
+  const paintIt = (f, c) => { const { m } = f; m.c = c; f.blink = .4; burst(m.x, m.y, 50, COL9[c], 30, 80); };
+  const heart = f => { if (f.hearts < E9.hearts) { f.hearts++; burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } };
+  // ---------------------------------------------------------------- floating around: it keeps a little distance
+  const stands = (f, p) => within(f.A, p) < .7 && farFrom(p, f.stone) > 90 && [0, 1].every(i => farFrom(p, poleAt(f.A, i)) > 44);
+  const float9 = (f, dt) => { const { m } = f; if ((f.wayT = (f.wayT || 0) - dt) <= 0) { f.wayT = .5; let top = -1e9; for (let i = 0; i < 12; i++) { const g = i / 12 * TAU, p = ahead(m, g, 34); if (!stands(f, p)) continue; const v = -Math.abs(farFrom(p, hero) - E9.keep) + Math.cos(g - (f.go || 0)) * 14 + Math.random() * 5; if (v > top) { top = v; f.go = g; } } if (top < -1e8) f.go = aim(m, f.A); } const p = ahead(m, f.go, E9.walk * dt); look(m); if (stands(f, p) || !stands(f, m)) { m.x = p.x; m.y = p.y; } };
+  // whoever stays close to it for long is squashed between its two magnets
+  const close9 = function* (f, dt) { const { m, A } = f; f.close = farFrom(m, hero) < E9.near ? (f.close || 0) + dt : Math.max(0, (f.close || 0) - dt); if (f.close < E9.nearFor) return; const k = { type: 'pie', x: m.x, y: m.y, r: E9.squashR, k: 0 }; A.marks.push(k); once(f, 'close', 'It drops down! Get out of the circle', 3); yield* during(1.2, q => { k.k = q; m.up = 24 + (q < .8 ? 22 * q : 18 - (q - .8) * 200); }); drop(A.marks, k); m.up = 0; f.close = 0; shake(6); burst(m.x, m.y, 4, DUSTC, 30, 80); if (farFrom(m, hero) < E9.squashR) hurt(m.x, m.y, 1.2); yield* during(.5, q => { m.up = 24 * q; }); };
+  const stroll = function* (f, s) { let t = 0; while (t < s) { const dt = yield; t += dt; float9(f, dt); yield* close9(f, dt); } };
+  const flyTo = function* (f, x, y, s, up0 = 24, h = 40) { const { m } = f, x0 = m.x, y0 = m.y, u0 = m.up; yield* during(s, k => { const w = smooth01(0, 1, k); m.x = lerp(x0, x, w); m.y = lerp(y0, y, w); m.up = lerp(u0, up0, w) + Math.sin(k * Math.PI) * h; }); };
+  const dizzy = function* (f, s) { const { m } = f; m.safe = 0; m.up = 0; f.dizzy = s; yield* during(s, (k, dt) => { f.dizzy = s * (1 - k) + .01; if (Math.random() < dt * 8) burst(m.x + (Math.random() - .5) * 70, m.y, 40, SPARK, 2, 30); }); f.dizzy = 0; f.close = 0; yield* during(.5, k => { m.up = 24 * k; }); };
+  // ---------------------------------------------------------------- scrap: b = { i: which piece, x, y, up, st: shake, in, orbit, out, back }
+  const seat = (m, b) => ({ x: m.x + Math.cos(b.a) * 62, y: m.y + Math.sin(b.a) * 36, up: 62 + Math.sin(T * 2 + b.a) * 10 });
+  const giveBack = (f, b) => { if (b.st === 'back') return; const [dx, dy] = f.A.scraps[b.i]; Object.assign(b, { st: 'back', x: f.A.x + dx, y: f.A.y + dy, up: 230, t: 0 }); };
+  const pull = function* (f, n) { const { A, m } = f; once(f, 'pull', 'It tears the iron out of the ground! Do not stand between the iron and the magnet', 4.5);
+    const used = new Set(f.bits.map(b => b.i)), g0 = aim(m, hero), off = p => { const d = aim(m, p) - g0; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); }, all = A.scraps.map(([dx, dy], i) => ({ i, x: A.x + dx, y: A.y + dy })).filter(b => !used.has(b.i)).sort((a, b) => off(a) - off(b)), pick = [...all.splice(0, Math.ceil(n / 2)), ...all.sort(() => Math.random() - .5).slice(0, Math.floor(n / 2))];
+    const l = pick.map((b, j) => ({ ...b, up: 0, st: 'shake', t: 0, hit: 0, a: j / n * TAU })); for (const b of l) { OFF9.add('s' + b.i); burst(b.x, b.y, 4, DUSTC, 6, 40); } f.bits.push(...l); yield* during(f.round === 1 ? 1.6 : E9.pullWarn, k => { for (const b of l) b.up = 16 * k; }); for (const b of l) { b.st = 'in'; yield* wait(.2); } let t = 0; while (t < 3 && l.some(b => b.st === 'in')) t += yield; };
+  const toss = function* (f, warn = E9.tossWarn) { const { A, m } = f; const l = f.bits.filter(b => b.st === 'orbit'); if (!l.length) return; look(m); const g0 = aim(m, hero); l.forEach((b, i) => { b.g = g0 + (i - (l.length - 1) / 2) * E9.spread; }); once(f, 'toss', 'It throws everything back! Stand between the lines', 4); yield* during(warn, () => { f.fan = l.map(b => b.g); }); f.fan = null; for (const b of l) Object.assign(b, { st: 'out', t: 0, hit: 0, ...ahead(m, b.g, 34), up: 18 }); shake(3); burst(m.x, m.y, 40, SPARK, 20, 90); };
+  // the pieces move by themselves
+  function flying(f, dt) { const { A, m } = f; for (let i = f.bits.length; i--;) { const b = f.bits[i]; b.t += dt;
+    if (b.st === 'in') { Object.assign(b, ahead(b, aim(b, m), E9.inV * dt)); if (farFrom(b, m) < 40) { b.st = 'orbit'; b.t = 0; shake(1.5); burst(b.x, b.y, 40, SPARK, 6, 50); } }
+    else if (b.st === 'orbit') { b.a += dt * 1.6; const s = seat(m, b), k = Math.min(1, b.t * 3); b.x = lerp(b.x, s.x, k); b.y = lerp(b.y, s.y, k); b.up = lerp(b.up, s.up, k); }
+    else if (b.st === 'out') { Object.assign(b, ahead(b, b.g, E9.outV * dt)); if (within(A, b) > 1.06) { burst(b.x, b.y, 16, SPARK, 10, 60); giveBack(f, b); } }
+    else if (b.st === 'back') { if (b.t > .5) b.up = Math.max(0, b.up - dt * 620); if (b.up <= 0) { OFF9.delete('s' + b.i); burst(b.x, b.y, 3, DUSTC, 8, 40); f.bits.splice(i, 1); continue; } }
+    if ((b.st === 'in' || b.st === 'out') && !b.hit && farFrom(b, hero) < E9.bitR) { b.hit = 1; hurt(b.x, b.y, .8); } } }
+  // ---------------------------------------------------------------- it changes its colour, and a wave goes through the field
+  const flip = function* (f) { paintIt(f, 1 - f.m.c); yield* wait(.35); wave(f, f.m.x, f.m.y); shove(f, .8); shake(3); tell(f, same(f) ? 'Same colour: it pushes you away' : 'Other colour: it pulls you in', 2.6); yield* stroll(f, .8); };
+  // ---------------------------------------------------------------- the charge: whoever has its colour throws it back
+  const rush = function* (f) { const { m, A } = f, late = half(f), warn = late ? E9.rushLate : E9.rushWarn, trick = late && Math.random() < .5; paintIt(f, 1 - f.c); f.close = 0; tell(f, `It is going to charge, and it is ${NAME[m.c]}! Step on the ${NAME[m.c]} pole, and it bounces off you`, warn); const r = f.rush = { g: aim(m, hero), k: 0, len: 0 }, fit = () => { let u = 30; while (u < 640 && within(A, ahead(m, r.g, u)) < .98) u += 6; r.len = u; };
+    let t = 0, done = !trick; while (t < warn) { const dt = yield; t += dt; r.k = t / warn; if (!done && t > E9.feint) { done = true; paintIt(f, 1 - m.c); tell(f, `It changes its mind: now it is ${NAME[m.c]}!`, warn - t); } if (t < warn - E9.lock) r.g = aim(m, hero); fit(); look(m); m.up = 24 + r.k * 10 + Math.sin(T * 40) * r.k * 2; }
+    let u = 0, thrown = 0, hit = 0; shake(3); while (u < r.len && !thrown) { const dt = yield; if (same(f) && farFrom(m, hero) < 170) r.g = aim(m, hero); const s = Math.min(r.len - u, E9.rushV * dt); u += s; Object.assign(m, ahead(m, r.g, s)); m.up = 14; const d = farFrom(m, hero); if (same(f) && d < E9.bounceR) thrown = 1; else if (!same(f) && !hit && d < E9.rushW + 14) { hit = 1; hurt(m.x, m.y, 1.3); } } f.rush = null;
+    if (!thrown) { shake(4); burst(m.x, m.y, 10, DUSTC, 20, 70); if (!hit) once(f, 'missed', 'It missed. But if you have its colour, it bounces off you!', 4); else once(f, 'hit', 'You had the other colour, so it pulled itself right to you. Change colour in time!', 4.5); yield* wait(.5); yield* flyTo(f, lerp(m.x, A.x, .45), lerp(m.y, A.y + 60, .45), .9); return; }
+    wave(f, hero.x, hero.y); shake(6); flash = .25; burst(m.x, m.y, 30, SPARK, 30, 110); shove(f, .5); const c = cliff(A); m.safe = 1; yield* flyTo(f, c.x, c.y - 14, .65, 34, 70); shake(9); for (let i = 0; i < 4; i++) burst(c.x + (i - 1.5) * 26, c.y - 18, 30 + i * 8, DUSTC, 18, 80); yield* during(.25, k => { m.y = c.y - 14 + 14 * k; m.up = 34 * (1 - k * k); }); for (const b of f.bits) if (b.st === 'orbit') giveBack(f, b); heart(f); tell(f, 'Thrown against the cliff! Get it, everything hurts twice as much!', 4.5); yield* dizzy(f, E9.dizzy); yield* flyTo(f, A.x + 92, A.y - 52, .7); };
+  // ---------------------------------------------------------------- the finale: all the scrap becomes armour, the poles swap their colours
+  const armour = function* (f) { const { m, A } = f; f.tasks.length = 0; f.rush = null; f.fan = null; f.dizzy = 0; f.close = 0; f.calm = 1; A.marks = []; m.safe = 1; for (const b of f.bits) giveBack(f, b); tell(f, 'It pulls ALL the iron towards itself. A suit of armour!', 4); yield* flyTo(f, A.x, A.y, 1, 34, 30); yield* during(.6, k => { gloom = lerp(1, .74, k); shake(k * 3); });
+    f.plates = 0; for (let i = 0; i < E9.plates; i++) { f.plates++; const p = plate(m, i); burst(p.x, p.y, p.up, SPARK, 5, 50); shake(2); yield* wait(.07); }
+    for (const [i, warn] of E9.last.entries()) { if (i && Math.random() < .6 || i === 1) { f.swap = f.swap ? 0 : 1; f.swapped = .5; for (const j of [0, 1]) { const p = poleAt(A, j); burst(p.x, p.y, 4, COL9[poleCol(f, j)], 24, 80); } } step(f); paintIt(f, 1 - f.c); tell(f, `A ${NAME[m.c]} wave is coming! Get ${NAME[m.c]} yourself, and it breaks the armour${f.swap ? '. Careful, the poles have swapped' : ''}`, warn);
+      if (i > 1) task(spray(f, warn * .42)); yield* during(warn, k => { f.clock = k; m.a = Math.sin(T * 2.4) * .8; }); f.clock = 0; wave(f, m.x, m.y); shake(7); const won = same(f), n = won ? 3 : 1; for (let j = 0; j < n && f.plates > 0; j++) { f.plates--; const p = plate(m, f.plates); burst(p.x, p.y, p.up, SPARK, 16, 100); } if (won) { shove(f, .9); once(f, 'plate', 'Yes! Pieces of the armour fly off', 2); } else hurt(m.x, m.y, .4); yield* wait(.8); }
+    for (; f.plates > 0; f.plates--) { const p = plate(m, f.plates - 1); burst(p.x, p.y, p.up, SPARK, 10, 120); } flash = .35; shake(8); f.calm = 0; f.done9 = 1; f.swap = 0; yield* during(.4, k => { gloom = lerp(.74, 1, k); }); gloom = 1; yield* flyTo(f, A.x + 70, A.y + 74, .6, 0, 50); shake(6); tell(f, 'The armour is gone. Finish it!', 5); yield* dizzy(f, 7); };
+  // a few pieces in all directions, so that nobody just stands still
+  const spray = function* (f, late) { const { m } = f; yield* wait(late); const g0 = aim(m, hero) + .3, n = 7, l = Array.from({ length: n }, (_, i) => g0 + i / n * TAU); f.fan = l; yield* wait(.9); f.fan = null; l.forEach((g, i) => { if (f.bits.some(b => b.i === i)) return; OFF9.add('s' + i); f.bits.push({ i, st: 'out', t: 0, hit: 0, a: 0, g, ...ahead(m, g, 50), up: 18 }); }); };
+  const plate = (m, i) => { const a = i * 2.4 + T * .7, h = 26 + (i % 5) * 25; return { x: m.x + Math.cos(a) * 47, y: m.y + Math.sin(a) * 22, up: (m.up || 0) + h }; };
+  // stepping on a pole
+  function step(f) { for (const i of [0, 1]) { const c = poleCol(f, i), p = poleAt(f.A, i); if (f.c !== c && farFrom(p, hero) < E9.poleR) { f.c = c; f.hop = .4; burst(hero.x, hero.y, 20, COL9[c], 22, 60); f.A.lights.push({ x: hero.x, y: hero.y, r: 120, t: 0, l: .4, c: GLOW9[c].map(v => v * 1.5) }); once(f, 'c' + c, `Now you are ${NAME[c]}`, 1.8); } } }
+  const wake = function* (f) { const { m, A } = f; f.stone = stoneOf(A); f.c = hero.x < A.x ? 0 : 1; m.c = 1 - f.c; tell(f, 'The Lodestone opens its eyes. Everything iron begins to tremble', 2.4); yield* during(1.4, k => { shake(k * 3); }); f.woke = 1; m.away = false; m.up = 24; A.props = []; cellKey = ''; flash = .15; wave(f, m.x, m.y); f.hop = .4; tell(f, `You are ${NAME[f.c]} now, and it is ${NAME[m.c]}. Different colours pull each other. The two poles change your colour`, 5.5); yield* flyTo(f, A.x, A.y + (hero.y < A.y ? -48 : 62), .8, 24, 10); yield* stroll(f, 1.6); };
+  const harm = (f, n) => wound(f, f.last ? n : Math.min(n, f.m.hp - 1));
+  // ---------------------------------------------------------------- pictures
+  // little dashes between two points that run towards the end (v > 0) or back
+  const stream = (a, b, c, v, w, k = 150, u0 = 20, u1 = 1e9) => { const g = aim(a, b), len = Math.min(u1, farFrom(a, b)), cs = Math.cos(g), sn = Math.sin(g); ground(Math.min(a.x, a.x + cs * len) - w - 2, Math.min(a.y, a.y + sn * len / SQ) - w - 2, Math.max(a.x, a.x + cs * len) + w + 2, Math.max(a.y, a.y + sn * len / SQ) + w + 2, (X, Y, q) => { const x = X - a.x, y = (Y - a.y) * SQ, u = x * cs + y * sn, d = Math.abs(y * cs - x * sn); if (u < u0 || u > len || d > w) return; if (((u - T * v) % 18 + 18) % 18 < 10) glowing(q, c, k, 1); }); };
+  const ring9 = (p, r, th, c, k) => ground(p.x - r, p.y - r / SQ, p.x + r, p.y + r / SQ, (X, Y, q) => { const d = Math.hypot(X - p.x, (Y - p.y) * SQ); if (d < r && d > r - th) glowing(q, c, k, 1); });
+  const junk = (live, name, x, y, up, z) => { const s = pic(name); if (shown(s)) live.push({ y, f: () => blit(s, x, y, 0, 245, Math.round(up), z ?? yOf(x, y)) }); };
+  Object.assign(FIGHTS, { lodestone: {
+    hits: E9.hits, size: E9.size, hearts: E9.hearts, guard: 1, rest: 'It holds you in the air for a while and drops you outside. Take a break and try once more!',
+    warm() { for (let y = 0; y < 8; y++) for (let i = 0; i < 8; i++) askPose([KIND, y, i, 0, E9.size]); },
+    props(A) { OFF9.clear(); A.m.away = true; return [{ x: A.x, y: A.y, rad: 34, wake: A }]; },
+    main: function* (f) { f.bits ||= []; f.waves ||= []; f.round ||= 0; if (!f.woke) yield* wake(f); if (f.done9) { yield* stroll(f, 1.4); yield* pull(f, 4); yield* toss(f); yield* stroll(f, 1.2); yield* rush(f); return; } f.round++; const late = half(f); yield* pull(f, late ? 6 : 5); yield* stroll(f, .8); yield* toss(f); yield* stroll(f, 1.2); if (late || !(f.round & 1)) { yield* flip(f); if (late) { yield* pull(f, 4); yield* toss(f); yield* stroll(f, .8); } } yield* rush(f); yield* stroll(f, 1); },
+    finale: armour,
+    always(f, dt) { if ((f.noteT -= dt) <= 0) f.note = ''; if (!f.woke) return; const { A, m } = f; for (const k of ['blink', 'hop', 'swapped']) f[k] = Math.max(0, (f[k] || 0) - dt); step(f); if (!f.rush && !f.dizzy && m.up > 4 && !f.calm) m.up = 24 + Math.sin(T * 1.9) * 4; flying(f, dt); for (const w of f.waves) w.r += dt * 520; f.waves = f.waves.filter(w => w.r < 420);
+      // the pull and the push
+      const d = farFrom(m, hero); if (f.dizzy > 0 || within(A, hero) > 1 || d > E9.far) return; const k = (f.rush ? .4 : 1) * (1 - d / E9.far * .6); if (same(f)) slide(aim(m, hero), E9.push * k * dt); else if (d > 58) slide(aim(hero, m), E9.pull * k * dt); },
+    struck(f, m, n) { const x = m.x + (hero.x - m.x) * .4, y = m.y + (hero.y - m.y) * .4; if (!f.woke || m.safe) { burst(x, y, 24, WHITE, 6, 50); return true; } burst(x, y, 30, SPARK, 12, 50); harm(f, f.dizzy > 0 ? n * 2 : n); return true; },
+    fell(f) { const { m } = f; OFF9.clear(); for (let i = 0; i < 6; i++) burst(m.x, m.y, 10 + i * 20, i & 1 ? SPARK : COL9[i >> 1 & 1], 24, 120); beaten(f.A); },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; if (A.over) return sayAfter(A); const E = within(A, hero); return E < 1.3 && E > .8 && farFrom(hero, A.stone ||= stoneOf(A)) > 60 ? 'The Lodestone hangs over its crater and hums. Your sword trembles and pulls towards it' : ''; },
+    floor(A) {
+      const f = fight?.A === A && fight.woke ? fight : null; if (!f) return; const { m } = f, mc = COL9[m.c], hc = COL9[f.c];
+      // the poles, in the colour they have now
+      for (const i of [0, 1]) { const p = poleAt(A, i), c = COL9[poleCol(f, i)], r = E9.poleR, want = (f.rush || f.clock) && poleCol(f, i) === m.c && !same(f); ground(p.x - r, p.y - r / SQ, p.x + r, p.y + r / SQ, (X, Y, q) => { const d = Math.hypot(X - p.x, (Y - p.y) * SQ); if (d < r) glowing(q, c[d < 7 ? 3 : d > r - 3 ? 2 : 1], f.swapped > 0 ? 255 : 215, 1); }); if (want) ring9(p, r + 6 + (T * 40) % 26, 3, c[2], 200); }
+      if (f.rush) { const { g, len, k } = f.rush, w = E9.rushW, cs = Math.cos(g), sn = Math.sin(g), X1 = m.x + cs * len, Y1 = m.y + sn * len / SQ; ground(Math.min(m.x, X1) - w, Math.min(m.y, Y1) - w, Math.max(m.x, X1) + w, Math.max(m.y, Y1) + w, (X, Y, q) => { const a = X - m.x, b = (Y - m.y) * SQ, u = a * cs + b * sn, v = Math.abs(b * cs - a * sn); if (u < 20 || u > len || v > w) return; if (w - v < 2.4) return glowing(q, mc[2], 230, 1); glowing(q, mc[1], u < len * k ? 135 : 60, 4); }); }
+      else if (!f.dizzy && within(A, hero) < 1 && farFrom(m, hero) < E9.far) stream(m, hero, same(f) ? mc[2] : SPARK[2], same(f) ? 60 : -60, 1.6, 130, 44);
+      for (const b of f.bits) if (b.st === 'shake' || b.st === 'in') stream(b, m, SPARK[1], 90, 1.8, 170, 10);
+      if (f.fan) for (const g of f.fan) stream(m, ahead(m, g, 330), RED[2], 70, 2.2, 190, 36);
+      for (const w of f.waves) ring9(w, w.r, 9, COL9[w.c][2], clamp(260 - w.r * .55, 0, 220));
+      if (f.clock) { const r = 86, end = f.clock * TAU; ground(m.x - r, m.y - r / SQ, m.x + r, m.y + r / SQ, (X, Y, q) => { const a = X - m.x, b = (Y - m.y) * SQ, d = Math.hypot(a, b); if (d > r || d < r - 12) return; glowing(q, mc[(Math.atan2(a, -b) + TAU) % TAU < end ? 2 : 0], 225, 1); }); }
+      ring9(m, 44 + (f.blink || 0) * 40, 5, mc[2], f.blink > 0 && Math.sin(T * 40) > 0 ? 255 : 210); ring9(hero, 19 + (f.hop || 0) * 40, 3.4, hc[2], 235);
+    },
+    draw(A, live) {
+      const f = fight?.A === A ? fight : null, m = A.m, z = yOf(A.x + 100, A.y);
+      // beaten: what circled around it lies on the ground
+      if (A.over) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .3, k = clamp((T - (A.won ?? -9)) * 2.2 - i * .12, 0, 1); junk(live, 'fly' + i, A.x + Math.cos(a) * 112, A.y + Math.sin(a) * 62, 9 + 70 * (1 - k * k)); } return; }
+      if (!f?.woke) { const s = pic('stone' + (Math.floor(T * 3) & 7)); if (shown(s)) live.push({ y: A.y, f: () => blit(s, A.x + (f ? quakeX() : 0), A.y, 0, 250, Math.round(24 + Math.sin(T * 1.6) * 5), z) }); for (let i = 0; i < 8; i++) { const a = T * .45 + i / 8 * TAU; junk(live, 'fly' + i, A.x + Math.cos(a) * 118, A.y + Math.sin(a) * 52, 74 + Math.sin(T * 1.3 + i * 2.1) * 14, z); } return; }
+      if (f.dizzy > 0) starsAt(live, m.x, m.y - 40, 60);
+      for (const b of f.bits) { const s = pic('scrap' + b.i); if (!shown(s)) continue; if (b.up < 40) shadow(s, b.x, b.y); const j = b.st === 'shake' ? Math.sin(T * 50 + b.i) * 1.5 : 0; live.push({ y: b.y + (b.st === 'orbit' ? 0 : 6), f: () => blit(s, b.x + j, b.y, 0, 245, Math.round(b.up)) }); }
+      if (f.plates > 0) for (let i = 0; i < f.plates; i++) { const p = plate(m, i); junk(live, 'fly' + i % 8, p.x, p.y, p.up, z); }
+    },
+    lights(A) { if (A.over) return stoneLight(A); const f = fight?.A === A && fight.woke ? fight : null; if (!f) return [[A.x, A.y + 12, 70 + yOf(A.x + 100, A.y), 190, .1, .42, .36]]; const { m } = f; return [[m.x, m.y + 16, 60 + yOf(m.x, m.y), 190, ...GLOW9[m.c]], [hero.x, hero.y + 8, 20 + yOf(hero.x, hero.y), 80, ...GLOW9[f.c].map(v => v * .8)]]; },
+  } });
+}

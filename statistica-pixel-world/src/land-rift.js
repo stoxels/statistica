@@ -11,10 +11,13 @@ const K = {
 };
 // ---------------------------------------------------------------- where everything is (positions follow the painted map)
 const CAMP = { x: 4270, y: 2060 }, GATE = { x: 3660, y: 1690 }, LAKE = { x: 1470, y: 2140, a: 770, b: 292 }, ISLET = { x: 1531, y: 2130, a: 150, b: 74 }, PLATE = { x: 4880, y: 1360, a: 900, b: 236 }, OBS = { x: 4640, y: 2060 }, SPIRE = { x: 5690, y: 3640 }, STONE5 = { x: 6260, y: 3060 };
+// where The Lodestone came down (guardian of this world): centre, half width, half depth. magnetE: 1 = edge of its field, craterR: distance from the hole in the middle
+const MAGNET9 = { x: 1620, y: 3270, a: 290, b: 182 }, magnetE = (x, y) => Math.hypot((x - MAGNET9.x) / MAGNET9.a, (y - MAGNET9.y) / MAGNET9.b), craterR = (x, y) => Math.hypot(x - MAGNET9.x, (y - MAGNET9.y) * 1.45) + (noise(x * .05, y * .07) - .5) * 14;
+const POLE9 = [R('#4a1a14 #8c3020 #d8502c #ff8a50 #ffd0a0'), R('#14284a #205088 #3480d8 #68b8ff #c8ecff')], IRON9 = R('#14121a #26242e #403e4a #605e6c #86848e #b4b2b8');
 // name, centre, size, arrival point
 const PLACES = [
   ['Prediction Plateau', 4800, 1420, 800, 4759, 1500], ['The OLS Observatory', 4640, 2060, 420, 4620, 2200], ['Correlation Canyon', 4900, 3080, 620, 4760, 3440], ['Outlier Obsidian Obelisk', 6180, 3060, 400, 6060, 3130], ['The Sum of Squares Spire', 5640, 3650, 440, 5560, 3740],
-  ['Gradient Descent Gorge', 3150, 2700, 620, 3190, 2720], ['Least Squares Lake', 1500, 2150, 860, 2330, 2130], ['Residual Ravine', 1700, 3040, 620, 1640, 3160],
+  ['Gradient Descent Gorge', 3150, 2700, 620, 3190, 2720], ['Least Squares Lake', 1500, 2150, 860, 2330, 2130], ['Residual Ravine', 1700, 3040, 620, 1640, 3160], ['The Leverage Point', MAGNET9.x, MAGNET9.y, 340, 1950, 3445],
 ];
 const ROAD = lines([curve([[3660, 1770, 24], [3900, 1890, 24], [4125, 1950, 26], [4400, 2140, 26], [4673, 2225, 34], [4950, 2130, 24], [5130, 2010, 24]])]);
 let TRAIL0, TRAIL = lines(TRAIL0 = [
@@ -64,7 +67,7 @@ const CRAG = (() => { const r = rng(5252), o = []; for (let t = 0; t < 2600 && o
   TRAIL = lines([...TRAIL0, curve([[-491, 2560, 15], [-306, 2600, 15], [-96, 2560, 15], [114, 2480, 15], [314, 2400, 15], [420, 2300, 14]]), curve([[-426, 4160, 20], [-256, 3900, 18], [-96, 3620, 18], [100, 3420, 17], [420, 3395, 16], [760, 3260, 16]])]);
   // and the three from Frequency Forest: over the north-western cliffs, through the gorge, and down to Prediction Plateau
   if (NORTH) TRAIL = lines([...TRAIL0, curve([[-491, 2560, 15], [-306, 2600, 15], [-96, 2560, 15], [114, 2480, 15], [314, 2400, 15], [420, 2300, 14]]), curve([[-426, 4160, 20], [-256, 3900, 18], [-96, 3620, 18], [100, 3420, 17], [420, 3395, 16], [760, 3260, 16]]), curve([[2792, 360, 20], [2800, 490, 19], [2750, 640, 18], [2600, 820, 18], [2450, 1020, 18], [2380, 1190, 17], [2380, 1310, 16]]), curve([[3140, 1300, 16], [3130, 1160, 16], [3120, 1000, 16], [3060, 820, 16], [2920, 680, 16], [2800, 540, 16]]), curve([[5130, 350, 18], [5150, 500, 18], [5110, 680, 18], [5060, 860, 18], [5020, 1060, 18], [5000, 1260, 17], [4980, 1490, 17]])]);
-  return o.filter(c => lineD(TRAIL, c[0], c[1]) > c[2] + 24); })();
+  return o.filter(c => lineD(TRAIL, c[0], c[1]) > c[2] + 24 && magnetE(c[0], c[1]) > 1.35); })();
 const BLOCKS = index([...MESAS.map(m => [...m, 5]), ...CRAG], c => [c[0] - c[2] - 90, c[1] - c[3] - 90, c[0] + c[2] + 90, c[1] + c[3] + 90]);
 // ramps: from, to, half width
 const RAMP = [[5130, 1960, 5130, 1570, 30], [6250, 2450, 6250, 2810, 30], [3900, 3768, 3380, 3805, 34], [3580, 2100, 3220, 2050, 32], [2975, 2730, 2590, 2645, 32], [2400, 3905, 2810, 3935, 32], [2380, 1680, 2380, 1330, 28]], FAR = 1010;
@@ -77,7 +80,9 @@ function rawHeight(x, y) {
   // the northern cliffs behind the lake, and the plateau with the masts
   if (x < 2900) { const d = 1520 + (noise(x * .007, 11) - .5) * 170 + (noise(x * .035, 3) - .5) * 40 - y + smooth01(2500, 2800, x) * -500 - (y < 1060 ? smooth01(2560, 2860, x) * (1060 - y) * 1.2 : 0), k = cliff(d); if (k > 0) { h = lerp(h, 268, k); if (k < .98) m = 5; } }
   if (x > 3800) { const dx = (x - PLATE.x) / PLATE.a, dy = (y - PLATE.y) / PLATE.b, E = (dx ** 4 + (dy > 0 ? dy ** 4 : 0)) ** .25, d = (1 - E) * PLATE.b * 1.3 + (noise(x * .008 + 9, y * .008) - .5) * 60 + (noise(x * .035, y * .035) - .5) * 26, k = smooth01(0, 9, d); if (k > 0) { h = lerp(h, 272, k); if (k < .98) m = 5; } else if (d > -46) { h += 26 * smooth01(-46, 0, d) * (.4 + noise(x * .03, y * .04)); if (d > -30) m = 5; } }
-  h += (fbm(x * .0032, y * .0042) * 26 - 9) * cm; for (const c of at(BLOCKS, x, y)) {
+  // the field of the magnet is flat, with a hole in the middle
+  const E9 = magnetE(x, y); if (E9 < 1.4) { h += (fbm(x * .0032, y * .0042) * 26 - 9) * cm * smooth01(1, 1.4, E9); const r = craterR(x, y); if (r < 90) h += 5 * smooth01(90, 66, r) - 21 * smooth01(68, 26, r); } else h += (fbm(x * .0032, y * .0042) * 26 - 9) * cm;
+  for (const c of at(BLOCKS, x, y)) {
     if (c[5] === 5) { const dx = Math.abs(x - c[0]) - c[2], dy = Math.abs(y - c[1]) - c[3], a = Math.atan2(y - c[1], x - c[0]), big = c[2] > 100, d = (dx > 0 || dy > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dy) * 1.25) : Math.max(dx, dy)) + (noise(x * .02 + 5, y * .025) - .5) * (big ? 70 : 10) + (noise(a * 6 + c[0], 4) - .5) * (big ? 24 : 9); if (d < 30) { const k = big ? cliff(12 - d) : .55 * smooth01(4, -2, d) + .45 * smooth01(-c[2] * .35, -c[2] * .35 - 4, d); h += c[4] * k + (d > 0 ? 9 * smooth01(30, 0, d) : 9); if (d < 16 && k < .985 || !big && k > 0) m = 5; } }
     else { const E = Math.hypot((x - c[0]) / c[2], (y - c[1]) / c[3]) + (noise(x * .05, y * .06) - .5) * .4; if (E < 1) { h += c[4] * Math.sqrt(1 - E * E) * (.75 + noise(x * .06 + 5, y * .08) * .5); m = 2; } }
   }
@@ -111,6 +116,16 @@ const ABC = { R: [6, 5, 6, 5, 5], '²': [6, 2, 4, 6, 0], '=': [0, 7, 0, 7, 0], '
 // the three charts on the cliff of the plateau; u runs to the right, v up
 const CHART = [[4180, 0], [4520, 1], [5330, 2]];
 function chart(x, v) { for (const [cx, k] of CHART) { const u = x - cx; if (u < -4 || u > 220 || v < -2 || v > 84) continue; if (Math.abs(u) < 1.4 || Math.abs(v) < 1.4) return K.tan[0]; if (u < 6 || v < 4) continue; const i = Math.floor(u / 13), px = i * 13 + 3 + ih(i, k) * 7, tr = k === 1 ? 10 + 56 * Math.exp(-(((u - 105) / 46) ** 2)) : 10 + u * .27; if (k !== 1 && Math.hypot(u - px, v - clamp(10 + px * .27 + (ih(i, k + 7) - .5) * 40, 7, 80)) < 2.5) return K.tan[0]; if (Math.abs(v - tr) < 1.5) return k === 0 ? K.tan[0] : K.pink[1]; if (k === 1 && Math.abs(v - 6 - 40 * Math.exp(-(((u - 118) / 34) ** 2))) < 1) return K.tan[0]; if (k === 2 && Math.abs(Math.abs(v - tr) - 7 - Math.abs(u - 105) * .09) < .9) return K.gold[1]; } return 0; }
+// the field of The Lodestone: iron filings lie along the lines between its two poles, the left one red, the right one blue
+function fieldOf(x, y, s, n, fine, li, e, id, pick, light) {
+  const E = magnetE(x, y) + (noise(x * .05, y * .07) - .5) * .035; if (E > 1.02) return 0; const X = x - MAGNET9.x, Y = (y - MAGNET9.y) * 1.45, r = craterR(x, y), C = POLE9[X < 0 ? 0 : 1];
+  if (r < 66) { if (e < 1.6 && r < 60) return light(K.vio, e < .7 ? 3 : 1, 2); return pick(IRON9, .16 + (li - .72) * 1.1 + r / 66 * .26 + fine + (noise(x * .12, y * .16) - .5) * .2); }
+  const D = 165, r1 = Math.hypot(X + D, Y), r2 = Math.hypot(X - D, Y), near9 = Math.min(r1, r2); if (near9 < 17) return near9 < 9 ? light(C, near9 < 5 ? 4 : 3, 1) : near9 < 13 ? light(C, 2, 2) : pick(IRON9, .3 + fine);
+  if (E > .99 && noise(x * .09, y * .13) > .3) return pick(IRON9, .46 + fine * 2 + (noise(x * .1, y * .14) - .5) * .4);
+  const q = (Math.atan2(Y, X + D) - Math.atan2(Y, X - D)) / TAU * 24, w = Math.abs(q - Math.round(q)) * TAU / 24 * r1 * r2 / (2 * D), gone = noise(x * .06 + 20, y * .08) < .3, far = Math.min(1, Math.abs(X) / 60);
+  if (w < .75 && !gone && far > .4) return light(C, noise(x * .05, y * .07 + 9) > .55 ? 3 : 2, 2); if (w < (far > .5 ? 2.3 : 1) + noise(x * .5, y * .7) * 1.6 && !gone && ih(x, y) > .25) return pick(IRON9, .3 + fine * 2);
+  const o = noise(x * .012 + 5, y * .016), k = Math.round(far * (.16 + .2 * Math.exp(-near9 / 90)) * (1 - E ** 6 * .6) * 10) / 10; return mixc(mixc(pick(o > .56 ? K.clay : K.sand, s - .1 + (id - .5) * .08 - (e < 1 ? .2 : 0) - .2 * smooth01(100, 66, r)), IRON9[2], Math.round((1 - far) * 3) / 10), C[1], k);
+}
 const HAZE = hex('#7a6272');
 function strata(x, up, v, dit) { // striped rock: which layer this is depends only on how high up it lies
   const w = up + (noise(x * .008, 21) - .5) * 26 + (noise(x * .05, up * .05) - .5) * 4, a = Math.floor(w / 9), id = Math.floor(ih(a, 5) * 10), c = K.strata[id], e = w / 9 - a, k = v + (e < .14 ? -.16 : e > .86 ? .1 : 0) + (noise(x * .16, up * .25) - .5) * .2 + dit; return k < .24 ? mixc(c, K.tan[0], .72) : k < .4 ? mixc(c, K.tan[0], .5) : k < .56 ? mixc(c, K.tan[1], .24) : k < .76 ? c : mixc(c, K.sand[6], .34);
@@ -137,6 +152,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (m === 16) { // floor of the gorge
     if (lineD(TRAIL, x, y) < 0) return pick(K.ash, .5 + (n - .5) * .4 + fine - (lineD(RIVER, x, y) < 6 && ((x % 9) + 9) % 9 < 1.2 ? .3 : 0)); if (e < 3 && noise(x * .012 + 4, y * .015 + 60) > .52) return light(K.vio, e < .7 ? 3 : e < 1.5 ? 2 : 0, 2); if (chalkAt(x, y)) return light(K.data, 5); return e < 1.4 ? K.rock[0] : pick(K.rock, s - .12 + (id - .5) * .16);
   }
+  if (m === 0) { const c = fieldOf(x, y, s, n, fine, li, e, id, pick, light); if (c) return c; }
   const rd = lineD(ROAD, x, y), tr = lineD(TRAIL, x, y), wear = (noise(x * .05, y * .07 + 50) - .5) * 18;
   // black cracks branch out from the gorge and the ravines
   if (slope < 4 && bad > .28 && rd > 0 && tr > 0 && e < (bad - .2) * 6 && noise(x * .012, y * .015 + 60) > .4) { if (bad > .5 && e < (bad - .45) * 5) return light(K.vio, e < .6 ? 3 : 1, 2); return K.hole[1]; }
