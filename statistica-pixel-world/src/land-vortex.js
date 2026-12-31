@@ -15,8 +15,12 @@ const CAMP = { x: 1220, y: 4040 }, GATE = { x: 370, y: 4120 }, EYE = { x: 3293, 
 // name, centre, size, arrival point
 const PLACES = [
   ['The Margin of Error Marsh', 900, 3650, 900, 1406, 3700], ['The Branching Bifurcation Forests', 950, 1950, 900, 960, 2130], ['The Singularity of Convergent Paths', 3293, 2640, 480, 3293, 2800], ['The Quantum Superposition Pools', 2570, 3570, 330, 2570, 3650],
-  ['The Least Squares Serpent', 3300, 3650, 420, 3200, 3975], ['The Monte Carlo Sim-City', 5690, 1950, 760, 5690, 2330], ['The Stable Deviation Fields', 5584, 3640, 760, 5584, 3800],
+  ['The Least Squares Serpent', 3300, 3650, 420, 3200, 3975], ['The Monte Carlo Sim-City', 5690, 1950, 760, 5850, 1965], ['The Stable Deviation Fields', 5584, 3640, 760, 5584, 3800],
+  ['The House Edge', 5640, 2190, 330, 5478, 2412],
 ];
+// the place of the guardian: the square of the Sim-City is a gaming table. tableE: 1 at the edge of the table
+const TABLE9 = { x: 5640, y: 2190, a: 290, b: 190 }, FELT = R('#07211f #0b2f2a #104038 #175249 #206859 #2f8470'), RED9 = R('#2c1018 #471826 #652236 #843048'), BLACK9 = R('#0a0910 #14121c #201d2a #2e2a3a'), RAIL9 = R('#170e10 #2a1916 #43281e #5f3c28 #805636'), GOLD9 = R('#3c2410 #7a5018 #b87818 #ffc840 #fff0a0');
+const tableE = (x, y) => Math.abs(x - TABLE9.x) > 640 || Math.abs(y - TABLE9.y) > 420 ? 9 : Math.hypot((x - TABLE9.x) / TABLE9.a, (y - TABLE9.y) / TABLE9.b);
 const ROAD = lines([curve([[5584, 2960, 20], [5400, 2720, 22], [5306, 2475, 30], [5480, 2360, 26], [5696, 2300, 60], [5960, 2330, 24], [6230, 2430, 20]]), curve([[5306, 2475, 24], [5180, 2270, 24], [5060, 2080, 26], [4980, 1960, 26]]), curve([[5696, 2300, 30], [5690, 2140, 24], [5672, 2000, 24]])]);
 const TRAIL = lines([
   [[380, 4190, 19], [600, 4225, 18], [851, 4225, 18], [1250, 4130, 17], [1630, 4150, 18], [1590, 3860, 16], [1406, 3645, 18], [1000, 3650, 16], [574, 3575, 18], [740, 3300, 16], [1148, 3150, 18], [750, 3050, 16], [350, 3115, 18]], [[1148, 3150, 17], [1080, 2800, 16], [931, 2515, 18], [1130, 2160, 17], [930, 1830, 16], [1240, 1450, 17], [1640, 1560, 18], [1960, 1500, 18]], [[1406, 3645, 18], [1640, 3560, 18], [1860, 3600, 24]], [[931, 2515, 17], [1320, 2380, 16], [1740, 2440, 20]],
@@ -55,6 +59,8 @@ part('gable', 5780, 1850, { w: 82, d: 44, h: 96, g: .8, ridge: 'y', big: 1 }); p
 for (const [x, y, w, h, sp] of [[5548, 1850, 32, 168, 112], [6022, 1862, 32, 156, 108], [5392, 1960, 25, 118, 84], [6196, 1990, 25, 112, 80], [5672, 1890, 17, 126, 64], [5888, 1890, 17, 126, 64], [5270, 1800, 24, 132, 82], [6310, 1830, 26, 142, 88]]) part('spire', x, y, { w, d: Math.round(w * .84), h, sp, tower: w > 28 ? 2 : 1 });
 { const r = rng(1777); for (let t = 0; t < 900 && PARTS.length < 58; t++) { const x = 4980 + r() * 1560, y = 1200 + r() * 1230, w = 22 + r() * 16 | 0, k = Math.max(0, 1 - Math.hypot((x - CITY.x) / 900, (y - CITY.y) / 760)); if (edge(x, y) > -w - 34 || lineD(ROAD, x, y) < w + 26 || lineD(TRAIL, x, y) < w + 26 || Math.hypot((x - 5696) / 250, (y - 2320) / 130) < 1 || y > 1900 && y < 2130 && Math.abs(x - 5690) < 170 || PARTS.some(p => Math.abs(p.x - x) < p.w + w + 18 && Math.abs(p.y - y) < p.d + 46 + (p.y > y ? p.h * .3 : 0))) continue; const q = r(); part(q < .42 ? 'spire' : q < .8 ? 'gable' : 'dome', x | 0, y | 0, { w, d: w * .8 | 0, h: 34 + k * 74 * r() + r() * 22, sp: 34 + r() * 40, g: .9, ridge: r() < .4 ? 'x' : 'y', tower: 1, door: (r() - .5) * 18 }); } }
 for (const [x, y] of [[1500, 4020], [420, 2700], [1560, 1900], [5200, 3150], [6300, 3050], [5950, 4100], [760, 1350], [300, 3420]]) part('ruin', x, y, { w: 48, d: 34, h: 30, door: ih(x, 3) * 36 - 18 });
+// three houses make room for the gaming table. They are moved afterwards, so that all the others stay where chance has put them
+for (const [i, x, y] of [[46, 6160, 2090], [21, 6005, 2214], [19, 5345, 2318]]) Object.assign(PARTS[i], { x, y });
 const BUILT = index(PARTS, p => [p.x - p.w - 12, p.y - p.d - 12, p.x + p.w + 12, p.y + p.d + 12]);
 function built(x, y) {
   let h = 0; built.p = null;
@@ -72,7 +78,7 @@ const bells = (x, y) => { let v = 0; for (const h of at(HILLI, x, y)) v += bump(
 const QUIET = [[370, 4160, 150, 230], [CAMP.x, CAMP.y, 60, 130], [CITY.x, CITY.y + 40, 640, 760], [HILL.x, HILL.y, 560, 700], ...PARTS.filter(p => p.t === 'ruin' || Math.hypot(p.x - CITY.x, p.y - CITY.y) > 500).map(p => [p.x, p.y, 74, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
 const calm = (x, y) => { let k = Math.min(smooth01(16, 110, lineD(ROAD, x, y)), smooth01(12, 90, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(-20, -120, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); return k; };
 // boulders on land
-const CRAG = (() => { const r = rng(9292), o = []; for (let t = 0; t < 1500 && o.length < 58; t++) { const x = 100 + r() * 6400, y = 1230 + r() * 3130, w = 18 + r() * r() * 52; if (calm(x, y) < .95 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || bells(x, y) > 6 || ISLE.some(i => Math.hypot(i[0] - x, i[1] - y) < 330) || PARTS.some(p => Math.hypot(p.x - x, p.y - y) < 90 + w) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 40)) continue; o.push([x, y, w, w * (.55 + r() * .25), 16 + w * (.5 + r() * .6)]); } return o; })(), CRAGI = index(CRAG, c => [c[0] - c[2] * 1.4, c[1] - c[3] * 1.4, c[0] + c[2] * 1.4, c[1] + c[3] * 1.4]);
+const CRAG = (() => { const r = rng(9292), o = []; for (let t = 0; t < 1500 && o.length < 58; t++) { const x = 100 + r() * 6400, y = 1230 + r() * 3130, w = 18 + r() * r() * 52; if (calm(x, y) < .95 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || bells(x, y) > 6 || ISLE.some(i => Math.hypot(i[0] - x, i[1] - y) < 330) || PARTS.some(p => Math.hypot(p.x - x, p.y - y) < 90 + w) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 40)) continue; o.push([x, y, w, w * (.55 + r() * .25), 16 + w * (.5 + r() * .6)]); } return o.filter(c => tableE(c[0], c[1]) > 1.8); })(), CRAGI = index(CRAG, c => [c[0] - c[2] * 1.4, c[1] - c[3] * 1.4, c[0] + c[2] * 1.4, c[1] + c[3] * 1.4]);
 const wet = (x, y) => noise(x * .0052 + 60, y * .0088 + 14) * .72 + noise(x * .02 + 5, y * .032) * .28;
 const DEEP = -70, FAR = 1010;
 function heightAt(x, y) {
@@ -103,6 +109,22 @@ function moving(x, y, t) {
 }
 const zone = (x, y) => edgeGlow(x, y) > .8 ? 1 : corner(x, y) === 3 || corner(x, y) === 0 ? 2 : 0, meadow = (x, y) => corner(x, y) === 3 ? .6 : corner(x, y) === 0 ? .5 : 0;
 const arch = (u, v, w, h) => v > 0 && Math.abs(u) < (v < h ? w : w * (1 - ((v - h) / (w * 1.7)) ** 1.6));
+// the gaming table: wooden rail, 37 fields like on a roulette wheel (one of them is the zero, that one belongs to the house), green cloth in the middle
+const DIG9 = [[7, 5, 5, 5, 7], [2, 6, 2, 2, 7], [7, 1, 7, 4, 7], [7, 1, 3, 1, 7], [5, 5, 7, 1, 1], [7, 4, 7, 1, 7], [7, 4, 7, 5, 7], [7, 1, 2, 2, 2], [7, 5, 7, 5, 7], [7, 5, 7, 1, 7]], WHEEL9 = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+// the four suits of the cards, painted on the cloth; u and v go from -1 to 1
+const suit9 = { spade: (u, v) => Math.hypot(u - .42, v + .2) < .46 || Math.hypot(u + .42, v + .2) < .46 || v > -.2 && Math.abs(u) < (1 - v) * .74 || v < -.3 && v > -1 && Math.abs(u) < .1 + (-v - .3) * .4, heart: (u, v) => Math.hypot(u - .42, v - .35) < .47 || Math.hypot(u + .42, v - .35) < .47 || v < .35 && Math.abs(u) < (v + 1) * .66, diamond: (u, v) => Math.abs(u) / .72 + Math.abs(v) < 1, club: (u, v) => Math.hypot(u, v - .5) < .43 || Math.hypot(u - .48, v + .12) < .43 || Math.hypot(u + .48, v + .12) < .43 || Math.hypot(u, v) < .3 || v < -.2 && v > -1 && Math.abs(u) < .1 + (-v - .2) * .36 };
+const SUITS9 = [['spade', -172, 6], ['heart', 172, 6], ['diamond', -108, 96], ['club', 108, 96]];
+function paintTable(x, y, E, fine, pick) {
+  const X = (x - TABLE9.x) / TABLE9.a, Y = (y - TABLE9.y) / TABLE9.b, g = (Math.atan2(X, -Y) / TAU + 1 + .5 / 37) % 1 * 37, n = Math.floor(g), grain = (noise(g * 6, E * 40) - .5) * .3;
+  if (E > 1.03) return pick(RAIL9, .5 - Y * .12 + grain + fine + (E > 1.075 ? -.25 : E < 1.045 ? .18 : 0)); if (E > 1.005 || Math.abs(E - .83) < .009) return pick(GOLD9, .56 - Y * .16 + fine * 1.4);
+  if (E > .83) {
+    const a = (n / 37) * TAU, side = Math.abs(g - n - .5), len = Math.hypot(Math.cos(a) * TABLE9.a, Math.sin(a) * TABLE9.b) * TAU / 37 * .92; if ((.5 - side) * len < 1) return GOLD9[2];
+    if (SYMBOLS) { const t = String(WHEEL9[n]), u = Math.floor(x - TABLE9.x - Math.sin(a) * TABLE9.a * .917 + t.length * 4 - 1), v = Math.floor(y - TABLE9.y + Math.cos(a) * TABLE9.b * .917 + 5); if (u >= 0 && v >= 0 && v < 10 && u < t.length * 8 && u % 8 < 6 && DIG9[+t[u >> 3]][v >> 1] >> 2 - (u % 8 >> 1) & 1) return K.cloth[5]; }
+    return pick(n ? n & 1 ? RED9 : BLACK9 : FELT.slice(2), .5 + fine * 1.6 - Y * .1);
+  }
+  for (const [k, i, j] of SUITS9) { const u = (x - TABLE9.x - i) / 23, v = (TABLE9.y + j - y) / 19; if (Math.abs(u) < 1.1 && Math.abs(v) < 1.1 && suit9[k](u, v)) return pick(GOLD9, .46 + fine * 1.5); }
+  if (Math.abs(E - .77) < .005 || Math.abs(E - .33) < .008) return pick(GOLD9, .42 + fine); return pick(FELT, .5 + fine * 1.5 + (noise(x * .02, y * .03) - .5) * .22 - (E - .4) * .22 + (((x + y) & 3) === 0 ? .05 : 0));
+}
 const seam = (x, y, s) => Math.abs(noise(x * .021 * s + 31, y * .024 * s + 17) - .5 + (noise(x * .1, y * .1) - .5) * .12);
 function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (m === 1) { out.e = 0; return 0; }
@@ -119,6 +141,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (m === 4) return paintBuilt(x, y, row, face, up - 12, h - 12, li, pick, light);
   if (m === 2) { const c = corner(x, y); if (c === 1 && li > .72 && !face) return pick(K.snow, .5 + (li - .72) * 1.2 + (noise(x * .2, row * .2) - .5) * .2); return pick(c === 0 ? K.mud : c === 3 ? K.clay : K.rock, .5 + (li - .66) + (noise(x * .2, row * .2) - .5) * .26 + (noise(x * .05, row * .16) - .5) * .2); }
   const e = edge(x, y), way = edge.k, n = fbm(x * .02, y * .03), fine = (noise(x * .35, y * .5) - .5) * .13; s = .56 + (li - .72) * .85 + (n - .5) * .45 + fine;
+  if (!face && m === 0) { const E = tableE(x, y); if (E < 1.09) return paintTable(x, y, E, fine, pick); }
   if (m === 14) return pick(K.road, .62 + (li - .72) + fine * 2 - (plates(x, y * 1.4, 18) < 1.4 ? .28 : 0));
   if (way) {
     // stones of the floating paths, lighter towards the light in the middle

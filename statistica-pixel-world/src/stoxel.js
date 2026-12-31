@@ -31,9 +31,9 @@ let sxKnot, sxGyro, sxStar;
 // put: which puzzles stand on something of their own (used by the outpost): name to [x, y, height, no slab]
 function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   const O = { yaw: .785, pitch: .5, zoom: 1.45 };
-  SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) SPR[k] = snug(SPR[k]);
+  SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) { SPR[k] = snug(SPR[k]); SPR[k].front = 26; }
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
-  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); }
+  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxStar = spinner(10, k => [76, 100, 38, 50, starP, { yaw: k / 10 * TAU / 4, pitch: .22, zoom: 2.5 }]);

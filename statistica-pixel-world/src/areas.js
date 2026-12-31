@@ -20,7 +20,7 @@ const PLAYED = () => AREAS.filter(A => !A.door), nearAreas = () => PLAYED().filt
 function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = MON.LIST[A.boss.slice(0, -1)][0]; }
 function stop(won) { const A = fight.A; $('life').style.opacity = 0; gloom = 1; fight = null; if (!won) return fresh(A); A.over = true; A.orbs = []; A.marks = A.marks.filter(m => m.keep); A.foes = []; cellKey = ''; }
 // all hearts gone: the picture goes dark, the hero stands at the way in again and the boss is as before
-function lose(f) { const { A } = f; stop(false); A.msg = 'You need a break, and it falls asleep again. Try once more!'; A.msgT = T + 6; pass = { t: 0, x: A.visit[0], y: A.visit[1], yaw: 4, name: '' }; }
+function lose(f) { const { A } = f; stop(false); A.msg = f.F.rest || 'You need a break, and it falls asleep again. Try once more!'; A.msgT = T + 6; pass = { t: 0, x: A.visit[0], y: A.visit[1], yaw: 4, name: '' }; }
 // ---------------------------------------------------------------- steps of a fight are written one after another; wait lets time pass
 function* wait(s) { let t = 0; while (t < s) t += yield; }
 // runs fn(share from 0 to 1, dt) for s seconds

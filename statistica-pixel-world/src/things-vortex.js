@@ -3,7 +3,7 @@
 const say4 = (t, x = 10, f = 19) => g => { g.font = `italic ${f}px Georgia, serif`; g.fillText(t, x, 50); }, dots = g => { g.strokeRect(38, 6, 74, 74); g.beginPath(); g.arc(38, 80, 74, -Math.PI / 2, 0); g.stroke(); const r = rng(5); for (let i = 0; i < 46; i++) g.fillRect(40 + r() * 69, 8 + r() * 69, 2.4, 2.4); }, ciBand = g => { bell(g); g.beginPath(); g.moveTo(34, 78); g.lineTo(106, 78); g.moveTo(34, 73); g.lineTo(34, 83); g.moveTo(106, 73); g.lineTo(106, 83); g.stroke(); }, fork = g => { for (const [a, b, c, d] of [[75, 84, 75, 60], [75, 60, 45, 38], [75, 60, 105, 38], [45, 38, 30, 14], [45, 38, 58, 14], [105, 38, 92, 14], [105, 38, 120, 14]]) { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); } }, fit4 = g => { bell; g.beginPath(); g.moveTo(14, 6); g.lineTo(14, 80); g.lineTo(136, 80); g.moveTo(18, 70); g.lineTo(130, 18); g.stroke(); const r = rng(8); for (let i = 0; i < 9; i++) { const x = 26 + i * 12, y = 66 - i * 5.6, v = y + (r() - .5) * 30; g.strokeRect(x, Math.min(y, v), Math.abs(v - y) * .6, Math.abs(v - y)); } };
 const ALL = [[say4('P(True | A)', 24), say4('P(False | A)', 20), fork], [say4('95% CI', 40), say4('x\u0304 ± 1.96 σ', 20), ciBand], [say4('E[X] = 1/N ΣXᵢ', 6), dots, say4('P(A) = ?', 34)], [say4('μ ± σ', 46), bell, say4('68 – 95 – 99.7', 14)]], AREA = { 1: 0, 0: 1, 2: 2, 3: 3 };
 function drawChalk() {
-  for (const [x, y, s, f] of [[5765, 2215, 2.2, dots], [5470, 2200, 1.3, ALL[2][0]], [5584, 3800, 1.2, say4('μ', 68, 24)], [5349, 3800, 1.1, say4('-1σ', 54)], [5819, 3800, 1.1, say4('+1σ', 54)], [5114, 3780, 1.1, say4('-2σ', 54)], [6054, 3700, 1.1, say4('+2σ', 54)], [3225, 2782, 1.4, say4('lim ΣPᵢ = 1', 22)], [2570, 3664, 1.5, say4('ψ = c₁|0⟩ + c₂|1⟩', 3, 16)], [4640, 3584, 1.5, say4('ψ = c₁|0⟩ + c₂|1⟩', 3, 16)], [3267, 3990, 1.2, fit4], [1050, 2260, 1.6, fork]]) chalk(x, y, s, f);
+  for (const [x, y, s, f] of [[5735, 2470, 1.5, dots], [5590, 1950, 1.2, ALL[2][0]], [5584, 3800, 1.2, say4('μ', 68, 24)], [5349, 3800, 1.1, say4('-1σ', 54)], [5819, 3800, 1.1, say4('+1σ', 54)], [5114, 3780, 1.1, say4('-2σ', 54)], [6054, 3700, 1.1, say4('+2σ', 54)], [3225, 2782, 1.4, say4('lim ΣPᵢ = 1', 22)], [2570, 3664, 1.5, say4('ψ = c₁|0⟩ + c₂|1⟩', 3, 16)], [4640, 3584, 1.5, say4('ψ = c₁|0⟩ + c₂|1⟩', 3, 16)], [3267, 3990, 1.2, fit4], [1050, 2260, 1.6, fork]]) chalk(x, y, s, f);
   const r = rng(77); let n = 0; for (let t = 0; t < 1600 && n < 34; t++) { const x = 160 + r() * 6280, y = 1300 + r() * 3000; if (calm(x, y) < .6 || edge(x, y) > -130 || lineD(TRAIL, x, y) < 80 || lineD(ROAD, x, y) < 80 || STAMPS.some(s => Math.hypot(s.x + s.w / 2 - x, s.y + s.h / 2 - y) < 340)) continue; const h = yOf(x, y); if ([[-80, 0], [80, 0], [0, 40], [0, -40], [0, 0]].some(([a, b]) => Math.abs(yOf(x + a, y + b) - h) > 12 || heightAt.m)) continue; const l = ALL[AREA[corner(x, y)]]; chalk(x, y, 1.2 + r() * .6, l[n++ % l.length]); }
 }
 // ---------------------------------------------------------------- shapes that only exist out here
@@ -31,11 +31,45 @@ const BEL = R('#4a4260 #766c8c #a49ab4 #ccc4d4 #ece6ee'), scal = (x, y, z) => (M
 const digit = (ch, c) => { const g = { w: 8, h: 12, ax: 4, ay: 11, px: new Uint32Array(96), em: new Uint8Array(96) }; NUM[ch].forEach((b, j) => { for (let i = 0; i < 3; i++) if (b >> 2 - i & 1) for (let k = 0; k < 4; k++) { const q = (1 + j * 2 + (k >> 1)) * 8 + 1 + i * 2 + (k & 1); g.px[q] = c; g.em[q] = 1; } }); return g; };
 // ---------------------------------------------------------------- animals, monsters, bosses, plants
 // The Frostwright and The Stack are the two trial bosses of this world in the game
-const AREAS = []; // bosses do not wander: each gets an area of its own (areas.js, fights.js)
+// bosses do not wander: each gets an area of its own (areas.js, fights.js). The Gambler himself and his fight are in fights-gambler.js; start: how close the hero comes before he gets up
+const AREAS = [{ boss: 'boss_gambler0', play: 'gambler', guard: '13', start: .5, ...TABLE9, visit: [5478, 2412] }];
+// ---------------------------------------------------------------- the gaming table of The Gambler: giant chips, dice and cards around it, a velvet rope with one way in
+const PAPER9 = R('#5c5266 #8c8290 #bcb2b4 #e2dad2 #f8f4ea'), PLUM9 = R('#260c26 #481842 #702860 #9c4484'), CARD9 = R('#852c40 #a83c50');
+const chips9 = (cols, r = 15) => cols.map((c, i) => cone(i * 4.4, i * 4.4 + 4, r, r, .5, c, { p: (x, y, z, nx, ny) => { const a = Math.atan2(z, x) / TAU * 8 + i * .37, s = (a % 1 + 1) % 1 < .34, d = Math.hypot(x, z); return ny > .6 ? d < r * .5 && d > r * .4 ? GOLD9.slice(2) : s && d > r * .76 ? PAPER9 : null : s ? PAPER9 : null; } }));
+const PIP9 = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, 1], [-1, 1], [1, -1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]], 6: [[-1, -1], [1, 1], [-1, 1], [1, -1], [-1, 0], [1, 0]] };
+const dice9 = (s, top, front, side, col) => box(0, s, 0, s, s, s, col, { rd: s * .2, p: (x, y, z) => { const v = [x, y - s, z], k = v.map(Math.abs), t = k.indexOf(Math.max(...k)), [a, b, n] = t === 0 ? [v[2], v[1], side] : t === 1 ? [v[0], v[2], top] : [v[0], v[1], front]; return PIP9[n].some(q => Math.hypot(a - q[0] * s * .5, b - q[1] * s * .5) < s * .19) ? BLACK9 : null; } });
+const card9 = (f, red, tilt) => { const c = red ? CARD9 : BLACK9.slice(1), in9 = suit9[f]; return [box(0, 24, 0, 16, 23, .9, PAPER9, { rd: .4, tilt, p: (x, y, z, nx, ny, nz) => { if (nz < .4) return nz < -.4 ? PLUM9 : null; const q = Math.cos(tilt), w = Math.sin(tilt), a = x * q + (y - 24) * w, b = (y - 24) * q - x * w; return in9(a / 8, b / 9) || in9((a + 11.6) / 2.6, (b - 17.6) / 3) || in9((a - 11.6) / 2.6, -(b + 17.6) / 3) ? c : Math.abs(Math.abs(a) - 14.6) < .5 && Math.abs(b) < 21.6 || Math.abs(Math.abs(b) - 21.4) < .5 && Math.abs(a) < 14.6 ? GOLD9.slice(1, 4) : null; } }), box(0, 1, -3, 9, 1.6, 6, RAIL9, { rd: .4 })]; };
+// his own little table with a wheel of fortune in it, chips and a pack of cards
+const desk9 = () => [cone(0, 3, 13, 10, .6, RAIL9), limb(V(0, 2, 0), V(0, 17, 0), 3.4, 2.8, RAIL9), cone(17, 21, 29, 30, .8, RAIL9, { p: (x, y, z, nx, ny) => ny > .6 && Math.hypot(x, z) < 27 ? FELT : null }), cone(21, 23.4, 14, 13, .5, GOLD9, { p: (x, y, z, nx, ny) => { const d = Math.hypot(x, z), k = Math.floor((Math.atan2(z, x) / TAU + 1) * 12) & 1; return ny < .6 || d > 12.4 ? null : d > 4.4 ? k ? RED9.slice(1) : BLACK9 : RAIL9; } }), limb(V(0, 23, 0), V(0, 28, 0), 1.3, .8, GOLD9), ball(0, 28.6, 0, 1.7, GOLD9), ...[[-21, 4, RED9, 4], [-17.4, 11, K.teal, 3], [20, 7, K.vio, 5], [22.6, 0, GOLD9, 2]].flatMap(([x, z, c, n]) => Array.from({ length: n }, (_, i) => box(x, 22 + i * 1.7, z, 2.7, .85, 2.7, i & 1 ? PAPER9 : c, { rd: .8 })))];
+const post9 = () => [cone(0, 2.4, 6.4, 5, .5, GOLD9), limb(V(0, 1, 0), V(0, 25, 0), 1.3, 1.1, GOLD9), ball(0, 27, 0, 2.7, GOLD9)];
+// a piece of rope that hangs between two posts, dx and dy apart; drawn so that its front end stands on the ground
+function rope9(dx, dy) {
+  const w = Math.abs(Math.round(dx)) + 12, h = Math.abs(Math.round(dy)) + 40, x0 = dx < 0 ? w - 6 : 6, y0 = dy < 0 ? h - 4 : h - 4 - dy, g = { w, h, ax: x0, ay: Math.round(y0), px: new Uint32Array(w * h), em: new Uint8Array(w * h) }, L = Math.hypot(dx, dy) * 2;
+  for (let q = 0; q <= L; q++) { const t = q / L, x = Math.round(x0 + dx * t), y = Math.round(y0 + dy * t - 28 + 4 * t * (1 - t) * 10); for (let k = -2; k <= 2; k++) for (const a of Math.abs(dy) > Math.abs(dx) ? [-1, 0, 1] : [0]) { const X = x + a, Y = y + k; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; g.px[Y * w + X] = PLUM9[Math.abs(k) === 2 ? 0 : clamp(2 - k + ((q >> 2) % 3 === 0 ? -1 : 0), 0, 3)]; } }
+  return g;
+}
+const WAYIN9 = 2.12; // where the rope is open: the angle, seen from the middle of the table
+function gaming9() {
+  const A = TABLE9, on = (t, E) => [Math.round(A.x + Math.cos(t) * E * A.a), Math.round(A.y + Math.sin(t) * E * A.b)];
+  for (let i = 0; i < 8; i++) SPR['deal' + i] = snug(sprite(200, 230, 100, 190, MON.LIST.boss_gambler[1](i / 8 * TAU), { yaw: .16, pitch: .36, zoom: 2.2 }));
+  SPR.desk = snug(sprite(150, 130, 75, 90, desk9(), { yaw: .2, pitch: .5, zoom: 2.1 })); SPR.post9 = snug(sprite(30, 56, 15, 46, post9(), { zoom: 1.3 }));
+  const T9 = K.teal.slice(0, 4), V9 = K.vio.slice(0, 4); [[RED9, BLACK9, T9, RED9, V9, RED9], [T9, V9, T9, BLACK9], [V9, RED9, V9], [BLACK9, T9, RED9, T9, V9, BLACK9, RED9, T9]].forEach((c, i) => SPR['chip' + i] = snug(sprite(90, 110, 45, 84, chips9(c), { yaw: 0, pitch: .5, zoom: 1.7 })));
+  [[13, 6, 5, 3, .5], [10, 1, 3, 2, -.6], [12, 4, 2, 6, 1]].forEach(([s, a, b, c, yaw], i) => SPR['die' + i] = snug(sprite(90, 90, 45, 62, [dice9(s, a, b, c, i === 1 ? RED9 : PAPER9)], { yaw, pitch: .5, zoom: 1.7 })));
+  [['spade', 0, -.1], ['heart', 1, .12], ['diamond', 1, -.05]].forEach(([f, c, t], i) => SPR['card' + i] = snug(sprite(110, 110, 55, 90, card9(f, c, t), { yaw: [.3, -.3, .1][i], pitch: .3, zoom: 1.6 })));
+  for (const k of ['desk', 'chip0', 'chip1', 'chip2', 'chip3', 'die0', 'die1', 'die2']) SPR[k].front = 14;
+  // the rope, from one side of the way in all around to the other
+  const n = 30, a0 = WAYIN9 + .19, a1 = WAYIN9 - .19 + TAU, P = Array.from({ length: n + 1 }, (_, i) => on(lerp(a0, a1, i / n), 1.13)); P.forEach(([x, y], i) => { add('post9', x, y, 7); const q = P[i + 1]; if (!q) return; SPR['rope' + i] = rope9(q[0] - x, q[1] - y); const s = SPR['rope' + i], front = Math.max(y, q[1]); home(x, front).e.push({ s: { ...s, ay: s.ay + front - y }, x, y: front, z: yOf(x, front), rad: 0, ph: 0 }); });
+  for (let t = a0; t < a1; t += .034) blocker(...on(t, 1.13), 11);
+  for (const [k, t, E, r] of [['chip3', 1.56, 1.38, 24], ['die0', 1.28, 1.4, 22], ['card0', 2.62, 1.36, 20], ['chip1', 2.85, 1.3, 24], ['card1', -.62, 1.32, 20], ['chip0', -.9, 1.36, 24], ['die1', -.46, 1.4, 18], ['card2', -2.3, 1.36, 20], ['chip2', -2.08, 1.3, 24], ['die2', -2.62, 1.34, 22]]) add(k, ...on(t, E), r);
+  for (const t of [WAYIN9 + .3, WAYIN9 - .34]) { const [x, y] = on(t, 1.3); add('post', x, y, 5); lamp(x, y, 34, 90, .5, .36, .12); }
+  add('desk', A.x, A.y + 6, 0); for (const i of [-34, 0, 34]) blocker(A.x + i, A.y + 4, 30);
+  home(A.x, A.y).l.push([A.x, A.y + 20, 90, 280, .62, .44, .18], [A.x, A.y + 10, 60, 110, .4, .3, .12]);
+  add('sign', ...on(WAYIN9 + .33, 1.42), 5, { say: 'The House Edge. Everybody may play here. In the long run, only the house has ever won' });
+}
 const EXIT5 = { x: 6250, y: 3500 }; // the cave to world 5
 const FAUNA = { 0: ['frog', 'snake', 'crocodile', 'mosquito', 'slime', 'ghost', 'zombie'], 1: ['ghost', 'owl', 'werewolf', 'moth', 'unicorn', 'crystal'], 2: ['golem_iron', 'ufo', 'alien', 'eye', 'brain', 'wizard'], 3: ['bee', 'ladybug', 'bison', 'gorilla', 'tiger', 'beetle', 'troll'], 4: ['starspawn', 'eye', 'moon', 'meteor', 'cyclone', 'crystal', 'genie'] };
 function cell(cx, cy) {
-  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const r = rng(cx * 191 + cy * 4217 + 23);
+  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const own9 = [c.e.length, c.l.length]; const r = rng(cx * 191 + cy * 4217 + 23);
   const even = (x, y) => { const h = yOf(x, y); return Math.abs(yOf(x + 6, y) - h) < 6 && Math.abs(yOf(x - 6, y) - h) < 6 && Math.abs(yOf(x, y + 6) - h) < 7; }, apart = (x, y, g) => !nearE(x, y, e => Math.hypot(e.x - x, (e.y - y) * 1.6) < e.rad + g);
   const open = (x, y, g) => { yOf(x, y); return heightAt.m === 0 && x > 20 && x < WW - 20 && y > 1100 && y < WH - 20 && edge(x, y) < -9 && lineD(ROAD, x, y) > 14 && lineD(TRAIL, x, y) > 9 && even(x, y) && !(g && !apart(x, y, g)); };
   const put = (n, g, fn, ok = open) => { for (let i = 0; i < n; i++) { const x = (cx + r()) * CS | 0, y = (cy + r()) * CS | 0; if (fn(x, y, 1) && ok(x, y, g)) fn(x, y, 0); } };
@@ -53,6 +87,8 @@ function cell(cx, cy) {
   put(300, 0, (x, y, t) => { if (t) { const a = area(x, y); return a === 3 || a === 0 && r() < .55; } c.t.push({ x, y, z: yOf(x, y), h: 4 + r() * 8 | 0, n: 3 + r() * 4 | 0 }); }, (x, y) => { yOf(x, y); return heightAt.m === 0 && y > 1110 && edge(x, y) < -8 && lineD(TRAIL, x, y) > 1 && lineD(ROAD, x, y) > 4; }); c.t.sort((a, b) => a.y - b.y);
   const live = (k, x, y, o) => { const [, , , , , , go, speed, step] = MON.LIST[k.slice(0, -1)]; c.m.push({ k, go, speed, step, x, y, hx: x, hy: y, a: r() * TAU, ph: r() * 6, dead: 0, ...o }); }, look = n => n + (r() * (MON.LIST[n][9] || 3) | 0);
   put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 380, y - 4200) > 330 && Math.hypot(x - 3293, y - 2720) > 190 && r() < .5; const l = FAUNA[area(x, y)].filter(k => MON.LIST[k]); live(look(local('vortex', l[r() * l.length | 0], x, y, solid)), x, y); });
+  // nothing grows and nobody lives around the gaming table; the green trial in front of the cathedral has room as well
+  const free9 = (x, y) => tableE(x, y) > 1.55 && Math.hypot(x - 5780, y - 1952) > 74; c.e = c.e.filter((e, i) => i < own9[0] || free9(e.x, e.y)); c.l = c.l.filter((l, i) => i < own9[1] || free9(l[0], l[1])); c.m = c.m.filter(m => tableE(m.x, m.y) > 1.9);
   return c;
 }
 function furnish() {
@@ -73,7 +109,7 @@ function furnish() {
   for (const p of PARTS) if (p.t !== 'ruin') { const x = p.x, y = p.y + p.d + 8; if (p.tower > 1 || ih(p.id, 5) > .4) home(x, y).l.push([x, y, 22, p.tower > 1 ? 130 : 74, .05, .4, .37]); }
   const sign = (x, y, say) => add('sign', x, y, 5, { say });
   sign(6330, 3560, 'The cave leads on to world 5: Regression Rift'); sign(480, 4170, "The cave leads back to world 3: Sampling Savanna"); sign(1470, 3700, 'East: the floating path into the Vortex. South: the way out'); sign(1200, 3100, 'North: The Branching Bifurcation Forests. West: The Margin of Error Marsh'); sign(1660, 2500, 'East: the floating path. It turns inwards, round and round. It has no name on any chart'); sign(2380, 3780, 'North: The Quantum Superposition Pools. East: The Least Squares Serpent. Do not feed it outliers'); sign(5120, 3850, 'East: The Stable Deviation Fields. North: The Monte Carlo Sim-City'); sign(5640, 2920, 'North: The Monte Carlo Sim-City. South: The Stable Deviation Fields'); sign(5130, 2160, 'West: the floating path to The Singularity of Convergent Paths'); sign(3425, 2775, 'The Singularity of Convergent Paths. All paths end here, with probability 1');
-  placeStoxels();
+  gaming9(); placeStoxels({ by: { 13: 'boss_gambler0' }, cover: GOLD9.slice(2), asleep: { 13: 'Stoxel 13 is asleep. The Gambler has won it at this table, and he keeps what he has won' } });
   for (let i = 0; i < 10; i++) SPR['dig' + i] = digit(String(i), K.teal[3 + (i & 1)]);
 }
 // ---------------------------------------------------------------- light, the turning star sky and moving extras

@@ -169,7 +169,7 @@ const px = (x, y, c, e, l) => { if (x >= 0 && y >= 0 && x < W && y < H) { const 
 // Draw a picture standing at world point x, y; land in front of it hides it
 function blit(s, x, y, sway, light, up = 0, z = yOf(x, y)) {
   if (s.job && !s.job.done && askPic(s.job)) return;
-  const X0 = Math.round(x) - s.ax - camX, sy = Math.round(y - z), Y0 = sy - up - s.ay - camY, near = y + 9; if (X0 > W || Y0 > H || X0 + s.w < 0 || Y0 + s.h < 0) return;
+  const X0 = Math.round(x) - s.ax - camX, sy = Math.round(y - z), Y0 = sy - up - s.ay - camY, near = y + 9 + (s.front || 0); /* front: how much further forward a wide thing reaches on the ground */ if (X0 > W || Y0 > H || X0 + s.w < 0 || Y0 + s.h < 0) return;
   for (let j = 0; j < s.h; j++) { const yy = Y0 + j; if (yy < 0 || yy >= H) continue; const t = (s.ay - j) / s.h, off = sway ? Math.round(sway * t * t * 2) : 0, row = yy * W; for (let i = 0; i < s.w; i++) { const c = s.px[j * s.w + i], X = X0 + i + off; if (c && X >= 0 && X < W && !(wD[row + X] > near)) px(X, yy, c, s.em[j * s.w + i], light); } }
 }
 function disc(x, y, r, c, e) { for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) if (i * i + j * j <= r * r) px(Math.round(x + i), Math.round(y + j), c, e, 255); }
