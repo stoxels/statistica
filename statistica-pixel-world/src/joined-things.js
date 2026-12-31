@@ -39,6 +39,8 @@ function cell(cx, cy) {
 // On the strip between the old edge and the coast grows what grows just inside of it: plants and rocks, as in a mirror
 const WILD9 = /^(tree|oak|pine|fir|dead|fern|agave|bush|rock|boul|cry|aca|mound|bones|shr|pale|weed|dry|old[TSN]|spl|gno)\d*$/, wild9 = new Map();
 function isWild(s) { let v = wild9.get(s); if (v === undefined) { v = false; for (const z of ZT) if (READY.has(z)) for (const k in z.SPR) if (z.SPR[k] === s) v = WILD9.test(k); wild9.set(s, v); } return v; }
+// bare: around some guardians nothing grows
+const bare9 = (x, y) => AREAS.some(A => A.bare && within(A, { x, y }) < A.bare);
 function shoreCell(c) {
   // bollards along the quay of the city
   const city = ZT[CITY.n]; if (c.cy === 3 && READY.has(city) && city.SPR.bol) for (let x = Math.ceil(c.cx * CS / 92) * 92; x < (c.cx + 1) * CS; x += 92) if (x > CITYX + 260 && x < CITYX + 6000) { const y = Math.round(CN9[x + MX]) + 17; if ((y / CS | 0) === 3) c.e.push({ s: city.SPR.bol, x, y, z: yOf(x, y), rad: 6, ph: 0 }); }
@@ -46,8 +48,8 @@ function shoreCell(c) {
   for (const my of Y0 < N ? [2 * N, 0] : Y0 + CS > S ? [2 * S, 0] : [0]) for (const mx of X0 < 0 ? [40] : X0 >= WW ? [2 * WW - 40] : [0]) { if (!mx && !my) continue;
     const x0 = mx ? mx - X0 - CS : X0, y0 = my ? my - Y0 - CS : Y0, to = o => { if (ih(o.x + 3, o.y) < .3) return null; const x = Math.round((mx ? mx - o.x : o.x) + (ih(o.x, o.y) - .5) * 150), y = Math.round((my ? my - o.y : o.y) + (ih(o.y, o.x) - .5) * 110); return Math.floor(x / CS) === c.cx && Math.floor(y / CS) === c.cy && (!mx || x < 20 || x > WW - 20) && (my ? y < N || y > S : y >= N && y <= S) ? [x, y] : null; };
     for (let j = Math.floor((y0 - 60) / CS); j * CS < y0 + CS + 60; j++) for (let i = Math.floor((x0 - 80) / CS); i * CS < x0 + CS + 80; i++) { if (i < 0 || i >= WW / CS || j < 0 || i === c.cx && j === c.cy) continue; const q = cell(i, j);
-      for (const e of [...q.e]) { const p = !e.top && !e.say && !e.far9 && to(e); if (p && isWild(e.s) && shoreAt(...p) > 26 && shoreAt(p[0], p[1] + 14) > 16 && !ownSea && !solid(...p)) c.e.push({ ...e, x: p[0], y: p[1], z: yOf(...p), ph: p[0] * .3, far9: 1 }); }
-      if (!lawn) for (const t of [...q.t]) { const p = !t.far9 && to(t); if (p && shoreAt(...p) > 40 + 60 * beach(...p) && !ownSea && !solid(...p)) c.t.push({ ...t, x: p[0], y: p[1], z: yOf(...p), far9: 1 }); } } }
+      for (const e of [...q.e]) { const p = !e.top && !e.say && !e.far9 && to(e); if (p && isWild(e.s) && !bare9(...p) && shoreAt(...p) > 26 && shoreAt(p[0], p[1] + 14) > 16 && !ownSea && !solid(...p)) c.e.push({ ...e, x: p[0], y: p[1], z: yOf(...p), ph: p[0] * .3, far9: 1 }); }
+      if (!lawn) for (const t of [...q.t]) { const p = !t.far9 && to(t); if (p && !bare9(...p) && shoreAt(...p) > 40 + 60 * beach(...p) && !ownSea && !solid(...p)) c.t.push({ ...t, x: p[0], y: p[1], z: yOf(...p), far9: 1 }); } } }
 }
 // ---------------------------------------------------------------- light and sky change slowly from zone to zone
 const mixT = (a, b, k) => Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], k)) : lerp(a, b, k);

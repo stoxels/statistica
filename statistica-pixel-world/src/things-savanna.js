@@ -26,10 +26,36 @@ const giant = (seed, s) => { const r = rng(seed), P = [shard(0, 0, 25 * s, 5.4 *
 const number = (t, c) => { const w = t.length * 8 + 2, g = { w, h: 14, ax: w >> 1, ay: 13, px: new Uint32Array(w * 14), em: new Uint8Array(w * 14) }; [...t].forEach((ch, n) => NUM[ch].forEach((b, j) => { for (let i = 0; i < 3; i++) if (b >> 2 - i & 1) for (let k = 0; k < 4; k++) { const q = (1 + j * 2 + (k >> 1)) * w + 1 + n * 8 + i * 2 + (k & 1); g.px[q] = c; g.em[q] = 1; } })); return g; };
 // ---------------------------------------------------------------- animals, monsters, bosses, plants
 // The Colossus and The Warden are the two trial bosses of this world in the game
-const AREAS = []; // bosses do not wander: each gets an area of its own (areas.js, fights.js)
+// bosses do not wander: each gets an area of its own (areas.js, fights.js). Its fight and the sleeping Ember itself are in fights-ember.js; bare: nothing grows this far around it; sign: how far south of it the map shows it
+const AREAS = [{ boss: 'boss_ember0', play: 'ember', guard: '9', bare: 1.5, sign: -90, ...EMBER9, visit: [1900, 4205] }];
+const CHAR9 = R('#0c0a0e #17131a #252028 #37303a #4c434c');
+// The Ember asleep: burnt down and sunk into its own ash up to the chest, arms on the ground, head on the chest, eyes shut. Its parts come from the gallery, in this order: legs 0-11, body, arms, crystals up to 34, head 35-42, eyes and brows 43-46, smoke
+function dozing9(ph) {
+  const P = MON.LIST.boss_ember[1](4.71), red = MON.M.lavaR, sink = 21 - Math.sin(ph) * .7, c = Math.cos(.14), s = Math.sin(.14), UP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], NOD = [[1, 0, 0], [0, c, s], [0, -s, c]];
+  // moves a part to another place, together with what is painted on it
+  const put = (p, M, o) => { const turn = (a, b, c) => M.map(m => m[0] * a + m[1] * b + m[2] * c), q = { ...p, M, o }; for (const k of ['p', 'tx']) if (p[k]) q[k] = (x, y, z, ...n) => p[k](...turn(x - o[0], y - o[1], z - o[2]), ...n.length === 3 ? turn(...n) : n); return q; };
+  const lids = [-1, 1].map(q => ball(q * 6.6 - .8, 55.6, 15.2, [6, 5.6, 4], red, { p: (x, y, z, nx, ny, nz) => nz > .05 && Math.abs(y - 53.6 - (x - q * 6.6 + .8) ** 2 * .06) < 1.1 ? CHAR9.slice(0, 1) : red.slice(y > 55 ? 3 : 2) }));
+  const low = P.slice(12, 35).filter((_, i) => i < 5 || i > 17 || i > 9 && i < 13).map(p => put(p, UP, [0, -sink, 0])).map(p => ({ ...p, cut: (x, y) => sink - y })), head = [...P.slice(35, 43), P[44], P[46], ...lids].map(p => put(p, NOD, [0, 40 - sink - 40 * c, 1 - 40 * s]));
+  // the heap of ash it lies in
+  const flat = { cut: (x, y) => -y, tx: (x, y, z) => (noise(x * .3, y * .4 + z * .3) - .5) * .5, p: (x, y, z) => Math.abs(noise(x * .09 + 5, z * .13 + y * .1) - .5) < .012 ? { glow: K.fire.slice(0, 2) } : null }, r = rng(77);
+  const heap = [ball(0, 0, 4, [35, 7, 19], K.ash, flat), ...Array.from({ length: 15 }, (_, i) => { const a = i / 15 * TAU + r() * .3, d = .8 + r() * .35; return ball(Math.cos(a) * 31 * d, 0, Math.sin(a) * 16 * d + 4, [8 + r() * 9, 3 + r() * 6, 7 + r() * 5], K.ash, flat); })];
+  return [...low, ...head, ...heap];
+}
+// burnt trees: black, and here and there the wood still glows
+const charred = (seed, size) => { const w = Math.round(110 * size), h = Math.round(112 * size); return later(() => { const g = drawTree(seed, size, w, h, CHAR9); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (g.px[q] && g.px[q] !== CHAR9[0] && y > h * .45 && noise(x * .22 + seed, y * .16) > .7) { g.px[q] = K.fire[noise(x * .4, y * .4 + seed) > .5 ? 1 : 0]; g.em[q] = 1; } } return g; }, { w, h, ax: w >> 1, ay: h - 6 }); };
+function burnt9() {
+  for (let i = 0; i < 4; i++) SPR['doze' + i] = snug(sprite(230, 200, 115, 150, dozing9([4.712, 0, 1.571, 0][i]), { yaw: .45, pitch: .4, zoom: 2.2 }));
+  for (let i = 0; i < 5; i++) SPR['char' + i] = charred(i * 11 + 3, .8 + i * .13); for (let i = 0; i < 2; i++) SPR['bare' + i] = snug(sprite(136, 112, 68, 94, acacia(i * 5 + 7).slice(0, 5).map(p => ({ ...p, m: CHAR9 })), { yaw: i * 1.7, zoom: 1.7 }));
+  for (let i = 0; i < 2; i++) SPR['stub' + i] = snug(sprite(50, 44, 25, 34, [limb(V(0, 0, 0), V(i ? 2 : -1, 10 + i * 4, 0), 4.4, 3.4, CHAR9, { cut: (x, y) => y - 8 - i * 4 + Math.sin(x * 1.9) * 2, p: (x, y, z) => noise(x * .3 + i * 9, y * .24 + z * .2) > .7 ? { glow: K.fire.slice(0, 2) } : null }), limb(V(0, 1, 0), V(8, 0, 4), 2, .8, CHAR9), limb(V(0, 1, 0), V(-7, 0, 5), 2, .8, CHAR9)], { yaw: i, zoom: 1.5 }));
+  const { x: X, y: Y, a, b } = EMBER9;
+  // a wreath of burnt trees with a gap in the north, where one comes in, and low stumps in front, so that they hide nothing
+  for (const [k, t, e] of [['char4', -.62, 1.24], ['bare0', -.52, 1.2], ['char2', -.2, 1.3], ['stub0', -.03, 1.12], ['char0', .13, 1.26], ['stub1', .34, 1.16], ['bare1', -2.2, 1.2], ['char3', -2.62, 1.28], ['char1', -2.94, 1.16], ['stub0', 3.02, 1.3], ['char4', 2.72, 1.3], ['stub1', 2.44, 1.14], ['stub0', 2.08, 1.24], ['stub1', -.88, 1.09], ['stub0', -1.98, 1.13]]) add(k, X + Math.cos(t) * a * e, Y + Math.sin(t) * b * e, k[0] === 's' ? 9 : 10);
+  for (const [i, x, y] of [[1, 1640, 4560], [3, 2196, 4300], [4, 1610, 4300]]) add('rock' + i, x, y, 12);
+  add('sign', 1806, 4212, 5, { say: 'The Burnt Sample. Every value in this patch went up in smoke. Scratched in below: it only sleeps, bring no dry wood' });
+}
 const HOMES = [[5900, 2680, 460, ['crocodile', 'frog', 'bee', 'ladybug', 'snake']], [2460, 3080, 860, ['crystal', 'eye', 'bat', 'demon', 'golem']], [4870, 1900, 640, ['ghost', 'owl', 'bat', 'wizard']], [4730, 2880, 480, ['rat', 'beetle', 'rat']], [950, 2260, 460, ['skull', 'crystal', 'scorpion', 'wizard']], [2900, 1300, 1500, ['golem', 'golem_iron', 'cyclone', 'meteor', 'moon', 'ufo']], [3900, 3700, 700, ['gorilla', 'scorpion', 'snake', 'ogre', 'troll']]];
 function cell(cx, cy) {
-  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const r = rng(cx * 167 + cy * 5807 + 19);
+  const c = raw(cx, cy); if (c.done) return c; c.done = 1; const r = rng(cx * 167 + cy * 5807 + 19), placed = c.e.length;
   const even = (x, y) => { const h = yOf(x, y); return Math.abs(yOf(x + 6, y) - h) < 5 && Math.abs(yOf(x, y + 6) - h) < 5; }, apart = (x, y, g) => !nearE(x, y, e => Math.hypot(e.x - x, (e.y - y) * 1.6) < e.rad + g);
   const open = (x, y, g) => { yOf(x, y); const m = heightAt.m; return (m === 0 || m === 16) && x > -700 && x < WW + 700 && y > (NORTH ? 420 : 1080) && y < WH - 20 && lineD(ROAD, x, y) > 14 && lineD(TRAIL, x, y) > 9 && lineD(CHASM, x, y) > 16 && lineD(RIVER, x, y) > 14 && even(x, y) && !(g && !apart(x, y, g)); };
   const put = (n, g, fn, ok = open) => { for (let i = 0; i < n; i++) { const x = (cx + r()) * CS | 0, y = (cy + r()) * CS | 0; if (fn(x, y, 1) && ok(x, y, g)) fn(x, y, 0); } };
@@ -44,6 +70,8 @@ function cell(cx, cy) {
   HERD.forEach(([hx, hy], n) => { if ((hx / CS | 0) !== cx || (hy / CS | 0) !== cy) return; const k = look(['bison', 'bison', 'rhino', 'bison', 'unicorn'][n % 5]); for (let i = 0, m = 0; i < 40 && m < 6; i++) { const x = hx + (r() - .5) * 260, y = hy + (r() - .5) * 170; if (open(x, y, 12) && !c.m.some(q => Math.hypot(q.x - x, (q.y - y) * 1.4) < 46)) { live(k, x, y); m++; } } });
   const away = Math.hypot((cx + .5) * CS - 6200, (cy + .5) * CS - 4200), far = away < 1500 ? ['snake', 'beetle', 'ant', 'mosquito', 'tiger'] : ['lion', 'tiger', 'scorpion', 'snake', 'rhino', 'gorilla', 'cyclone'];
   put(4, 34, (x, y, t) => { if (t) return Math.hypot(x - 6300, y - 4260) > 330 && Math.hypot((x - 5930) / 330, (y - 3400) / 260) > 1 && !HERD.some(h => Math.hypot(h[0] - x, h[1] - y) < 230) && r() < .5; const near = HOMES.find(h => Math.hypot(h[0] - x, (h[1] - y) * 1.3) < h[2]), l = (near ? near[3] : far).filter(k => MON.LIST[k]); live(look(local('savanna', l[(noise(x * .003, y * .003) * 1.6 + r() * .5) * l.length % l.length | 0], x, y, solid)), x, y); });
+  // Around the guardian nothing grows and nobody lives. It is taken away afterwards, so that everything else stays where it was
+  if (Math.abs((cx + .5) * CS - EMBER9.x) < 760 && Math.abs((cy + .5) * CS - EMBER9.y) < 540) { c.e = c.e.filter((e, i) => i < placed || emberE(e.x, e.y) > 1.5); c.t = c.t.filter(t => !burnt(t.x, t.y)); c.m = c.m.filter(m => emberE(m.x, m.y) > 1.9); }
   return c;
 }
 function furnish() {
@@ -70,7 +98,8 @@ function furnish() {
   const sign = (x, y, say) => add('sign', x, y, 5, { say });
   if (NORTH) { sign(1660, 2240, 'North: around the monoliths to The Nexus'); sign(3560, 1470, 'North: through The Monolith Field to The Nexus'); sign(5560, 2050, 'North: The Nexus'); }
   sign(6330, 2540, 'East: Least Squares Lake, in Regression Rift'); sign(6480, 3900, 'North-east: Regression Rift. Mind the slope'); sign(760, 3560, 'West: Probability Peaks'); sign(560, 2620, 'West: over the high plateau to Probability Peaks'); sign(2620, 3060, 'The cave leads on to world 4: The Vortex of Possibilities'); sign(6240, 4290, 'The cave leads back to world 2: Distribution Den'); sign(5740, 3560, 'North: The Sampling Station. West: Normal Distribution Bluffs. North-west: Frequency Town'); sign(4830, 2760, 'North: The Bimodal Assembly. South: Frequency Town'); sign(5060, 2160, 'The Bimodal Assembly. Please keep to one side'); sign(4060, 1810, 'North-west: The Monolith Field'); sign(1680, 2330, "North: The Monolith Field. West: The Central Limit Post. South: The Outlier's Cave"); sign(3260, 3060, "West: The Outlier's Cave. Not a typical place"); sign(3040, 4140, 'East: Normal Distribution Bluffs'); sign(5700, 2590, 'The Waterhole. Clean water, for once');
-  placeStoxels();
+  burnt9();
+  placeStoxels({ by: { 9: 'boss_ember0' }, cover: K.ash.slice(2, 6), asleep: { 9: 'Stoxel 9 is grey and covered in ash. It will not wake up as long as the guardian sleeps in front of it' } });
 }
 // ---------------------------------------------------------------- light, storm sky and moving extras
 const TIME = {

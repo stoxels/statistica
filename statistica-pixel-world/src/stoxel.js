@@ -25,15 +25,15 @@ const gyroP = k => [[0, .5, 21], [2.1, 1.15, 18.6], [4.2, 1.85, 16.4]].map(([a, 
 const stepsP = [[23, 2], [17.5, 6], [12, 10]].map(([w, y], i) => box(0, y, 0, w, 2.2, w, SX.pale, { rd: .35, tx: (x, q, z) => (noise(x * .3 + i * 9, z * .3 + q) - .5) * .25, p: (x, q, z, nx, ny) => ny > .6 && Math.max(Math.abs(x), Math.abs(z)) > w - 1.8 ? SX.gold.slice(1) : i === 2 && ny > .6 && Math.max(Math.abs(x), Math.abs(z)) < 7.5 ? { glow: SX.gold.slice(Math.max(Math.abs(x), Math.abs(z)) < 5 ? 3 : 2, Math.max(Math.abs(x), Math.abs(z)) < 5 ? 4 : 3) } : null })).concat([-1, 1].flatMap(a => [-1, 1].flatMap(b => [box(a * 20.4, 10, b * 20.4, 1.9, 7, 1.9, SX.pale, { rd: .3 }), box(a * 20.4, 20, b * 20.4, 2.2, 4, 2.2, SX.gold, { tip: 1.5, rd: .2 })])));
 const spike = (a, b, c) => ball(0, 0, 0, [Math.max(a, b, c) + 1, Math.max(a, b, c) + 1, Math.max(a, b, c) + 1], SX.star, { min: .12, cut: (x, y, z) => (Math.abs(x) / a + Math.abs(y) / b + Math.abs(z) / c - 1) * Math.min(a, b, c) * .8 });
 const starP = [spike(4.6, 17, 4.6), spike(12, 4.4, 4), spike(4, 4.4, 12), sxOrbit(spike(7.4, 3.2, 3.2), .785, 0), sxOrbit(spike(7.4, 3.2, 3.2), 2.356, 0)];
-const GREYZ = R('#1c1a20 #302e36 #4a4850 #67656c #86848a'), SLIMEZ = R('#4a5c3c #6c8448 #94ac5a #c0d680'), dulled = P => P.map(p => ({ ...p, m: GREYZ, e: 0, p: (x, y, z, nx, ny) => ny > -.2 && noise(x * .13 + 7, z * .13 + y * .05) > .5 ? SLIMEZ : null }));
+const GREYZ = R('#1c1a20 #302e36 #4a4850 #67656c #86848a'), SLIMEZ = R('#4a5c3c #6c8448 #94ac5a #c0d680'), dulled = (P, over = SLIMEZ) => P.map(p => ({ ...p, m: GREYZ, e: 0, p: (x, y, z, nx, ny) => ny > -.2 && noise(x * .13 + 7, z * .13 + y * .05) > .5 ? over : null }));
 let sxKnot, sxGyro, sxStar;
 // ---------------------------------------------------------------- setting them up
 // put: which puzzles stand on something of their own (used by the outpost): name to [x, y, height, no slab]
 function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   const O = { yaw: .785, pitch: .5, zoom: 1.45 };
   SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) SPR[k] = snug(SPR[k]);
-  // a Stoxel that a guardian still keeps asleep: no light, no movement, slime all over it
-  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP), { yaw: .5, pitch: .3, zoom: 2.05 })); }
+  // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
+  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxStar = spinner(10, k => [76, 100, 38, 50, starP, { yaw: k / 10 * TAU / 4, pitch: .22, zoom: 2.5 }]);

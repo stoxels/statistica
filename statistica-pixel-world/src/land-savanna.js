@@ -13,8 +13,13 @@ const CAMP = { x: 6060, y: 3560 }, GATE = { x: 6300, y: 4230 }, POST = { x: 950,
 // name, centre, size, arrival point
 const PLACES = [
   ['The Sampling Station', 5930, 3300, 480, 5890, 3420], ['Frequency Town', 4765, 2900, 520, 4765, 2980], ['The Bimodal Assembly', 4870, 1930, 620, 4870, 2050], ["The Outlier's Cave", 2470, 3080, 720, 2520, 3180], ['Normal Distribution Bluffs', 3900, 3700, 620, 3900, 3900],
-  ['The Central Limit Post', 950, 2250, 400, 960, 2350], ['The Monolith Field', 2900, 1300, 1300, 2950, 1330], ['The Waterhole', 5900, 2680, 330, 5880, 2810],
+  ['The Central Limit Post', 950, 2250, 400, 960, 2350], ['The Monolith Field', 2900, 1300, 1300, 2950, 1330], ['The Waterhole', 5900, 2680, 330, 5880, 2810], ['The Burnt Sample', 1900, 4400, 360, 1900, 4205],
 ];
+// the place of the guardian: a round patch of dry grass above the cliff, and scorched earth all around it. emberE: 1 at the edge of the patch
+const EMBER9 = { x: 1900, y: 4410, a: 300, b: 190 }, BURN9 = R('#141016 #1f191e #2c2426 #3c3130 #50423c #66564a');
+const emberE = (x, y) => Math.abs(x - EMBER9.x) > 640 || Math.abs(y - EMBER9.y) > 410 ? 9 : Math.hypot((x - EMBER9.x) / EMBER9.a, (y - EMBER9.y) / EMBER9.b);
+// the same with a ragged edge: the ground is burnt from 1 to 1.42, and under the sleeping guardian below .2
+const burnE = (x, y) => { const E = emberE(x, y); return E > 2 ? 9 : E + ((noise(x * .02, y * .027) - .5) * .34 + (noise(x * .09, y * .12) - .5) * .14) * smooth01(0, .5, E); }, burnt = (x, y) => { const q = burnE(x, y); return q < .2 || q > 1 && q < 1.42; };
 const ROAD = lines([curve([[6300, 4260, 26], [6090, 3960, 26], [5800, 3600, 26], [5400, 3400, 24], [5150, 3130, 24], [4960, 2980, 26], [4765, 2950, 40]]), curve([[4765, 2950, 36], [4700, 2720, 26], [4720, 2520, 24], [4960, 2360, 24], [5020, 2200, 26], [4870, 2030, 50]])]);
 let TRAIL0, WAY, TRAIL = lines(TRAIL0 = [
   [[4960, 2980, 18], [5320, 2800, 17], [5640, 2540, 17], [5850, 2270, 17], [5500, 2110, 17], [5100, 2130, 18]], [[4870, 2030, 20], [4480, 2090, 18], [4160, 1920, 17], [3860, 1600, 17], [3600, 1420, 17], [3060, 1330, 17], [2520, 1290, 17], [2100, 1560, 17], [1760, 2000, 17], [1610, 2370, 17]],
@@ -70,7 +75,7 @@ const CRAG = (() => { const r = rng(8181), o = []; for (let t = 0; t < 1500 && o
   const ways = [curve([[-76, 4330, 18], [144, 4290, 18], [344, 4160, 17], [584, 3890, 17], [824, 3600, 16], [994, 3290, 17]]), curve([[-671, 3085, 16], [-546, 3010, 16], [-346, 2860, 16], [-96, 2760, 16], [144, 2680, 16], [424, 2670, 16], [700, 2700, 16]]), curve([[6165, 2560, 15], [6350, 2600, 15], [6560, 2560, 15], [6770, 2480, 15], [6970, 2400, 15], [7076, 2300, 14]]), curve([[6230, 4160, 20], [6400, 3900, 18], [6560, 3620, 18], [6756, 3420, 17], [7076, 3395, 16], [7416, 3260, 16]]),
   // in the joined land three trails come down from The Nexus, between the monoliths and around them
   ...NORTH ? [curve([[1660, 430, 18], [1480, 560, 18], [1200, 720, 18], [920, 870, 18], [720, 1040, 18], [700, 1200, 17], [710, 1380, 16], [830, 1550, 16], [1000, 1695, 16], [1160, 1845, 16], [1390, 1885, 16], [1530, 2020, 16], [1560, 2160, 16], [1610, 2300, 16]]), curve([[3380, 600, 30], [3440, 740, 24], [3560, 880, 20], [3670, 1010, 17], [3760, 1085, 13], [3846, 1170, 13], [3844, 1245, 13], [3764, 1286, 13], [3722, 1350, 13], [3700, 1430, 14], [3600, 1420, 16]]), curve([[4860, 425, 18], [4980, 550, 18], [5180, 660, 18], [5340, 800, 18], [5440, 960, 18], [5460, 1120, 18], [5460, 1300, 17], [5470, 1520, 16], [5570, 1700, 16], [5585, 1860, 16], [5540, 2010, 16], [5500, 2110, 16]])] : []]; WAY = lines(ways); TRAIL = lines([...TRAIL0, ...ways]);
-  return o.filter(c => lineD(TRAIL, c[0], c[1]) > c[2] + 24); })();
+  return o.filter(c => lineD(TRAIL, c[0], c[1]) > c[2] + 24 && emberE(c[0], c[1]) > 1.6 + c[2] / 190); })();
 if (NORTH) RIVER = lines([...RIVER0, curve([[3070, 1096, 16], [3110, 1030, 14], [3080, 970, 9], [3100, 920, 0]])]); // it rises from a spring on the slope
 const MESA = index([...BLUFF.map(b => [...b, 1]), ...CRAG], c => [c[0] - c[2] - 110, c[1] - c[3] - 110, c[0] + c[2] + 110, c[1] + c[3] + 110]);
 const RAMP = [[3290, 3850, 3510, 3690, 30]], FAR = 1010; // beyond FAR there is only sky
@@ -90,6 +95,8 @@ function rawHeight(x, y) {
   { const E = Math.hypot((x - POOL.x) / POOL.a, (y - POOL.y) / POOL.b) + (noise(x * .014, y * .018) - .5) * .3; if (E < 1) { h = 4; m = 9; } else if (E < 1.35) { h = lerp(6, h, (E - 1) / .35); if (E < 1.16) m = 18; } }
   const rv = lineD(RIVER, x, y); if (rv < 24) { const w = rv + (noise(x * .03, y * .04) - .5) * 30; if (w < 14) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 7) { if (w < 0) { h -= 13; m = 9; } else h -= 13 * smooth01(14, 0, w); } } }
   const cd = lineD(CHASM, x, y); if (cd < 14) { const c = cd + (noise(x * .045, y * .06) - .5) * 24; if (c < 0) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 6) { h = Math.min(h, 12) - 74 * smooth01(0, -5, c) * smooth01(6, 9, b); m = 11; } } }
+  // the guardian's place is almost flat, without cracks and steps
+  { const E = emberE(x, y); if (E < 2) { h = lerp(lerp(24, 30, smooth01(.5, 1.3, E)), h, smooth01(1.4, 2, E)); if (E < 1.6) m = 0; } }
   for (const c of at(COLI, x, y)) { const X = x - c[0], Y = y - c[1]; if (Math.abs(X) < c[2] + (noise(y * .2, c[6]) - .5) * 2 && Math.abs(Y) < c[3]) { h = 12 + c[4] + X * c[5] * 3 + (noise(x * .14, y * .14 + c[6]) - .5) * 9; m = 12; } else if (m === 0 && Math.abs(X) < c[2] + 13 && Math.abs(Y) < c[3] + 12) h += 5 * smooth01(13, 0, Math.max(Math.abs(X) - c[2], Math.abs(Y) - c[3])); }
   const bh = built(x, y); if (bh > 4) { h = 14 + bh; m = 4; }
   rawHeight.m = m; return h;
@@ -145,6 +152,13 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   // cobbles in the two towns, wheel tracks on the road outside
   const city = Math.min(Math.hypot((x - TOWN.x) / 210, (y - TOWN.y) / 130), Math.hypot((x - SQ.x) / 330, (y - SQ.y) / 100)) + (noise(x * .03, y * .04) - .5) * .4; if (city < 1) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 16); if (plates.id > .08 + smooth01(.7, 1, city) * .6) return pick(K.brick, p < 1.4 ? .2 : .6 + (plates.id - .5) * .3 + fine); }
   if (slope < 4 && bad > .36 && e < (bad - .3) * 5.4 && noise(x * .017, y * .02 + 60) > .34) { if (e < (bad - .42) * 3) { out.e = 2; return K.vio[e < .5 ? 3 : e < 1.2 ? 2 : 1]; } return K.hole[1]; }
+  // around the guardian: burnt black, with cracks that still glow; under it a bed of ash
+  if (!face && emberE(x, y) < 1.8 && !(lineD(TRAIL, x, y) + wear * .5 < 0)) {
+    const q = burnE(x, y) + dit * .8 - .04, bed = q < .2; if (bed || q > .97 && q < 1.42) {
+      if (e < (bed ? 2 : 1.5) && noise(x * .013 + 4, y * .017 + 60) > (bed ? .3 : .56)) { out.e = 2; return K.fire[e < .7 ? 1 : 0]; }
+      return bed ? pick(K.ash, s - .3 + q + fine) : pick(BURN9, s - .2 + smooth01(1.2, 1.42, q) * .2 + smooth01(1.08, .97, q) * .22 + (id - .5) * .16 + fine - (e < 1 ? .14 : 0));
+    }
+  }
   if (rd + wear < 0) { const c = Math.abs(rd + 13 + wear * .3); return pick(K.road, .6 + (li - .72) * .7 + (n - .5) * .4 + fine - (c < 2.4 ? .15 : 0) + (noise(x * .2, y * .25) > .78 ? .16 : 0)); }
   if (lineD(TRAIL, x, y) + wear * .5 < 0) return done(pick(K.trail, .6 - (zn === 0 && lineD(WAY, x, y) + wear * .5 < 0 ? .16 : 0) + (li - .72) * .8 + (n - .5) * .4 + fine));
   if (chalkAt(x, y)) return G[1];
