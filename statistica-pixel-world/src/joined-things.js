@@ -7,22 +7,14 @@ const FIRES = all(z => z.FIRES.map(f => ({ ...f, x: f.x + z.ox, y: f.y + z.oy })
 const DOORS = all(z => z.DOORS.map(d => ({ ...d, x: d.x + z.ox, y: d.y + z.oy, ix: d.ix + z.ox, iy: d.iy + z.oy })));
 // A zone is furnished when the hero comes near or something in it is asked for; that way the page starts fast, however many zones there are
 const READY = new Set(), toDraw = [], soon = [], held = [], furnish = () => {};
+const listPics = () => {}; // here ready() does it, zone by zone
 function ready(z) { if (READY.has(z)) return; READY.add(z); z.furnish(); for (const k in z.SPR) SPR[z.id + ' ' + k] = z.SPR[k]; stones.push(...z.stones.map(([n, x, y]) => [n, x + z.ox, y + z.oy])); z.PICS.forEach((p, i) => { p.at = [z.n, i]; if (!p.skip) toDraw.push(p); }); }
 function nearZones() { for (const z of ZT) if (!READY.has(z) && hero.x > z.ox - 2600 && hero.x < z.ox + ZW + 2600 && hero.y > z.oy - 1500 && hero.y < z.oy + ZH + 2600) return ready(z); }
-// for the map: the zone the hero is in, and whether it is furnished
-const zoneHere = () => { const n = owner(Math.round(hero.x), Math.round(hero.y)); return n < 0 ? (zoneAt(clamp(Math.floor(hero.x / ZW), 0, COLS - 1), clamp(Math.floor((hero.y - 800) / ZH), 0, ROWS - 1)) || ZONES[0]).n : n; }, zoneReady = n => { ready(ZT[n]); return true; };
+// for the map: the zone a point lies in
+const zoneHere = (at = hero) => { const n = owner(Math.round(at.x), Math.round(at.y)); return n < 0 ? (zoneAt(clamp(Math.floor(at.x / ZW), 0, COLS - 1), clamp(Math.floor((at.y - 800) / ZH), 0, ROWS - 1)) || ZONES[0]).n : n; };
 // The background helpers draw the pictures: they build the zones once more for themselves, so a zone and a number are enough to say which one
 const helperCode = () => `\nconst drawPic = (n, i) => { self.ZT ||= (0, eval)(${JSON.stringify($('zones').textContent + '\nZT')}); const z = ZT[n]; if (!z.ready) { z.ready = 1; z.furnish(); } const { w, h, ax, ay, px, em } = z.PICS[i].o; return { w, h, ax, ay, px: px.slice(), em: em.slice() }; };\n`;
-function nextPic(urgent) { const l = urgent ? soon : toDraw; while (l.length) { const p = l.shift(); if (p.done || p.sent) continue; p.sent = true; return ['pic', ...p.at]; } return null; }
-// true: the picture is not there yet, but on its way
-function askPic(p) { if (!pool.length) return false; if (!p.sent) soon.push(p); return true; }
-function gotPic(n, i, r) { ZT[n].PICS[i].take(r); for (const a of held.splice(0)) landed(...a); }
-// a finished square of land waits until everything that throws a shadow on it is drawn; without helpers it is drawn on the spot
-function unfinished(cx, cy, r) {
-  if (!pool.length) return false; let wait = false;
-  for (let j = cy - 1; j <= cy + 2; j++) for (let i = Math.max(LX, cx - 1); i <= Math.min(HX + LX - 1, cx + 1); i++) for (const { s } of cell(i, j).e) if (s.job && !s.job.done) wait = askPic(s.job);
-  if (wait) held.push([cx, cy, r]), busy.add(cy * HX + cx); return wait;
-}
+const picsOf = n => ZT[n].PICS;
 // A square takes its things from the zone it lies in; near a border from both, each on its own patches of ground
 function cell(cx, cy) {
   const c = raw(cx, cy); if (c.done) return c; c.done = 1;

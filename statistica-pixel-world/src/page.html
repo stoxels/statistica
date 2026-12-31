@@ -17,30 +17,41 @@
   #say { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); background: #1c1626ee; border: 1px solid #8a6cc0; padding: 8px 16px; max-width: 80%; text-align: center; }
   #say:empty { display: none; }
   #load { position: absolute; inset: 0; display: grid; place-items: center; background: #120e1a; font: 24px Georgia, serif; }
-  #map { position: absolute; inset: 0; background: #0c0912; display: none; }
-  #map canvas { position: absolute; top: 6.5%; left: 50%; transform: translateX(-50%); width: auto; height: 87%; max-width: 100%; cursor: pointer; image-rendering: auto; }
+  #over { position: absolute; inset: 0; height: 100%; background: rgba(10,8,24,.32); pointer-events: none; display: none; image-rendering: auto; }
+  #mini { position: absolute; top: 2%; right: 1.2%; width: 17.5%; background: none; cursor: pointer; display: none; image-rendering: auto; }
+  #map { position: absolute; inset: 0; background: #0c0912; display: none; z-index: 2; }
+  #mapbox { position: absolute; top: 6.5%; left: 0; width: 100%; height: 87%; }
+  #mapc { width: 100%; height: 100%; cursor: pointer; image-rendering: auto; }
   #maptop, #mapkey { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px 16px; height: 6.5%; padding: 0 12px; }
-  #maptop { top: 0; } #mapname { font: 600 clamp(15px, 1.9vw, 24px) Georgia, serif; color: #f6ead0; } #maptop button { padding: 0 11px; font-size: 14px; }
-  #mapkey { bottom: 0; font-size: 13px; color: #c8bcc8; white-space: nowrap; } #maptip { color: #ffe0a0; min-width: 270px; } #mapkey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid #fff; border-radius: 50%; }
+  #maptop { top: 0; } #mapname { font: 600 clamp(16px, 2.1vw, 28px) Georgia, serif; color: #f6ead0; margin-right: 10px; } #maptop button { padding: 0 11px; font-size: 14px; }
+  #mapkey { bottom: 0; font-size: 14px; color: #d8ccd8; white-space: nowrap; } #maptip { color: #ffe0a0; margin-right: 14px; } #mapkey i { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; border: 1.5px solid #fff; border-radius: 50%; }
+  #mapsay { position: absolute; transform: translateX(-50%); background: #1c1024f2; border: 1px solid #e4c678; border-radius: 5px; padding: 3px 12px; font: 600 17px Georgia, serif; color: #fff3d4; white-space: nowrap; pointer-events: none; display: none; z-index: 2; }
+  #mapme { position: absolute; width: 0; height: 0; pointer-events: none; display: none; }
+  #mapme svg { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; } #mapme b { position: absolute; left: 24px; top: -14px; padding: 1px 10px; border-radius: 5px; background: #e01c48; color: #fff; font: 700 15px/24px "Segoe UI", sans-serif; white-space: nowrap; } #mapme.left b { left: auto; right: 24px; }
+  #mapme i { position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #e01c48; animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { #mapme i { animation: none; } }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; align-items: center; }
   .bar span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button, select { font: inherit; color: #ece4d4; background: #2b2738; border: 1px solid #4c4560; padding: 5px 13px; border-radius: 4px; cursor: pointer; }
   button[aria-pressed=true] { background: #e6b455; color: #201626; border-color: #e6b455; }
   button:focus-visible, select:focus-visible { outline: 2px solid #c89cff; outline-offset: 2px; }
+  button.quantum { border-color: #6cc4ff; color: #c8f0ff; }
   p { color: #b9b0c0; margin: 12px 0 0; }
 </style>
 </head>
 <body>
 <main>
-  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="{{name}}, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><div id="map"><div id="maptop"><span id="mapname"></span><button id="mapall">All worlds</button><button id="mapx">Close (M)</button></div><canvas id="mapc" width="1100" height="720"></canvas><div id="mapkey"><span id="maptip"></span><span><i style="background:#7a3cd8"></i>Stoxel</span><span><i style="background:#66616e;border-color:#a8c468"></i>asleep</span><span><i style="background:#d8902a"></i>Trial</span><span><i style="background:#c02c38;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Boss</span><span><i style="background:#120c18;border-color:#e0b070;border-radius:7px 7px 0 0"></i>Cave</span></div></div><div id="load">Drawing the land...</div></div>
+  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="{{name}}, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><canvas id="over" width="1536" height="864"></canvas><canvas id="mini" width="270" height="270" title="Open the map (M)"></canvas><div id="map"><div id="maptop"><span id="mapname"></span><button id="mapall"></button><button id="mapnames"></button><button id="mapx">Close (M)</button></div><div id="mapbox"><canvas id="mapc" width="1536" height="752"></canvas><div id="mapme"><i></i><svg viewBox="-17 -17 34 34"><path d="M0-14 11 11 0 5-11 11Z" fill="#fff" stroke="#e01c48" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg><b>You</b></div><div id="mapsay"></div></div><div id="mapkey"><span id="maptip"></span><span><i style="background:#7a3cd8"></i>Stoxel</span><span><i style="background:#66616e;border-color:#a8c468"></i>asleep</span><span><i style="background:#d8902a"></i>Trial</span><span><i style="background:#c02c38;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Boss or event</span><span><i style="background:#120c18;border-color:#ffc878;border-radius:7px 7px 0 0"></i>Cave</span><span><i style="background:#1c56b0;border-color:#c8f0ff"></i>Entangler</span><span><i style="background:#fbeecb;border-color:#1c1024;transform:scale(.8)"></i>Place</span></div></div><div id="load">Drawing the land...</div></div>
   <div class="bar">
     <span id="times"><button data-time="day">{{light1}}</button><button data-time="dusk" aria-pressed="true">{{light2}}</button><button data-time="night">{{light3}}</button></span>
     <span><label for="who">Hero</label><select id="who"></select><select id="cls" aria-label="Class"></select></span>
     <span><label for="main">Weapon</label><select id="main"><option value="">Bare hands (spell)</option></select><label for="off">Other hand</label><select id="off"><option value="">Empty</option></select></span>
-    <span><button id="mapb">Map (M)</button><button id="full">Full screen</button></span>
+    <span><button id="mapb">Map (M)</button><button id="overb" aria-pressed="false">Overlay map (Tab)</button><button id="fogb"></button><button id="full">Full screen</button></span>
   </div>
-  <div class="bar"><span id="go">Go to</span></div>
-  <div class="bar"><span id="bosses"><label for="boss">Boss</label><select id="boss"></select><button id="visit">Go to this boss's place</button><button id="next">Next boss</button></span></div>
+  <div class="bar"><span><label for="gow">Go to a place in</label><select id="gow"></select></span><span id="go"></span></div>
+  <div class="bar"><span id="bosses"><label for="boss">Go to a boss</label><select id="boss"></select><button id="visit">Go there</button><button id="next">Next boss</button></span></div>
   <p>{{other}}</p>
-  <p>Walk with WASD or the arrow keys, press Space to attack (keep it held to go on). Click a place on the map to jump there. <a href="weapons.html" style="color:inherit">See all weapons up close</a> or <a href="monsters.html" style="color:inherit">all monsters</a></p>
+  <p>Walk with WASD or the arrow keys, press Space to attack (keep it held to go on). Press M for the map and Tab for a see-through map while you walk. On the map, the mouse wheel zooms and holding the left button moves it; right-click shows all worlds; click a place you have already seen to jump there. Land you have not seen yet lies in fog. Every world has an Entangler, a round plate with a ball of light: step onto it once to wake it, then press E on it to travel to any other one you have woken. <a href="weapons.html" style="color:inherit">See all weapons up close</a> or <a href="monsters.html" style="color:inherit">all monsters</a></p>
 </main>
+<script src="../world-map/data/atlas.js"></script>

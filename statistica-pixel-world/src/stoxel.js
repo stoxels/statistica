@@ -50,8 +50,8 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   }
 }
 const PUZZLES = [];
-// A world with a page of its own has no neighbours to get ready, and draws its pictures at the start (joined-things.js does more here)
-const nearZones = () => {}, zoneHere = () => 0, zoneReady = () => true, unfinished = () => false, nextPic = () => null, askPic = () => false, mover = () => ({ f: moving, x: 0, y: 0 }), leftEdge = () => 0, rightEdge = () => WW - W, topEdge = () => 560, bottomEdge = () => WH - H - 34, openSky = () => 1, helperCode = () => '', gotPic = () => {};
+// A world with a page of its own has no neighbours to get ready, so there is little to do here (joined-things.js does more)
+const nearZones = () => {}, mover = () => ({ f: moving, x: 0, y: 0 }), leftEdge = () => 0, rightEdge = () => WW - W, topEdge = () => 560, bottomEdge = () => WH - H - 34, openSky = () => 1;
 // cut away the empty border of a picture
 const snug = s => { if (s.job) s.job.skip = true; return later(() => cutSnug(s)); }; // nobody looks at the uncut picture
 function cutSnug(s) { let a = s.w, b = 0, c = s.h, d = 0; for (let j = 0; j < s.h; j++) for (let i = 0; i < s.w; i++) if (s.px[j * s.w + i]) { a = Math.min(a, i); b = Math.max(b, i); c = Math.min(c, j); d = Math.max(d, j); } if (b < a) return s; const w = b - a + 1, h = d - c + 1, px = new Uint32Array(w * h), em = new Uint8Array(w * h); for (let j = 0; j < h; j++) { px.set(s.px.subarray((j + c) * s.w + a, (j + c) * s.w + a + w), j * w); em.set(s.em.subarray((j + c) * s.w + a, (j + c) * s.w + a + w), j * w); } return { ...s, w, h, ax: s.ax - a, ay: s.ay - c, px, em }; }

@@ -26,15 +26,3 @@ function drawChunk(cx, cy) {
   return { g, d, l, sh };
 }
 let STAMPS = [];
-// the overview map: every 6th point of the land, from column a to b. In the joined land each zone has a map of its own
-const MAPT = 560;
-function mapBox(n) {
-  if (typeof ZONES === 'undefined') { const s = (WW + 2 * MX) / 1100; return { x: -MX, y: MAPT, s, h: Math.ceil((WH - MAPT) / s) }; }
-  if (n < 0) { const s = (WW + 900) / 1100, y = 600; return { x: -450, y, s, h: Math.min(720, Math.ceil((WH - y) / s)) }; } // -1 = all worlds together
-  const z = ZONES[n], y = z.oy + (z.north ? 700 : 560), s = (ZW + 500) / 1100, end = z.south ? z.oy + ZH + 900 : Math.min(WH, z.oy + ZH + 1100); return { x: z.ox - 460, y, s, h: Math.min(720, Math.ceil((end - y) / s)), mine: (x, y) => { const o = owner(x, y); return o < 0 || o === n; } };
-}
-function drawMap([n, a], b) {
-  const { x: X0, y: Y0, s, h } = mapBox(n), w = b - a, g = new Uint32Array(w * h), d = new Uint16Array(w * h), yb = Math.min(WH + 60, Math.round(Y0 + h * s + 900)); chalkHere = NONE;
-  for (let i = 0; i < w; i++) { let low = h; const x = Math.round((a + i) * s + X0), col = []; for (let y = yb; y >= Math.max(TOP, Y0 - 60); y -= 6) col.push(heightAt(x, y), heightAt.m, y); for (let k = 0; k < col.length; k += 3) { const hh = col[k], y = col[k + 2], top = Math.max(0, Math.round((y - hh - Y0) / s)); if (top >= low) continue; const dy = ((col[k - 3] ?? hh) - (col[k + 3] ?? hh)) / 12, dx = (heightAt(x + 4, y) - heightAt(x - 4, y)) / 8; for (let r = low - 1; r >= top; r--) { g[r * w + i] = paint(x, y, r * s + Y0, low - top > 1, 1, hh, col[k + 1], dx, dy); d[r * w + i] = y; } low = top; } }
-  return { g, d, w, h };
-}
