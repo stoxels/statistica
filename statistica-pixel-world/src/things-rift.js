@@ -46,7 +46,7 @@ function cell(cx, cy) {
   // dry grass that bends when you walk through it
   put(210, 0, (x, y, t) => t ? meadow(x, y) > .5 || r() < .12 : c.t.push({ x, y, z: yOf(x, y), h: 4 + r() * 7 | 0, n: 3 + r() * 4 | 0 }), (x, y) => { yOf(x, y); return heightAt.m === 0 && !deep(x, y) && y > (NORTH ? 420 : 1080) && lineD(ROAD, x, y) > 4 && lineD(TRAIL, x, y) > 1 && rot(x, y) < .4; }); c.t.sort((a, b) => a.y - b.y);
   const live = (k, x, y, o) => { const [, , , , , , go, speed, step] = MON.LIST[k.slice(0, -1)]; c.m.push({ k, go, speed, step, x, y, hx: x, hy: y, a: r() * TAU, ph: r() * 6, dead: 0, ...o }); }, look = n => n + (r() * (MON.LIST[n][9] || 3) | 0);
-  put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 3660, y - 1800) > 330 && Math.hypot(x - OBS.x, (y - 2100) * 1.4) > 300 && r() < .5; const l = FAUNA[deep(x, y) ? 'gorge' : ruin(x, y) ? 'ruins' : yOf(x, y) > 235 ? 'high' : shore(x, y) < 1.4 ? 'lake' : 'plain'].filter(k => MON.LIST[k]); live(look(l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0]), x, y); });
+  put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 3660, y - 1800) > 330 && Math.hypot(x - OBS.x, (y - 2100) * 1.4) > 300 && r() < .5; const l = FAUNA[deep(x, y) ? 'gorge' : ruin(x, y) ? 'ruins' : yOf(x, y) > 235 ? 'high' : shore(x, y) < 1.4 ? 'lake' : 'plain'].filter(k => MON.LIST[k]); live(look(local('rift', l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0], x, y, solid)), x, y); });
   return c;
 }
 function furnish() {

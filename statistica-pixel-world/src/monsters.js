@@ -177,7 +177,7 @@ const MON = (() => {
     slime: ['Probability Slime', slime, 48, 48, 24, 36, 'hop', 20, 6], rat: ['Sample Rat', rat, 60, 56, 30, 40, 'walk', 34, 11], bat: ['Outlier Bat', bat, 68, 68, 34, 54, 'fly', 34, 10], mosquito: ['Bias Mosquito', mosquito, 64, 60, 32, 44, 'fly', 30, 16],
     ant: ['Worker Ant', ant, 56, 72, 28, 54, 'walk', 26, 12], bee: ['Confidence Bee', bee, 64, 64, 32, 46, 'fly', 26, 14], ladybug: ['Lucky Ladybug', ladybug, 64, 68, 32, 54, 'walk', 24, 9], moth: ['Chaos Moth', moth, 64, 68, 32, 54, 'fly', 22, 7],
     spider: ['Network Spider', spider, 64, 60, 32, 42, 'walk', 30, 11], frog: ['Jumping Mean Frog', frog, 72, 72, 34, 52, 'hop', 30, 6], owl: ['Inference Owl', owl, 68, 72, 34, 56, 'fly', 28, 7], beetle: ['Bootstrap Beetle', beetle, 60, 60, 30, 42, 'walk', 20, 9],
-    ...LIST2, ...LIST3, ...LIST4, ...BOSS1, ...sized({ ...BOSS2, ...BOSS3, ...BOSS4, ...BOSS5 }),
+    ...LIST2, ...LIST3, ...LIST4, ...BOSS1, ...measured({ ...LIST5, ...LIST6, ...LIST7 }), ...sized({ ...BOSS2, ...BOSS3, ...BOSS4, ...BOSS5 }),
   };
   return { LIST, M };
 })();

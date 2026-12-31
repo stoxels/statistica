@@ -32,7 +32,7 @@ function cell(cx, cy) {
     ready(z); const q = z.cell(a, b), here = (x, y) => !edge || owner(x, y) === z.n, lift = (x, y) => edge ? yOf(x, y) - z.yOf(x - z.ox, y - z.oy) : 0;
     for (const e of q.e) { const x = e.x + z.ox, y = e.y + z.oy; if (here(x, y)) c.e.push({ ...e, x, y, z: e.z + lift(x, y) }); }
     for (const t of q.t) { const x = t.x + z.ox, y = t.y + z.oy; if (here(x, y)) c.t.push({ ...t, x, y, z: t.z + lift(x, y), g: z.K.grass }); }
-    for (const l of q.l) c.l.push(moved(z)(l)); for (const m of q.m) if (here(m.x + z.ox, m.y + z.oy)) c.m.push({ ...m, x: m.x + z.ox, hx: m.hx + z.ox, y: m.y + z.oy, hy: m.hy + z.oy });
+    for (const l of q.l) c.l.push(moved(z)(l)); for (const m of q.m) if (here(m.x + z.ox, m.y + z.oy) && !solid(m.x + z.ox, m.y + z.oy)) c.m.push({ ...m, x: m.x + z.ox, hx: m.hx + z.ox, y: m.y + z.oy, hy: m.hy + z.oy });
   }
   if (cx < 0 || cx >= WW / CS || cy < 5 || (cy + 1) * CS > LANDEND) { const dry = o => inland(o.x, o.y) || shoreAt(o.x, o.y) > 22 || ownSea; c.t = c.t.filter(dry); c.e = c.e.filter(dry); shoreCell(c); } c.t.sort((a, b) => a.y - b.y); return c;
 }

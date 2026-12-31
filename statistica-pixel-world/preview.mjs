@@ -1,0 +1,11 @@
+// Draws monsters into one picture for checking: node preview.mjs OUT.ppm name name ...   (4 directions, zoom 3). Uses the finished monsters.html
+import fs from 'node:fs'; import vm from 'node:vm'; import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+const s = fs.readFileSync(new URL('monsters.html', import.meta.url), 'utf8'), a = s.indexOf('<script id="land">') + 18, get = () => vm.runInNewContext(s.slice(a, s.indexOf('</script>', a)) + ';({MON,render,TAU})', { console });
+const VIEWS = [[0, 1], [1, 3], [2, 5], [5, 2]], CW = 200, CH = 190;
+if (isMainThread) {
+  const [out, ...names] = process.argv.slice(2), per = 2, W = CW * VIEWS.length * per, rows = Math.ceil(names.length / per), H = CH * rows, buf = Buffer.alloc(W * H * 3); for (let i = 0; i < W * H; i++) { const c = (Math.floor(i / W / 14) + Math.floor(i % W / 14)) & 1 ? [116, 128, 92] : [108, 120, 86]; buf.set(c, i * 3); }
+  let left = 8; for (let w = 0; w < 8; w++) new Worker(new URL(import.meta.url), { workerData: names.map((k, i) => [k, i]).filter(q => q[1] % 8 === w) }).on('message', ([i, v, r, e]) => {
+    if (e) return console.log(names[i], e); const X = ((i % per) * VIEWS.length + v) * CW + (CW - r.w >> 1), Y = Math.floor(i / per) * CH + CH - 4 - r.h; const px = new Uint8Array(r.px.buffer);
+    for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { const q = (y * r.w + x) * 4, X1 = X + x, Y1 = Y + y; if (px[q + 3] < 100 || X1 < 0 || X1 >= W || Y1 < 0 || Y1 >= H) continue; const t = (Y1 * W + X1) * 3; buf[t] = px[q]; buf[t + 1] = px[q + 1]; buf[t + 2] = px[q + 2]; }
+  }).on('exit', () => { if (!--left) fs.writeFileSync(out, Buffer.concat([Buffer.from(`P6 ${W} ${H} 255\n`), buf])); });
+} else { const { MON, render, TAU } = get(); for (const [k, i] of workerData) VIEWS.forEach(([yaw, f], v) => { try { const e = MON.LIST[k], big = Math.max(e[2], e[3]) > 82, z = big ? 1.8 : 2.5, r = render(...[e[2], e[3], e[4], e[5]].map(n => Math.round(n * z)), e[1](f / 8 * TAU, 0), { yaw: yaw / 8 * TAU, pitch: .42, zoom: z, line: 3 }); parentPort.postMessage([i, v, { w: r.w, h: r.h, px: r.px }]); } catch (x) { parentPort.postMessage([i, v, 0, x.message + (x.stack.split('\n')[1] || '')]); } }); }

@@ -1187,17 +1187,17 @@ function placed(parts, o, up, face) {
   return parts.map(p => { const c = { ...p, M, o }; if (p.p) c.p = (x, y, z, a, b, e) => { x -= o[0]; y -= o[1]; z -= o[2]; return p.p(q(ex, x, y, z), q(ey, x, y, z), q(ez, x, y, z), q(ex, a, b, e), q(ey, a, b, e), q(ez, a, b, e)); }; if (p.tx) c.tx = (x, y, z) => { x -= o[0]; y -= o[1]; z -= o[2]; return p.tx(q(ex, x, y, z), q(ey, x, y, z), q(ez, x, y, z)); }; else delete c.tx; return c; });
 }
 // ---------------------------------------------------------------- the run of the heroes
-// One round of the run = both feet land once. A foot is on the ground for GROUND of the round and moves back exactly as fast as the ground
-// does; in between both feet are in the air. u = where the leg is in its round: 0 lands in front, GROUND pushes off behind
-const GROUND = .17, REACH9 = 9, runU = (q, ph) => { const u = (ph - Math.PI / 2) / TAU + (q > 0 ? 0 : .5); return u - Math.floor(u); };
+// One round of the run = both feet land once. A foot is on the ground for STANCE9 of the round and moves back exactly as fast as the ground
+// does; in between both feet are in the air. u = where the leg is in its round: 0 lands in front, STANCE9 pushes off behind
+const STANCE9 = .17, REACH9 = 9, runU = (q, ph) => { const u = (ph - Math.PI / 2) / TAU + (q > 0 ? 0 : .5); return u - Math.floor(u); };
 // lowest while a foot carries the weight, highest in the jump between two steps
-const runUp = ph => .5 - 2.1 * Math.cos(2 * (ph - Math.PI / 2 - GROUND * Math.PI));
+const runUp = ph => .5 - 2.1 * Math.cos(2 * (ph - Math.PI / 2 - STANCE9 * Math.PI));
 // where the foot is while it swings forward: how far through, forward/back, height, tilt of the foot (+ = toes down). The heel kicks up behind,
 // the knee drives forward, and just before landing the foot already moves back
 const SWING = [[0, -REACH9, .6, .75], [.15, -10.6, 4.6, 1.2], [.36, -6, 9.2, 1.1], [.58, 2, 8.8, .5], [.78, 8.4, 5.6, -.05], [.92, 10.2, 2.2, -.26], [1, REACH9, .2, -.26]];
 function runFoot(u) {
-  if (u < GROUND) { const t = u / GROUND; return [lerp(REACH9, -REACH9, t), t > .6 ? (t - .6) * 1.5 : 0, t < .3 ? -.26 * (1 - t / .3) : t > .5 ? (t - .5) * 1.5 : 0]; }
-  const t = (u - GROUND) / (1 - GROUND); let i = 1; while (i < SWING.length - 1 && SWING[i][0] < t) i++; const a = SWING[i - 1], b = SWING[i], k = (t - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(j => lerp(a[j], b[j], k));
+  if (u < STANCE9) { const t = u / STANCE9; return [lerp(REACH9, -REACH9, t), t > .6 ? (t - .6) * 1.5 : 0, t < .3 ? -.26 * (1 - t / .3) : t > .5 ? (t - .5) * 1.5 : 0]; }
+  const t = (u - STANCE9) / (1 - STANCE9); let i = 1; while (i < SWING.length - 1 && SWING[i][0] < t) i++; const a = SWING[i - 1], b = SWING[i], k = (t - a[0]) / (b[0] - a[0]); return [1, 2, 3].map(j => lerp(a[j], b[j], k));
 }
 function runLeg(q, ph, b, d) {
   const [z0, up, tip] = runFoot(runU(q, ph)), fz = z0 + .8, C = Math.cos(tip), S = Math.sin(tip), x = 3.9 * q, H = V(x, 18 + b, 0), A = V(4.2 * q, 3.4 + up, fz - S * 1.2);
@@ -1229,7 +1229,7 @@ function turned(p, a, y0, z0) {
   if (p.p) c.p = (x, y, z, i, j, k) => p.p(...to(x, y, z), i, C * j + S * k, C * k - S * j); if (p.tx) c.tx = (x, y, z) => p.tx(...to(x, y, z)); return c;
 }
 function lean(P0, ph) {
-  const P = twist(P0, ph), nod = .15 + .035 * Math.cos(2 * (ph - Math.PI / 2 - GROUND * Math.PI));
+  const P = twist(P0, ph), nod = .15 + .035 * Math.cos(2 * (ph - Math.PI / 2 - STANCE9 * Math.PI));
   const lift = .05 * Math.sin(2 * ph - 2.6), out = []; let next = 0;
   for (const p of P) { if (p.flow === 2) { next = 1; continue; } const m = p.c || (p.a ? [0, 1, 2].map(i => p.a[i] + p.d[i] / 2) : [0, 0, 0]); let q = p;
     if (next) q = turned(p, -(.3 + lift), 37, -2); else if (p.flow && m[2] < -5 && m[1] < 46) q = turned(p, -(.3 + lift) * clamp((52 - m[1]) / 14, 0, 1), 46, -7); next = 0; out.push(turned(q, nod, 18, 0)); }

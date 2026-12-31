@@ -52,7 +52,7 @@ function cell(cx, cy) {
   // grass that bends when you walk through it
   put(300, 0, (x, y, t) => { if (t) { const a = area(x, y); return a === 3 || a === 0 && r() < .55; } c.t.push({ x, y, z: yOf(x, y), h: 4 + r() * 8 | 0, n: 3 + r() * 4 | 0 }); }, (x, y) => { yOf(x, y); return heightAt.m === 0 && y > 1110 && edge(x, y) < -8 && lineD(TRAIL, x, y) > 1 && lineD(ROAD, x, y) > 4; }); c.t.sort((a, b) => a.y - b.y);
   const live = (k, x, y, o) => { const [, , , , , , go, speed, step] = MON.LIST[k.slice(0, -1)]; c.m.push({ k, go, speed, step, x, y, hx: x, hy: y, a: r() * TAU, ph: r() * 6, dead: 0, ...o }); }, look = n => n + (r() * (MON.LIST[n][9] || 3) | 0);
-  put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 380, y - 4200) > 330 && Math.hypot(x - 3293, y - 2720) > 190 && r() < .5; const l = FAUNA[area(x, y)].filter(k => MON.LIST[k]); live(look(l[r() * l.length | 0]), x, y); });
+  put(5, 34, (x, y, t) => { if (t) return Math.hypot(x - 380, y - 4200) > 330 && Math.hypot(x - 3293, y - 2720) > 190 && r() < .5; const l = FAUNA[area(x, y)].filter(k => MON.LIST[k]); live(look(local('vortex', l[r() * l.length | 0], x, y, solid)), x, y); });
   return c;
 }
 function furnish() {

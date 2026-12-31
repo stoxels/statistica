@@ -43,7 +43,7 @@ function cell(cx, cy) {
   // herds: a group of the same animals
   HERD.forEach(([hx, hy], n) => { if ((hx / CS | 0) !== cx || (hy / CS | 0) !== cy) return; const k = look(['bison', 'bison', 'rhino', 'bison', 'unicorn'][n % 5]); for (let i = 0, m = 0; i < 40 && m < 6; i++) { const x = hx + (r() - .5) * 260, y = hy + (r() - .5) * 170; if (open(x, y, 12) && !c.m.some(q => Math.hypot(q.x - x, (q.y - y) * 1.4) < 46)) { live(k, x, y); m++; } } });
   const away = Math.hypot((cx + .5) * CS - 6200, (cy + .5) * CS - 4200), far = away < 1500 ? ['snake', 'beetle', 'ant', 'mosquito', 'tiger'] : ['lion', 'tiger', 'scorpion', 'snake', 'rhino', 'gorilla', 'cyclone'];
-  put(4, 34, (x, y, t) => { if (t) return Math.hypot(x - 6300, y - 4260) > 330 && Math.hypot((x - 5930) / 330, (y - 3400) / 260) > 1 && !HERD.some(h => Math.hypot(h[0] - x, h[1] - y) < 230) && r() < .5; const near = HOMES.find(h => Math.hypot(h[0] - x, (h[1] - y) * 1.3) < h[2]), l = (near ? near[3] : far).filter(k => MON.LIST[k]); live(look(l[(noise(x * .003, y * .003) * 1.6 + r() * .5) * l.length % l.length | 0]), x, y); });
+  put(4, 34, (x, y, t) => { if (t) return Math.hypot(x - 6300, y - 4260) > 330 && Math.hypot((x - 5930) / 330, (y - 3400) / 260) > 1 && !HERD.some(h => Math.hypot(h[0] - x, h[1] - y) < 230) && r() < .5; const near = HOMES.find(h => Math.hypot(h[0] - x, (h[1] - y) * 1.3) < h[2]), l = (near ? near[3] : far).filter(k => MON.LIST[k]); live(look(local('savanna', l[(noise(x * .003, y * .003) * 1.6 + r() * .5) * l.length % l.length | 0], x, y, solid)), x, y); });
   return c;
 }
 function furnish() {

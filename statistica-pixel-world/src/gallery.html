@@ -14,20 +14,23 @@
   button { font: inherit; color: #ece4d4; background: #3b3546; border: 1px solid #5c546c; padding: 5px 13px; border-radius: 4px; cursor: pointer; }
   button[aria-pressed=true] { background: #e6b455; color: #201626; border-color: #e6b455; }
   button:focus-visible { outline: 2px solid #c89cff; outline-offset: 2px; }
-  #names, #bnames { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; } #names a, #bnames a { color: #d8ccf0; }
+  #names, #bnames, #rnames { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; } #names a, #bnames a, #rnames a { color: #d8ccf0; }
   .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .card { background: #6d6462; display: grid; grid-template-columns: 1fr 34%; align-items: center; padding: 6px; min-width: 0; }
   .card canvas { width: 100%; image-rendering: pixelated; display: block; } .card img { width: 100%; display: block; }
   .card h3 { font: 600 17px Georgia, serif; margin: 2px 4px 4px; grid-column: 1 / -1; color: #fff4e0; } .boss { scroll-margin-top: 70px; align-content: space-between; }
+  .card.new { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; } .card.new canvas { max-width: 100%; justify-self: center; align-self: end; } .card.new p { margin: 4px 6px 6px; color: #f4ead8; font-size: 15px; line-height: 1.4; } .row.new { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 1000px) { .row.new { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Monsters of Statistica</h1>
-  <p>All 48 regular monsters with all their looks and all 86 bosses, drawn in code. The small picture on the right of each card is your original. <a href="index.html" style="color:inherit">Meet them in Probability Peaks</a></p>
+  <p>104 regular monsters and all 86 bosses, drawn in code. 56 of them live only in one world each; the line below them is an idea for a special ability. Where there is a small picture on the right, it is the original from the game. <a href="index.html" style="color:inherit">Walk through the world</a></p>
   <div class="bar"><button id="left">Turn left</button><button id="right">Turn right</button><button id="spin" aria-pressed="false">Keep turning</button><button id="walk" aria-pressed="true">Moving</button></div>
-  <h2>Monsters</h2><nav id="names" aria-label="Jump to a monster"></nav>
+  <h2>Monsters of the regions</h2><nav id="rnames" aria-label="Jump to a world"></nav>
+  <h2>Monsters found everywhere</h2><nav id="names" aria-label="Jump to a monster"></nav>
   <h2>Bosses</h2><nav id="bnames" aria-label="Jump to a boss"></nav>
   <div id="list"></div>
 </main>

@@ -1,6 +1,6 @@
 // Puts the pages together: drawing tools and heroes from the pixel-art showcase + src/ -> index.html (Probability Peaks), distribution-den.html, monsters.html, weapons.html
 // It also walks each land once, checks that every place can be reached, and stores where you can stand. "node build.mjs den" builds only that world.
-import fs from 'node:fs';
+import fs from 'node:fs'; import { Script } from 'node:vm';
 
 import { createHash } from 'node:crypto';
 const here = new URL('.', import.meta.url), read = f => fs.readFileSync(new URL(f, here), 'utf8').replace(/\r\n/g, '\n');
@@ -33,7 +33,7 @@ heroes = swap(heroes, '(mv ? 0 : Math.sin(ph) * .25)', '(mv ? 0 : Math.sin(ph) *
 heroes = swap(heroes, 'const fz = s * q * 5.6', 'const fz = ACT && ACT.leg ? ACT.leg * q : s * q * 5.6');
 heroes = swap(heroes, 'el = up2 ?', 'A2 = ACT && ACT.arm(q, b, s), el = A2 ? A2.el : RA ? RA.el : up2 ?'); heroes = swap(heroes, 'hd = up2 ?', 'hd = A2 ? A2.hd : RA ? RA.hd : up2 ?');
 heroes = swap(heroes, 'P.push(ball(hd[0], hd[1] - 1.3, hd[2] + .3, [2, 2.3, 2], d.hand || d.skin));', 'P.push(A2 ? ball(...A2.gr, [2.2, 2.2, 2.2], d.hand || d.skin) : ball(hd[0], hd[1] - 1.3, hd[2] + .3, [2, 2.3, 2], d.hand || d.skin));');
-const monsters = read('src/monsters.js').replace('  // @more monsters\n', () => read('src/monsters2.js') + read('src/monsters3.js') + read('src/monsters4.js') + read('src/bosses1.js') + read('src/bosskit.js').replace('/*sizes*/{}', () => fs.existsSync(new URL('src/boss-sizes.json', here)) ? read('src/boss-sizes.json') : '{}') + fs.readdirSync(new URL('src/', here)).filter(f => /^bosses[2-9]\.js$/.test(f)).sort().map(f => read('src/' + f)).join(''));
+const monsters = read('src/monsters.js').replace('  // @more monsters\n', () => read('src/monsters2.js') + read('src/monsters3.js') + read('src/monsters4.js') + read('src/bosses1.js') + read('src/bosskit.js').replace('/*sizes*/{}', () => fs.existsSync(new URL('src/boss-sizes.json', here)) ? read('src/boss-sizes.json') : '{}') + fs.readdirSync(new URL('src/', here)).filter(f => /^bosses[2-9]\.js$/.test(f)).sort().map(f => read('src/' + f)).join('') + fs.readdirSync(new URL('src/', here)).filter(f => /^monsters[5-9]\.js$/.test(f)).sort().map(f => read('src/' + f)).join('')) + read('src/regions.js') + read('src/locals.js');
 // ---------------------------------------------------------------- the worlds
 // One entry per world: page, files, words on the page, where the walk check starts, the level dots of the painted map (in %) and spots that must be reachable
 const WORLDS = [
@@ -169,3 +169,5 @@ if (only) process.exit();
 fs.writeFileSync(new URL('monsters.html', here), `${read('src/gallery.html')}<script id="land">\n${tools}${monsters}</script>\n<script>\n'use strict';\n${read('src/originals.js')}${read('src/gallery.js')}</script>\n</body>\n</html>\n`);
 // The weapon page: every piece next to the original, and a hero to try them on
 if (fs.existsSync(new URL('src/weapons.html', here))) fs.writeFileSync(new URL('weapons.html', here), `${read('src/weapons.html')}<script id="land">\n${tools}${heroes}const MON = { LIST: {} };\n${read('src/gear.js')}${read('src/run.js')}${read('src/poses.js')}</script>\n<script>\n'use strict';\n${read('src/originals-gear.js')}${read('src/weapons.js')}</script>\n</body>\n</html>\n`);
+// Every page must be readable for the browser: a name used twice would leave it empty. The build stops here and says which page it is.
+for (const f of fs.readdirSync(here).filter(f => f.endsWith('.html'))) for (const m of fs.readFileSync(new URL(f, here), 'utf8').matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) try { new Script(m[1]); } catch (e) { throw new Error(f + ' would stay empty: ' + e.message); }

@@ -30,7 +30,7 @@ function cell(cx, cy) {
   put(3, 40, (x, y, t) => t ? on(3, .5)(x, y) : add('tab' + (r() * 3 | 0), x, y, 9));
   put(130, 0, (x, y, t) => { if (t) { const z = zone(x, y); return z === 1 ? r() < .7 : z === 3 ? r() < .3 : z === 0 && (meadow(x, y) > .55 ? r() < .5 : r() < .05); } c.t.push({ x, y, z: yOf(x, y), h: 4 + r() * 7 | 0, n: 3 + r() * 4 | 0 }); }, (x, y) => { yOf(x, y); return heightAt.m === 0 && y > 1090 && lineD(ROAD, x, y) > 4 && lineD(TRAIL, x, y) > 1; }); c.t.sort((a, b) => a.y - b.y);
   const live = (k, x, y, o) => { const [, , , , , , go, speed, step] = MON.LIST[k.slice(0, -1)]; c.m.push({ k, go, speed, step, x, y, hx: x, hy: y, a: r() * TAU, ph: r() * 6, dead: 0, ...o }); }, look = n => n + (r() * (MON.LIST[n][9] || 3) | 0);
-  put(6, 34, (x, y, t) => { if (t) return Math.hypot(x - GATE.x, y - GATE.y - 80) > 330 && r() < .36; const l = (offCanal(x, y) < 0 ? QUAYS : offMaze(x, y) < 0 ? HALLS : FAUNA[zone(x, y)]).filter(k => MON.LIST[k]); live(look(l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0]), x, y); }, (x, y, g) => { yOf(x, y); return [0, 7, 15].includes(heightAt.m) && freeAt(x, y) && even(x, y) && apart(x, y, g); });
+  put(6, 34, (x, y, t) => { if (t) return Math.hypot(x - GATE.x, y - GATE.y - 80) > 330 && r() < .36; const l = (offCanal(x, y) < 0 ? QUAYS : offMaze(x, y) < 0 ? HALLS : FAUNA[zone(x, y)]).filter(k => MON.LIST[k]); live(look(local('void', l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0], x, y, solid)), x, y); }, (x, y, g) => { yOf(x, y); return [0, 7, 15].includes(heightAt.m) && freeAt(x, y) && even(x, y) && apart(x, y, g); });
   return c;
 }
 // fires with a cold flame: along the great bridge, on the bastion, at the ends of the other bridges, on the plaza

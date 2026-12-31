@@ -50,4 +50,4 @@
     return { P, b, s, y: by + b, L: hands[0], R: hands[1] };
   }
   // the list of bosses: name, function, movement, speed, step -> with the measured picture size, one look, 12 hits
-  const SIZES = /*sizes*/{}, sized = l => Object.fromEntries(Object.entries(l).map(([k, [n, f, go, sp, st]]) => { const [w, h, ax, ay] = SIZES[k] || [130, 120, 65, 92], e = [n, f, w, h, ax, ay, go, sp, st, 1, 12]; e.auto = 1; return [k, e]; }));
+  const SIZES = /*sizes*/{}, sized = l => Object.fromEntries(Object.entries(l).map(([k, [n, f, go, sp, st]]) => { const [w, h, ax, ay] = SIZES[k] || [130, 120, 65, 92], e = [n, f, w, h, ax, ay, go, sp, st, 1, 12]; e.auto = 1; return [k, e]; })), measured = l => { const o = sized(l); for (const k in o) o[k].length = 10; return o; }; // measured: the same for normal monsters

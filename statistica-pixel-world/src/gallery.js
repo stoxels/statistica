@@ -7,8 +7,10 @@ const see = new IntersectionObserver(es => { for (const e of es) e.target.on = e
 // a monster gets a row of its own with all its looks; the bosses have one look each and share one section
 const section = (id, name) => { const s = document.createElement('section'), h = document.createElement('h2'), r = document.createElement('div'); h.textContent = name; r.className = 'row'; s.id = id; s.append(h, r); $('list').append(s); return r; };
 const link = (nav, id, name) => { const a = document.createElement('a'); a.href = '#' + id; a.textContent = name; $(nav).append(a); };
+// the monsters of the regions come first, one row for each world
+const NEW = new Set(); for (const r of REGIONS) { const row = section('world-' + r.id, r.name); row.classList.add('new'); link('rnames', 'world-' + r.id, r.name.replace('World ', '')); for (const k in r.mon) { const [name, , w, hh] = MON.LIST[k], c = document.createElement('div'), cv = document.createElement('canvas'), h = document.createElement('h3'), p = document.createElement('p'); NEW.add(k); c.className = 'card new'; c.id = k; cv.width = w * Z; cv.height = hh * Z; cv.style.width = w * 2.2 + 'px'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', name); h.textContent = name; p.textContent = r.mon[k]; c.append(h, cv, p); row.append(c); see.observe(c); cards.push({ k: k + 0, c, cv, last: '' }); } }
 let bossRow;
-for (const k in MON.LIST) {
+for (const k in MON.LIST) { if (NEW.has(k)) continue;
   const [name, , w, hh, , , , , , looks = 3] = MON.LIST[k], boss = k.startsWith('boss_'); if (boss && !bossRow) bossRow = section('bosses', 'Bosses'); const r = boss ? bossRow : section(k, name); link(boss ? 'bnames' : 'names', k, name);
   for (let v = 0; v < looks; v++) { const c = document.createElement('div'), cv = document.createElement('canvas'), im = document.createElement('img'); c.className = 'card'; cv.width = w * Z; cv.height = hh * Z; im.src = ORIG[k + v]; im.alt = name + ', original picture ' + (v + 1); if (boss) { const h = document.createElement('h3'); h.textContent = name; c.id = k; c.classList.add('boss'); c.append(h); } c.append(cv, im); r.append(c); see.observe(c); cards.push({ k: k + v, c, cv, last: '' }); }
 }
