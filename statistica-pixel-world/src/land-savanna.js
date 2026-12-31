@@ -9,12 +9,12 @@ const K = {
   plaster: R('#1e1820 #3c3234 #64544e #8a7664 #ac967c #ccb698'), roof: R('#17131e #2a2232 #423648 #5e4c5c #7c6672 #9c848a'), rot2: R('#0c0716 #1a0e2e #2e1650 #48207c #6a34b0 #9458e0 #c89cff'), water: R('#12303c #1c4a56 #2a6a72 #42908e #6cb8ac #a4dccc #dcf8ec'),
 };
 // ---------------------------------------------------------------- where everything is (positions follow the painted map)
-const CAMP = { x: 6060, y: 3560 }, GATE = { x: 6300, y: 4230 }, POST = { x: 950, y: 2210 }, HOLE = { x: 2460, y: 3080, a: 780, b: 410 }, CAVE = { x: 2460, y: 2930 }, SQ = { x: 4870, y: 1990 }, TOWN = { x: 4765, y: 2930 }, TENT = { x: 5880, y: 3200, r: 150 }, POOL = { x: 5900, y: 2680, a: 190, b: 88 };
+const CAMP = { x: 6060, y: 3560 }, GATE = { x: 6300, y: 4230 }, POST = { x: 950, y: 2210 }, HOLE = { x: 2460, y: 3080, a: 780, b: 410 }, CAVE = { x: 2460, y: 2930 }, SQ = { x: 4870, y: 1990 }, TOWN = { x: 4765, y: 2930 }, LAB = { x: 5870, y: 3180 }, POOL = { x: 5900, y: 2680, a: 190, b: 88 };
 // name, centre, size, arrival point
 const PLACES = [
-  ['The Sampling Station', 5930, 3300, 480, 5890, 3420], ['Frequency Town', 4765, 2900, 520, 4765, 2980], ['The Bimodal Assembly', 4870, 1930, 620, 4870, 2050], ["The Outlier's Eye", 2470, 3080, 720, 2470, 3150], ['Normal Distribution Bluffs', 3900, 3700, 620, 3900, 3900],
+  ['The Sampling Station', 5930, 3300, 480, 5890, 3420], ['Frequency Town', 4765, 2900, 520, 4765, 3054], ['The Bimodal Assembly', 4870, 1930, 620, 4870, 2050], ["The Outlier's Eye", 2470, 3080, 720, 2470, 3150], ['Normal Distribution Bluffs', 3900, 3700, 620, 3900, 3900],
   ['The Central Limit Post', 950, 2250, 400, 960, 2350], ['The Monolith Field', 2760, 1300, 1000, 2760, 1330], ['The Waterhole', 5900, 2680, 330, 5880, 2810], ['The Burnt Sample', 1900, 4400, 360, 1900, 4205],
-  ['The Strata Gardens', 5900, 2160, 250, 5800, 2262], ['The Cluster Kraals', 1450, 2590, 240, 1450, 2700], ['The Counted Row', 740, 3310, 230, 860, 3352], ['The Marked Shoal', 2990, 4335, 240, 2900, 4210], ['The Two Million Letters', 4830, 3960, 210, 4760, 3860], ['The Thirty Lanterns', 3720, 2690, 230, 3745, 2800],
+  ['The Strata Gardens', 5900, 2160, 250, 5800, 2262], ['The Cluster Kraals', 1450, 2590, 240, 1450, 2700], ['The Counted Row', 740, 3310, 230, 860, 3352], ['The Marked Shoal', 2990, 4335, 240, 2900, 4210], ['The Two Million Ballots', 4830, 3960, 210, 4760, 3860], ['The Thirty Lanterns', 3720, 2690, 230, 3745, 2800],
 ];
 // the place of the guardian: a round patch of dry grass above the cliff, and scorched earth all around it. emberE: 1 at the edge of the patch
 const EMBER9 = { x: 1900, y: 4410, a: 300, b: 190 }, BURN9 = R('#141016 #1f191e #2c2426 #3c3130 #50423c #66564a');
@@ -22,10 +22,15 @@ const emberE = (x, y) => Math.abs(x - EMBER9.x) > 640 || Math.abs(y - EMBER9.y) 
 // the same with a ragged edge: the ground is burnt from 1 to 1.42, and under the sleeping guardian below .2
 const burnE = (x, y) => { const E = emberE(x, y); return E > 2 ? 9 : E + ((noise(x * .02, y * .027) - .5) * .34 + (noise(x * .09, y * .12) - .5) * .14) * smooth01(0, .5, E); }, burnt = (x, y) => { const q = burnE(x, y); return q < .2 || q > 1 && q < 1.42; };
 // the small places with a Stoxel, and a few others worth a detour: centre, half width, half depth of the flat ground there
-const SCENE = { nine: { x: 2640, y: 1304, a: 165, b: 56 }, fell: { x: 3560, y: 1372, a: 165, b: 56 }, strata: { x: 5900, y: 2160, a: 220, b: 112 }, kraal: { x: 1450, y: 2590, a: 215, b: 122 }, count: { x: 740, y: 3310, a: 205, b: 72 }, shoal: { x: 2990, y: 4335, a: 215, b: 102 }, rule: { x: 3900, y: 3925, a: 345, b: 64 }, mail: { x: 4830, y: 3960, a: 185, b: 84 }, lamps: { x: 3720, y: 2690, a: 200, b: 92 } };
+const SCENE = { nine: { x: 2640, y: 1304, a: 165, b: 56 }, fell: { x: 3560, y: 1372, a: 165, b: 56 }, strata: { x: 5900, y: 2160, a: 220, b: 112 }, kraal: { x: 1450, y: 2590, a: 215, b: 122 }, count: { x: 740, y: 3310, a: 205, b: 72 }, shoal: { x: 2990, y: 4335, a: 215, b: 102 }, rule: { x: 3900, y: 3925, a: 345, b: 64 }, mail: { x: 4830, y: 3960, a: 185, b: 84 }, lamps: { x: 3720, y: 2690, a: 200, b: 92 }, hours: { x: 4760, y: 2965, a: 150, b: 80 }, tally: { x: 4842, y: 2780, a: 112, b: 96 }, lab: { x: 5870, y: 3345, a: 232, b: 84 } };
 const sceneE = (q, x, y) => Math.hypot((x - q.x) / q.a, (y - q.y) / q.b), sceneAt = (x, y, m = 1) => { for (const k in SCENE) { const q = SCENE[k]; if (Math.abs(x - q.x) < q.a * m && Math.abs(y - q.y) < q.b * m && sceneE(q, x, y) < m) return k; } return ''; };
 const KRAAL9 = [[0, 14, 72], [-142, -44, 46], [138, -46, 46], [-146, 60, 38], [142, 58, 36]]; // the first one is the one that was drawn
 const JETTY9 = [2990, 4232, 4352, 52]; // middle, from, to, half width
+// the living bar chart on the market square of Frequency Town: how many stand in each lane, width of a lane, depth of one place, where the lanes start
+const HOURS9 = { n: [1, 3, 6, 5, 3, 2, 1], w: 32, d: 19, foot: 52 };
+// the Tally Tower: three flights of stairs that go to and fro over its front, and a flat top with the Stoxel
+const TALLY9 = { x: 4842, y: 2850, w: 62, d: 26, step: 56, top: 70 };
+const tallyH = (x, y) => { const X = x - TALLY9.x, q = TALLY9.y - y; if (Math.abs(X) > TALLY9.w || q <= 0 || q > 3 * TALLY9.d + TALLY9.top) return -1; const k = Math.floor(q / TALLY9.d); if (k > 2) return 16 + 3 * TALLY9.step; const u = clamp((X + 40) / 80, 0, 1); return 16 + TALLY9.step * (k + (k === 1 ? 1 - u : u)); };
 // the way into The Vortex of Possibilities: a whirl of stars in the crater, and a path of slabs that floats round and round into its light
 const MAEL = { x: 2460, y: 2930, a: 285, b: 140 }, maelE = (x, y) => Math.abs(x - MAEL.x) > 620 || Math.abs(y - MAEL.y) > 320 ? 9 : Math.hypot((x - MAEL.x) / MAEL.a, (y - MAEL.y) / MAEL.b);
 const COIL9 = lines([Array.from({ length: 61 }, (_, i) => { const u = i / 60, a = 1.3 + u * 7.4, e = 1.14 * (1 - u) ** .85; return [MAEL.x + Math.cos(a) * e * MAEL.a, MAEL.y + Math.sin(a) * e * MAEL.b, lerp(21, 17, u)]; })]);
@@ -52,16 +57,18 @@ const PARTS = [], part = (t, s, x, y, o) => PARTS.push({ t, s, x, y, id: PARTS.l
 // Frequency Town: crooked houses around a market square
 for (const [x, y, w, d, h, ridge, ruin] of [[4430, 2700, 46, 30, 50, 'x'], [4545, 2680, 38, 30, 64, 'y'], [4850, 2690, 44, 32, 70, 'y'], [4960, 2700, 42, 30, 46, 'x'], [5070, 2740, 40, 30, 40, 'x', 1], [4350, 2800, 40, 32, 58, 'y'], [4470, 2820, 44, 30, 42, 'x'], [5010, 2840, 42, 30, 60, 'y'], [5130, 2880, 40, 30, 44, 'x'], [4310, 2920, 44, 30, 40, 'x', 1], [4440, 2935, 38, 30, 54, 'y'], [4380, 3100, 44, 30, 46, 'x'], [4520, 3120, 40, 32, 52, 'y'], [4660, 3150, 44, 30, 40, 'x'], [4850, 3150, 40, 32, 50, 'y'], [4990, 3190, 44, 30, 40, 'x', 1], [4600, 2580, 40, 28, 44, 'x', 1], [4860, 2560, 40, 28, 38, 'x']]) part(ruin ? 'box' : 'gable', 'town', x, y, { w, d, h: ruin ? 32 : h, g: ridge === 'x' ? .95 : .85, ridge, ruin, door: ih(x, y) * 30 - 15 });
 part('spire', 'town', 4300, 2720, { w: 24, d: 20, h: 92, sp: 52 });
-// The Central Limit Post, the big tent, and walls that were left out in the grass
-part('box', 'post', POST.x, POST.y, { w: 58, d: 32, h: 172, bat: 1 }); part('tent', 'tent', TENT.x, TENT.y, { r: TENT.r, h: 44 });
+// The Central Limit Post, and walls that were left out in the grass
+part('box', 'post', POST.x, POST.y, { w: 58, d: 32, h: 172, bat: 1 }); part('gone', '', 0, 0);
 for (const [x, y] of [[5500, 4060], [3300, 2560], [1300, 1700], [600, 3500], [1950, 2050], [4150, 1300], [5750, 1500], [3050, 3560], [1300, 4260], [5350, 2380], [6250, 1950]]) part('box', 'dark', x, y, { w: 52, d: 36, h: 32, ruin: 1, door: ih(x, 3) * 40 - 20 });
-const BUILT = index(PARTS, p => { const w = p.w ?? p.r, d = p.d ?? p.r; return [p.x - w - 14, p.y - d - 14, p.x + w + 14, p.y + d + 14]; });
+// the Sampling Station: a long house for the researchers, with a wing on each side
+part('gable', 'lab', LAB.x, LAB.y, { w: 116, d: 38, h: 50, g: .95, ridge: 'x', door: 0 }); for (const q of [-1, 1]) part('gable', 'lab', LAB.x + q * 104, LAB.y + 14, { w: 36, d: 44, h: 58, g: .95, ridge: 'y', door: 0 });
+for (const p of PARTS.splice(0)) if (p.t !== 'gone' && !(p.x === 4850 && p.y === 2690)) PARTS.push(p); // the tower stands where this house was; the others keep their numbers and with them their looks
+const BUILT = index(PARTS, p => { const { w, d } = p; return [p.x - w - 14, p.y - d - 14, p.x + w + 14, p.y + d + 14]; });
 function built(x, y) {
   let h = 0; built.p = null;
   for (const p of at(BUILT, x, y)) {
     const X = x - p.x, Y = y - p.y, ax = Math.abs(X), ay = Math.abs(Y); let v = p.h;
-    if (p.t === 'tent') { const d = Math.hypot(X, Y * 1.45) / p.r, a = Math.atan2(Y * 1.45, X), k = d * (1 + .035 * Math.cos(a * 12)); if (k > 1) continue; v = p.h + 88 * (1 - k) ** 1.25 + (k < .06 ? 16 : 0); }
-    else {
+    {
       if (ax > p.w || ay > p.d) continue;
       if (p.ruin) { if ((ax < p.w - 7 && ay < p.d - 6) || Y > 0 && Math.abs(X - p.door) < 12) continue; v = p.h * (1.25 - Math.max(0, noise(x * .04 + p.id * 5, y * .04) - .35) * 3) + (ih(Math.floor(x / 7), p.id) > .5 ? 5 : 0); if (v < 5) continue; }
       else if (p.t === 'gable') v += p.ridge === 'x' ? (p.d - ay) * p.g : (p.w - ax) * p.g; else if (p.t === 'spire') v += (1 - Math.max(ax / p.w, ay / p.d)) ** 1.15 * p.sp; else if (p.bat && (ax > p.w - 6 || ay > p.d - 6)) v += (ay > p.d - 6 ? Math.floor((X + 600) / 12) & 1 : Math.floor((Y + 600) / 12) & 1) ? 13 : 3;
@@ -74,8 +81,17 @@ function built(x, y) {
 const HERD = [[4000, 3350], [3700, 2700], [3000, 2480], [2300, 2050], [1500, 2700], [5400, 3950], [4400, 3400], [1950, 1800], [600, 3050], [3900, 1950]]; // where the herds graze: all along the same route
 const QUIET = [[5930, 3300, 330, 430], [4730, 2880, 470, 570], [4870, 1920, 640, 740], [2460, 3080, 800, 900], [3900, 3700, 640, 740], [950, 2260, 230, 330], [5900, 2680, 210, 300], [6290, 4260, 160, 230], ...PARTS.filter(p => p.ruin).map(p => [p.x, p.y, 70, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
 const calm = (x, y) => { let k = Math.min(smooth01(16, 120, lineD(ROAD, x, y)), smooth01(14, 100, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(16, 90, lineD(RIVER, x, y)), NORTH ? Math.max(smooth01(1120, 1220, y), smooth01(1060, 980, y)) : smooth01(1120, 1220, y)); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); return k; };
-// the bluffs: five table mountains whose heights follow a bell curve. centre, half width, half depth, height
-const BLUFF = [[3330, 3700, 70, 44, 48], [3580, 3670, 108, 60, 88], [3900, 3640, 150, 76, 168], [4220, 3670, 108, 60, 88], [4470, 3700, 70, 44, 48]];
+// The Normal Distribution Bluffs: one mountain of rock columns, and its upper edge is the bell curve. s: one standard deviation, as on the floor in front of it.
+// A stair runs along the whole curve, from one tail over the top to the other; behind it stand higher columns, in front of it lower ones
+const BELL9 = { x: 3900, s: 106, h: 205, a: 3776, b: 3824, front: 3850, back: 3690, w: 21 }, bellH = x => BELL9.h * Math.exp(-(((x - BELL9.x) / BELL9.s) ** 2) / 2);
+// the column a point belongs to: number, row, middle
+const column9 = (x, y) => { const j = y >= BELL9.b ? 9 : Math.floor((y - BELL9.back) / 17.2), off = (j & 1) * BELL9.w / 2, i = Math.floor((x + off) / BELL9.w); return [i, j, (i + .5) * BELL9.w - off]; };
+function bluff(x, y) {
+  const X = Math.abs(x - BELL9.x); if (X > 345 || y < BELL9.back || y > BELL9.front) return -1; if (y >= BELL9.a && y < BELL9.b) return 16 + bellH(x);
+  const [i, j, c] = column9(x, y), H = bellH(c), far = Math.abs(c - BELL9.x); if (H < 7) return -1;
+  if (j === 9) return y > BELL9.b + 12 + ih(i, 31) * 14 ? -1 : 16 + Math.max(4, H - 5 - H * far / BELL9.s ** 2 * 11 - ih(i, 3) * Math.min(12, H * .14));
+  return 16 + H * (.4 + .15 * j) + (4 + ih(i, j + 60) * 24) * Math.min(1, H / 90);
+}
 // this is how the field was before; the boulders of the whole land were strewn around it, so it still counts for them
 const COLS0 = (() => { const r = rng(626), o = []; for (let t = 0; t < 5000 && o.length < 215; t++) { const x = 900 + r() * 4300, y = 1095 + r() ** 1.3 * 560, bell = Math.exp(-(((x - 2950) / 780) ** 2)); if (r() > .25 + bell * .75 || r() > .3 + bell && y > 1300) continue; const w = 15 + r() * 15, H = (34 + 250 * bell * (.25 + r() * .75)) * (1 - (y - 1095) / 1100); if (lineD(TRAIL, x, y) < w + 22 || lineD(RIVER, x, y) < w + 14 || lineD(CHASM, x, y) < w + 8 || o.some(c => Math.abs(c[0] - x) < c[2] + w + 22 && Math.abs(c[1] - y) < 52)) continue; o.push([x | 0, y | 0, w, w * .44, H, (r() - .5) * .08, o.length]); } return o; })();
 // round heaps of boulders out in the grass
@@ -84,13 +100,13 @@ const CRAG = (() => { const r = rng(8181), o = []; for (let t = 0; t < 1500 && o
   // ... and the two ways out to Regression Rift: from the waterhole up to the lake, and a fork from the cave road past the table mountains
   const ways = [curve([[-76, 4330, 18], [144, 4290, 18], [344, 4160, 17], [584, 3890, 17], [824, 3600, 16], [994, 3290, 17]]), curve([[-671, 3085, 16], [-546, 3010, 16], [-346, 2860, 16], [-96, 2760, 16], [144, 2680, 16], [424, 2670, 16], [700, 2700, 16]]), curve([[6165, 2560, 15], [6350, 2600, 15], [6560, 2560, 15], [6770, 2480, 15], [6970, 2400, 15], [7076, 2300, 14]]), curve([[6230, 4160, 20], [6400, 3900, 18], [6560, 3620, 18], [6756, 3420, 17], [7076, 3395, 16], [7416, 3260, 16]]),
   // in the joined land three trails come down from The Nexus, between the monoliths and around them
-  ...NORTH ? [curve([[1660, 430, 18], [1480, 560, 18], [1200, 720, 18], [920, 870, 18], [720, 1040, 18], [700, 1200, 17], [710, 1380, 16], [830, 1550, 16], [1000, 1695, 16], [1160, 1845, 16], [1390, 1885, 16], [1530, 2020, 16], [1560, 2160, 16], [1610, 2300, 16]]), curve([[3380, 600, 30], [3440, 740, 24], [3560, 880, 20], [3670, 1010, 17], [3760, 1085, 13], [3846, 1170, 13], [3844, 1245, 13], [3764, 1286, 13], [3722, 1350, 13], [3700, 1430, 14], [3600, 1420, 16]]), curve([[4860, 425, 18], [4980, 550, 18], [5180, 660, 18], [5340, 800, 18], [5440, 960, 18], [5460, 1120, 18], [5460, 1300, 17], [5470, 1520, 16], [5570, 1700, 16], [5585, 1860, 16], [5540, 2010, 16], [5500, 2110, 16]])] : []]; WAY = lines(ways); TRAIL = lines([...TRAIL0, ...ways,
+  ...NORTH ? [curve([[1660, 430, 18], [1480, 560, 18], [1200, 720, 18], [920, 870, 18], [720, 1040, 18], [700, 1200, 17], [710, 1380, 16], [830, 1550, 16], [1000, 1695, 16], [1160, 1845, 16], [1390, 1885, 16], [1530, 2020, 16], [1560, 2160, 16], [1610, 2300, 16]]), curve([[3380, 600, 30], [3440, 740, 24], [3560, 880, 20], [3670, 1010, 17], [3760, 1085, 13], [3846, 1170, 13], [3844, 1245, 13], [3764, 1286, 13], [3722, 1350, 13], [3700, 1430, 14], [3600, 1420, 16]]), curve([[4860, 425, 18], [4980, 550, 18], [5180, 660, 18], [5340, 800, 18], [5440, 960, 18], [5460, 1120, 18], [5460, 1300, 17], [5470, 1520, 16], [5570, 1700, 16], [5585, 1860, 16], [5540, 2010, 16], [5500, 2110, 16]])] : []]; WAY = lines(ways); TRAIL = lines([...TRAIL0.slice(0, -1), curve([[5850, 2270, 13], [6150, 2500, 13], [6180, 2860, 13], [6130, 3040, 13], [6078, 3200, 13], [6062, 3340, 13], [5980, 3455, 14], [5800, 3600, 15]]), ...ways,
     // short paths to the small places
-    curve([[2500, 3200, 16], [2536, 3140, 16], [2540, 3074, 15]]), [[2980, 4185, 14], [2990, 4240, 14]], curve([[985, 3320, 13], [930, 3352, 13], [740, 3354, 13]]), curve([[1440, 2430, 13], [1360, 2500, 13], [1365, 2650, 13], [1450, 2694, 13]]), curve([[5850, 2270, 14], [5900, 2236, 15]]), curve([[4790, 3828, 13], [4830, 3900, 13]]), curve([[3790, 2960, 13], [3770, 2860, 13], [3730, 2770, 13]]), curve([[3640, 4025, 14], [3590, 3930, 14], [3580, 3835, 14]])]);
+    curve([[2500, 3200, 16], [2536, 3140, 16], [2540, 3074, 15]]), [[2980, 4185, 14], [2990, 4240, 14]], curve([[985, 3320, 13], [930, 3352, 13], [740, 3354, 13]]), curve([[1440, 2430, 13], [1360, 2500, 13], [1365, 2650, 13], [1450, 2694, 13]]), curve([[5850, 2270, 14], [5900, 2236, 15]]), curve([[4790, 3828, 13], [4830, 3900, 13]]), curve([[3790, 2960, 13], [3770, 2860, 13], [3730, 2770, 13]]), curve([[3440, 4082, 14], [3420, 3960, 14], [3450, 3850, 14], [3540, 3800, 14], [3600, 3800, 14]]), curve([[4200, 3800, 14], [4270, 3800, 14], [4350, 3830, 14], [4400, 3862, 14]])]);
   // the river rises at the foot of the giants now, and both rivers run into the whirl; two cracks made room
   RIVER = lines([curve([[3232, 1222, 10], [3292, 1300, 22], [3100, 1500, 26], [2830, 1660, 30], [3080, 1880, 34], [3560, 2060, 38], [3680, 2210, 40], [3420, 2470, 40], [3140, 2700, 40], [2960, 2850, 36], [2690, 2910, 34]]), curve([[2250, 2990, 32], [2170, 3150, 34], [2080, 3270, 34], [1840, 3470, 36], [1420, 3700, 32], [1080, 4010, 30], [820, 4240, 28], [700, 4460, 28]])]);
   CHASM = lines([...CHASM0.slice(0, 9), curve([[3590, 1262, 0], [3556, 1196, 12], [3470, 1110, 0]])]);
-  return o.filter(c => !Object.values(SCENE).some(q => Math.hypot((c[0] - q.x) / (q.a + c[2] + 20), (c[1] - q.y) / (q.b + c[2] + 20)) < 1.2) && lineD(RIVER, c[0], c[1]) > c[2] + 20 && !(Math.abs(c[0] - 2640) < 640 + c[2] && c[1] < 1300 + c[2]) && lineD(TRAIL, c[0], c[1]) > c[2] + 24 && emberE(c[0], c[1]) > 1.6 + c[2] / 190); })();
+  return o.filter(c => !(Math.abs(c[0] - BELL9.x) < 400 + c[2] && c[1] > 3600 && c[1] < 3890 + c[2]) && !Object.values(SCENE).some(q => Math.hypot((c[0] - q.x) / (q.a + c[2] + 20), (c[1] - q.y) / (q.b + c[2] + 20)) < 1.2) && lineD(RIVER, c[0], c[1]) > c[2] + 20 && !(Math.abs(c[0] - 2640) < 640 + c[2] && c[1] < 1300 + c[2]) && lineD(TRAIL, c[0], c[1]) > c[2] + 24 && emberE(c[0], c[1]) > 1.6 + c[2] / 190); })();
 // The Monolith Field. Nine giants stand in a row, the tallest in the middle: x, y, half width, half depth, height, number, lying.
 // Each shows one sample: wild marks for what was drawn, and a golden one for their mean. The golden marks all lie at almost the same height.
 const MEAN9 = 84, GIANT = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i, n) => { const b = Math.exp(-i * i / 5.4); return [2640 + i * (118 + 14 * b) + (n % 2 ? 6 : -4), 1186 + (n % 3 - 1) * 8, 25 + 25 * b, 13, 124 + 208 * b, n, 0]; });
@@ -98,8 +114,8 @@ GIANT.push([3432, 1302, 62, 30, 26, 9, 1], [3568, 1294, 50, 28, 22, 10, 1], [365
 const GIANTS = index(GIANT, c => [c[0] - c[2] - 24, c[1] - c[3] - 24, c[0] + c[2] + 24, c[1] + c[3] + 24]);
 // weathered stones around them, lower and lower the further out they stand
 const COLS = (() => { const r = rng(2718), o = []; for (let t = 0; t < 6000 && o.length < 46; t++) { const x = 1240 + r() * 3300, y = x > 1960 && x < 3330 ? 1420 + r() * 230 : 1110 + r() * 500, far = Math.abs(x - 2640) / 1500, w = 15 + r() * 11, H = (62 + r() * 92) * (1 - far * .5); if (r() < far * .55 || lineD(TRAIL, x, y) < w + 26 || lineD(RIVER, x, y) < w + 18 || lineD(CHASM, x, y) < w + 12 || Object.values(SCENE).some(q => Math.hypot((x - q.x) / (q.a + w + 14), (y - q.y) / (q.b + w + 14)) < 1) || PARTS.some(p => Math.abs(p.x - x) < 100 && Math.abs(p.y - y) < 90) || Math.hypot(x - 1720, y - 1700) < 170 || GIANT.some(c => Math.abs(c[0] - x) < c[2] + w + 60 && y < c[1] + 110) || o.some(c => Math.abs(c[0] - x) < c[2] + w + 58 && Math.abs(c[1] - y) < 96) || CRAG.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 22)) continue; o.push([x | 0, y | 0, w, w * .5, H, (r() - .5) * .14, o.length]); } return o; })(), COLI = index(COLS, c => [c[0] - 50, c[1] - 50, c[0] + 50, c[1] + 50]);
-const MESA = index([...BLUFF.map(b => [...b, 1]), ...CRAG], c => [c[0] - c[2] - 110, c[1] - c[3] - 110, c[0] + c[2] + 110, c[1] + c[3] + 110]);
-const RAMP = [[3580, 3834, 3580, 3718, 38]], STAIRS = 11, FAR = 1010; // beyond FAR there is only sky
+const MESA = index(CRAG, c => [c[0] - c[2] - 110, c[1] - c[3] - 110, c[0] + c[2] + 110, c[1] + c[3] + 110]);
+const FAR = 1010; // beyond FAR there is only sky
 function rawHeight(x, y) {
   if (!NORTH && y < FAR) { rawHeight.m = 1; return 0; }
   let m = 0, h = 10 + fbm(x * .0026, y * .0036) * 34; const cm = calm(x, y); h = lerp(16, h, .25 + cm * .75); if (y < 1130) h = NORTH ? h + 104 * smooth01(1090, 540, y) : lerp(8, h, smooth01(FAR, 1130, y));
@@ -110,8 +126,7 @@ function rawHeight(x, y) {
   // the whirl: a funnel, and the slabs that float in it
   { const E = maelE(x, y); if (E < 1.7) { h = lerp(-36, h, smooth01(1.15, 1.7, E)); if (E < 1.3) m = 16; const e = E + (noise(x * .03, y * .04) - .5) * .1, d = lineD(COIL9, x, y) + (noise(x * .1, y * .12) - .5) * 5, last = Math.hypot(x - MAEL.x, (y - MAEL.y) * 1.4); if (d < 0 && E < 1.3 && last >= 30) { rawHeight.m = 20; return -36; } if (e < 1) { if (last < 30) { rawHeight.m = 21; return -36; } rawHeight.m = 9; return -36 - 34 * Math.min(1, (1 - e) * 5); } } }
   for (const c of at(MESA, x, y)) {
-    if (c[5]) { const dx = Math.abs(x - c[0]) - c[2], dy = Math.abs(y - c[1]) - c[3], a = Math.atan2(y - c[1], x - c[0]), flute = (noise(a * 5 + c[0], 4) - .5) * 26 + (noise(a * 14 + c[0], 9) - .5) * 12, d0 = (dx > 0 || dy > 0 ? Math.hypot(Math.max(0, dx), Math.max(0, dy) * 1.35) : Math.max(dx, dy)) , d = d0 + flute * smooth01(-26, 2, d0); if (d < 110) { const top = c[4] * smooth01(5, -9, d), skirt = c[4] * .42 * Math.exp(-Math.max(0, d) / 30) * (.6 + lerp(.5, noise(a * 7 + 3, d * .02), smooth01(-24, 4, d)) * .8); if (d < 6) { h = Math.max(h, 14 + skirt * .8 + top * .62 + (noise(x * .03, y * .04) - .5) * 5); m = 5; } else { h += skirt * .8 * smooth01(110, 70, d); if (skirt > 9 + noise(x * .06, y * .06) * 9) m = 5; } } }
-    else { const dx = (x - c[0]) / c[2], dy = (y - c[1]) / c[3], E = Math.hypot(dx, dy) + (noise(x * .05, y * .06) - .5) * .4; if (E < 1) { h += c[4] * Math.sqrt(1 - E * E) * (.75 + noise(x * .06 + 5, y * .08) * .5); m = 2; } }
+    { const dx = (x - c[0]) / c[2], dy = (y - c[1]) / c[3], E = Math.hypot(dx, dy) + (noise(x * .05, y * .06) - .5) * .4; if (E < 1) { h += c[4] * Math.sqrt(1 - E * E) * (.75 + noise(x * .06 + 5, y * .08) * .5); m = 2; } }
   }
   { const E = Math.hypot((x - POOL.x) / POOL.a, (y - POOL.y) / POOL.b) + (noise(x * .014, y * .018) - .5) * .3; if (E < 1) { h = 4; m = 9; } else if (E < 1.35) { h = lerp(6, h, (E - 1) / .35); if (E < 1.16) m = 18; } }
   const rv = lineD(RIVER, x, y); if (rv < 24 && maelE(x, y) > .98) { const w = rv + (noise(x * .03, y * .04) - .5) * 30; if (w < 14) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 7) { if (w < 0) { h -= 13; m = 9; } else h -= 13 * smooth01(14, 0, w); } } }
@@ -120,14 +135,14 @@ function rawHeight(x, y) {
   { const E = emberE(x, y); if (E < 2) { h = lerp(lerp(24, 30, smooth01(.5, 1.3, E)), h, smooth01(1.4, 2, E)); if (E < 1.6) m = 0; } }
   { const k = sceneAt(x, y, 1.6); if (k) { const q = SCENE[k], E = sceneE(q, x, y); h = lerp(h, 16, smooth01(1.6, 1.08, E)); if (E < 1.3) m = 0;
     if (k === 'shoal') { const e = Math.hypot((x - q.x) / 190, (y - q.y) / 84) + (noise(x * .02, y * .026) - .5) * .16; if (Math.abs(x - JETTY9[0]) < JETTY9[3] && y > JETTY9[1] && y < JETTY9[2]) { rawHeight.m = 23; return 18; } if (e < 1) { rawHeight.m = 9; return 4; } if (e < 1.2) { h = lerp(6, 16, (e - 1) / .2); m = 18; } } } }
+  if (Math.abs(x - BELL9.x) < 420 && y > 3630 && y < 3895) { h = lerp(h, 16, smooth01(420, 350, Math.abs(x - BELL9.x)) * smooth01(3630, 3690, y) * smooth01(3895, 3862, y)); const b = bluff(x, y); if (b >= 0) { rawHeight.m = y >= BELL9.a && y < BELL9.b ? 26 : 25; return b; } }
+  { const b = tallyH(x, y); if (b >= 0) { rawHeight.m = 27; return b; } }
   for (const c of at(GIANTS, x, y)) { const X = x - c[0], Y = y - c[1], ax = Math.abs(X), ay = Math.abs(Y); if (ax < c[2] + (c[6] ? (noise(y * .13, c[5] * 7 + (X > 0 ? 3 : 0)) - .5) * 22 : 0) && ay < c[3]) { rawHeight.m = 19; return 16 + (c[6] ? c[4] + X * (c[5] % 2 ? .22 : -.2) + (noise(x * .1, y * .1 + c[5]) - .5) * 6 : c[4] + X * (c[5] % 2 ? .22 : -.2) - Math.max(0, ax - c[2] + 11) * 1.9 + (noise(x * .13, c[5]) - .5) * 9); } if (!c[6] && ax < c[2] + 13 && ay < c[3] + 9) { rawHeight.m = 24; return 28; } }
   for (const c of at(COLI, x, y)) { const X = x - c[0], Y = y - c[1]; if (Math.abs(X) < c[2] + (noise(y * .2, c[6]) - .5) * 2 && Math.abs(Y) < c[3]) { h = 12 + c[4] + X * c[5] * 3 + (noise(x * .14, y * .14 + c[6]) - .5) * 9; m = 12; } else if (m === 0 && Math.abs(X) < c[2] + 13 && Math.abs(Y) < c[3] + 12) h += 5 * smooth01(13, 0, Math.max(Math.abs(X) - c[2], Math.abs(Y) - c[3])); }
   const bh = built(x, y); if (bh > 4) { h = 14 + bh; m = 4; }
   rawHeight.m = m; return h;
 }
-for (const r of RAMP) { r[5] = rawHeight(r[0], r[1]); r[6] = rawHeight(r[2], r[3]); }
 function heightAt(x, y) {
-  for (const r of RAMP) { const s = Math.abs(x - r[0]), q = (r[1] - y) / (r[1] - r[3]); if (q > 0 && q < 1 && s < r[4] + 11) { heightAt.m = 10; const e = lerp(r[5], r[6], q); return s > r[4] ? e + 13 : e; } } // a stair of cut stone; the treads are painted on
   const h = rawHeight(x, y); heightAt.m = rawHeight.m; return h;
 }
 // ---------------------------------------------------------------- colouring
@@ -135,7 +150,7 @@ const seam = (x, y, s) => Math.abs(noise(x * .021 * s + 31, y * .024 * s + 17) -
 // the violet river and the clean waterhole
 const EYE9 = R('#3a2246 #7a4850 #b87a4c #e8b860 #f8dc98 #fff8e0');
 function moving(x, y, t) {
-  const b = bay(x, y); if (Math.abs(x - POOL.x) < 260 && Math.abs(y - POOL.y) < 130) { const n = noise(x * .03 + t * .16, y * .08 - t * .08) * .6 + noise(x * .09 - t * .22, y * .2 + 50) * .4, E = Math.hypot((x - POOL.x) / POOL.a, (y - POOL.y) / POOL.b); moving.k = 0; return K.water[clamp(Math.floor((n * .8 + E * .22 - .08 + b * .1) * 7), 0, 6)]; }
+  const b = bay(x, y); if (Math.abs(x - POOL.x) < 260 && Math.abs(y - POOL.y) < 130) { const n = noise(x * .03 + t * .16, y * .08 - t * .08) * .6 + noise(x * .09 - t * .22, y * .2 + 50) * .4, E = Math.hypot((x - POOL.x) / POOL.a, (y - POOL.y) / POOL.b); moving.k = 0; const bad = moving.foul ? E + (n - .5) * .5 - 1.12 + moving.foul * 1.3 : 0; if (bad > 0) { const s = clamp(Math.floor((n * .9 + Math.min(.2, bad) - .1 + b * .1) * 7), 0, 6); moving.k = s > 3 ? 6 : 0; return K.rot2[s]; } if (moving.clean && noise(x * .9 + t * .6, y * .9) > .9 && n > .5) { moving.k = 6; return K.water[6]; } return K.water[clamp(Math.floor((n * .8 + E * .22 - .08 + b * .1) * 7), 0, 6)]; }
   if (Math.abs(x - 2990) < 240 && Math.abs(y - 4335) < 120) { const n = noise(x * .02 + t * .12, y * .06 - t * .07) * .6 + noise(x * .07 - t * .16, y * .16 + 50) * .4, E = Math.hypot((x - 2990) / 190, (y - 4335) / 84); moving.k = 0; return K.water[clamp(Math.floor((n * .7 + E * .34 - .12 + b * .1) * 7), 0, 6)]; }
   const Z = maelE(x, y); if (Z < 1.12) { // the whirl: arms that turn inwards, violet outside, golden around the light
     const a = Math.atan2((y - MAEL.y) / MAEL.b, (x - MAEL.x) / MAEL.a), l = Math.log(Z + .05), v = .5 + .5 * Math.sin(a * 3 - l * 5.4 + t * 1.5), n = noise(Math.cos(a - l * 1.8 + t * .5) * 3 + 20, Math.sin(a - l * 1.8 + t * .5) * 3 + l * 5 + t * .7 + 40), q = v * .5 + n * .62 + b * .14, near9 = smooth01(.46, .12, Z) + (n - .5) * .16 + (v - .5) * .24;
@@ -161,10 +176,8 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
     if (!face) v = .72 + (noise(x * .2, y * .2) - .5) * .3; else { v = (u < .38 ? .47 - u * .08 : .24) + (noise(x * .18 + c[6], up * .05) - .5) * .26 + (noise(x * .05 + c[6], up * .12) - .5) * .16 + (u < -.86 ? .16 : 0) - (Math.abs(u - .38) < .06 ? -.1 : 0) - (up < 18 ? .1 : 0); if (ih(c[6], 7) > .5) { const g = crack(x + c[6] * 40, up, 1.5, .014 * smooth01(150, 20, up)); if (g) return g; } if (noise(x * .03 + c[6], up * .02) > .72 && (up % 23) < 1.2) v -= .16; }
     const col = pick(K.rock, v); return far > .02 ? mixc(col, HAZE, Math.round(far * 6) / 6) : col;
   }
-  if (m === 5) { // bluffs: fluted dark rock, worn light tops
-    if (!face && li > .55 && slope < 3) { const p = plates(x + noise(x * .07, y * .07) * 12, y * 1.4, 30); return pick(K.tan, p < 1.3 ? .24 : .56 + (plates.id - .5) * .2 + (li - .72) * .5 + (noise(x * .3, y * .4) - .5) * .18); }
-    const g = bad > .2 && crack(x, up, 1.8); if (g) return g; return pick(K.rock, .43 + (li - .6) * .55 + (noise(x * .13, up * .015 + 5) - .5) * .7 + (noise(x * .02, up * .13) - .5) * .34 - (up < 14 ? .1 : 0) + (noise(x * .3, row * .3) - .5) * .12);
-  }
+  if (m === 25 || m === 26) return paintBluff(x, y, face, up, m, li, pick, light);
+  if (m === 27) return paintTally(x, y, face, up, h, li, pick, light);
   if (m === 19 || m === 24) return paintGiant(x, y, row, face, up, m, li, pick);
   if (m === 20) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 19); if (face) { const deep = clamp((-36 - up) / 34, 0, 1); return deep > .5 ? K.hole[1] : pick(K.rock, .5 - deep * .8 + (noise(x * .2, up * .2) - .5) * .3); } const gold = smooth01(.62, .1, maelE(x, y)); return p < 1.4 ? K.rock[1] : plates.id > .88 ? light(K.vio, 2) : pick(gold > plates.id ? K.road : K.rock, .62 + (plates.id - .5) * .3 + (noise(x * .3, y * .4) - .5) * .14); }
   if (m === 21) { const d = Math.hypot(x - MAEL.x, (y - MAEL.y) * 1.4) / 30; return light(EYE9, d < .55 ? 5 : d < .8 ? 4 : 3); }
@@ -172,9 +185,6 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (m === 4) return paintBuilt(x, y, row, face, up - 14, h - 14, li, pick, light);
   if (m === 2) { const c = noise(x * .035, y * .05); return pick(c > .5 ? K.tan : K.ash, .5 + (li - .66) * 1 + (noise(x * .2, row * .2) - .5) * .26 + (noise(x * .05, row * .16) - .5) * .2 - (up < 10 ? .06 : 0)); }
   if (m === 3 && face) { const g = bad > .3 && crack(x, up, 2); if (g) return g; return pick(bad > .3 ? K.rock : K.tan, .52 + (noise(x * .16, up * .02 + 5) - .5) * .7 + (noise(x * .02, up * .14) - .5) * .4 + (h - up < 4 ? .2 : 0)); }
-  if (m === 10) { // the stairs up to the bluffs
-    const r = RAMP[0], s9 = Math.abs(x - r[0]), f9 = (noise(x * .3, (face ? row : y) * .4) - .5) * .14; if (s9 > r[4]) return pick(K.road, s9 > r[4] + 9.5 || s9 < r[4] + 1.4 ? .3 : (((y % 21) + 21) % 21 < 1.3 ? .4 : .66 + (ih(Math.floor(y / 21), x > r[0] ? 1 : 2) - .5) * .16) + f9);
-    const t = (r[1] - y) / (r[1] - r[3]) * STAIRS, q = Math.floor(t), f = t - q; return pick(K.road, (face || f < .2 ? .26 : f < .32 ? .74 : ((x + (q & 1) * 11) % 22 + 22) % 22 < 1.2 ? .32 : .54 + (ih(Math.floor((x + (q & 1) * 11) / 22), q + 50) - .5) * .24) - smooth01(26, 38, s9) * .14 + f9); }
   if (m === 0) { const k = sceneAt(x, y, 1.2), c = k && paintScene(k, x, y, li, pick, light); if (c) return c; }
   // the avenue past the giants: pale slabs, some of them gone
   if (m === 0 && y < 1700 && x > 2000 && x < 3900) { const d = lineD(AVENUE, x, y) + (noise(x * .05, y * .07 + 50) - .5) * 9; if (d < 0) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 18); if (plates.id > .06 + smooth01(-10, 0, d) * .5) return pick(K.road, p < 1.4 ? .2 : .62 + (plates.id - .5) * .3 + (li - .72) * .7 + (noise(x * .3, y * .4) - .5) * .12); } }
@@ -218,6 +228,28 @@ function paintGiant(x, y, row, face, up, m, li, pick) {
     return pick(K.rock, .47 + rough + (Math.abs(X9) < .8 ? -.14 : 0)); }
   return pick(K.rock, .64 + rough - (mod9(v, 62) < 1.2 ? .14 : 0) - (v < 10 ? .1 : 0) + (noise(x * .05 + n, 3) - .5) * .1);
 }
+const TEAL9 = R('#101c24 #1c323c #2c4c56 #42686e #628c8c #90b4ac'), BALL9 = R('#5a1a14 #9c3420 #d85c30 #f49058');
+// the rock below one, two and three standard deviations: warm, blue, violet, like the floor in front of it
+const SIGMA9 = [R('#1c1614 #362a24 #5a4838 #80684e #a88c68 #ccb48c #e8d8b0'), R('#0e181c #1a2c32 #2a464c #42686a #649088 #94bcae #c0dccc'), R('#16121f #282038 #423656 #645278 #8c769e #b8a4c4 #d8c8dc')];
+function paintBluff(x, y, face, up, m, li, pick, light) {
+  const X = x - BELL9.x, a = Math.abs(X), z = Math.min(2, Math.floor(a / BELL9.s)), C = SIGMA9[z], line9 = Math.min(a, Math.abs(a - BELL9.s), Math.abs(a - 2 * BELL9.s)), fine = (noise(x * .3, (face ? up : y) * .35) - .5) * .16;
+  if (m === 26 && !face) { // the stair along the curve: treads as high as they are drawn, wide where it is flat
+    if (line9 < 1.8) return light(K.gold, a < 3 ? 2 : 1); const H = bellH(x), f = mod9(H, 6.5), e = Math.min(y - BELL9.a, BELL9.b - y), wide = H * a / BELL9.s ** 2; if (e < 4) return pick(C, .3 + fine);
+    if (wide > .12 && f < Math.min(3, wide * 2.2)) return pick(K.road, .28); return pick(K.road, (mod9(y + ih(Math.floor(H / 6.5), 5) * 20, 16) < 1.1 ? .36 : .66 + (ih(Math.floor(H / 6.5), Math.floor((y + ih(Math.floor(H / 6.5), 5) * 20) / 16)) - .5) * .2) + (X < 0 ? .06 : -.05) + fine); }
+  const [i, j] = column9(x, y), u = mod9(x + (j & 1) * BELL9.w / 2, BELL9.w) / BELL9.w;
+  if (!face) return pick(C, (u < .08 || u > .94 ? .3 : .55) + (ih(i, j) - .5) * .16 + fine); if (j === 9 && line9 < 1.5) return light(K.gold, 1);
+  const cut9 = 30 + ih(i, 8) * 22; return pick(C, (u < .07 ? .1 : u < .34 ? .66 : u < .7 ? .5 : .3) + (mod9(up + ih(i, j) * 40, cut9) < 1.4 ? -.2 : 0) + (ih(i, Math.floor((up + ih(i, j) * 40) / cut9)) - .5) * .12 + (noise(x * .1, up * .03) - .5) * .2 + fine - (up < 24 ? .08 : 0));
+}
+function paintTally(x, y, face, up, h, li, pick, light) {
+  const X = x - TALLY9.x, q = TALLY9.y - y, k = Math.floor(q / TALLY9.d), fine = (noise(x * .3, (face ? up : y) * .35) - .5) * .14, rim = TALLY9.w - Math.abs(X);
+  if (!face) {
+    if (k > 2) { const Y = q - 3 * TALLY9.d, e = Math.min(rim, TALLY9.top - Y); if (e < 5) return pick(K.road, .86 + fine); if (e < 7 && e > 5.6) return light(K.gold, 1); return pick(K.road, (mod9(X + (Math.floor(Y / 15) & 1) * 10, 20) < 1.2 || mod9(Y, 15) < 1.2 ? .32 : .6 + (ih(Math.floor((X + 90) / 20), Math.floor(Y / 15)) - .5) * .18) + fine); }
+    const f = mod9(q, TALLY9.d); if (f < 2.4 || rim < 2.4) return pick(K.road, .9); if (Math.abs(X) > 40) return pick(K.road, .58 + fine + (mod9(X, 11) < 1 || mod9(f, 9) < 1 ? -.2 : 0)); const s = mod9(X + 40, 8) * (k === 1 ? -1 : 1) + (k === 1 ? 8 : 0); return pick(K.road, s < 1.6 ? .26 : s < 3 ? .84 : .64 + fine); }
+  if (h - up < 3.5) return pick(K.road, .9); const v = up - 16, row9 = Math.floor(v / 21), r = mod9(v, 21), g = Math.floor((X + 60) / 24), b = mod9(X + 60, 24) - 4;
+  // tally marks all over the front: four strokes, and the fifth one across them
+  if (v > 5 && r > 4 && r < 17 && b > 0 && b < 17 && h - up > 6 && ih(g + 7, row9 + k * 5) > .22) { const all = ih(g, row9 + 40 + k) > .3 ? 5 : 1 + Math.floor(ih(g, row9 + 50) * 4); if (b < Math.min(4, all) * 4 && b % 4 < 1.5 || all === 5 && Math.abs(b - 1 - (r - 4) * 1.05) < 1) return pick(K.gold, .5); }
+  const c = Math.floor(up / 8), w = x + (c & 1) * 8; return pick(K.brick, (up % 8 < 1 || mod9(w, 16) < 1 ? .3 : .56 + (ih(Math.floor(w / 16), c) - .5) * .16) - X / TALLY9.w * .08 + fine);
+}
 const SOIL9 = R('#241812 #3a2618 #543820 #6e4c2a #8a6438'), VIOL9 = R('#241a38 #382858 #543c80 #7458a4 #9880c4 #bca8dc');
 function paintScene(k, x, y, li, pick, light) {
   const q = SCENE[k], X = x - q.x, Y = y - q.y, fine = (noise(x * .35, y * .5) - .5) * .12, sand9 = noise(x * .035 + 11, y * .05 + 3) + (noise(x * .12, y * .16) - .5) * .3, sh = (li - .72) * .8 + fine;
@@ -230,21 +262,22 @@ function paintScene(k, x, y, li, pick, light) {
   if (k === 'rule') { // the floor under the bluffs: one, two and three standard deviations to both sides of the middle
     const a = Math.abs(X); if (a > 322 || Y < -42 || Y > 46) return 0; if (a > 317 || Y < -38 || Y > 42) return pick(K.rock, .34 + fine); if (a < 2.6) return light(K.gold, a < 1.2 ? 2 : 1); if (Math.abs(a - 106) < 2 || Math.abs(a - 212) < 2) return pick(K.rock, .2); if (sand9 > .8) return 0;
     const p = plates(x, y * 1.45, 15), v = .56 + (plates.id - .5) * .32 + sh; return p < 1.2 ? K.rock[1] : pick(a < 106 ? K.road : a < 212 ? K.water : VIOL9, a < 106 ? v + .06 : a < 212 ? v * .8 : v); }
+  if (k === 'hours') { // seven lanes, one for every hour; the filled part is as long as the queue
+    const n = HOURS9.n.length, u = X + n * HOURS9.w / 2, i = Math.floor(u / HOURS9.w), v = HOURS9.foot - Y; if (i < 0 || i >= n || v < -5 || v > 6 * HOURS9.d + 6) return 0; if (v < 0) return light(K.gold, 1); const e = mod9(u, HOURS9.w), top = HOURS9.n[i] * HOURS9.d; if (e < 1.6 || e > HOURS9.w - 1.6) return pick(K.road, .84);
+    if (v > top) return pick(K.brick, .3 + fine); if (top - v < 2) return pick(K.road, .9); return pick(HOURS9.n[i] === 6 ? K.gold : K.water, (HOURS9.n[i] === 6 ? .3 : .46) + (mod9(v, HOURS9.d) < 1.2 ? -.16 : 0) + (plates(x, y * 1.4, 9) < 1 ? -.1 : 0) + sh); }
+  if (k === 'lab') { // the round place in front of the station: ten balls that were drawn lie in it, three of them red
+    const Z = Y * 1.6, r = Math.hypot(X, Z); if (r > 96) return Math.abs(X) < 21 && Y < 0 ? pick(K.road, (mod9(Y, 12) < 1.2 ? .3 : .62) + sh) : 0; if (r > 91) return pick(K.rock, .36 + fine); for (let i = 0; i < 10; i++) { const a = (i + .5) / 10 * 6.2832, d = Math.hypot(X - Math.cos(a) * 76, Z - Math.sin(a) * 76); if (d < 10) return d > 8.4 ? K.rock[1] : pick(i % 3 === 1 ? BALL9 : K.cloth, .86 - d * .03 - (X - Math.cos(a) * 76) * .02); }
+    if (Math.abs(r - 60) < 1.4) return pick(TEAL9, .6); const i = Math.floor(r / 20), n = 7 + i * 7, q9 = Math.atan2(Z, X) / 6.2832 * n + i * .4; return pick(K.road, (mod9(r, 20) < 1.3 || mod9(q9, 1) < 1.3 * n / (6.2832 * r + 9) ? .3 : .64 + (ih(Math.floor(q9) + 40, i) - .5) * .2) + sh); }
   if (k === 'mail') { const d = Math.hypot(X / 150, (Y + 4) / 62) + (noise(x * .04, y * .06) - .5) * .4; return d < .85 ? pick(K.trail, .42 + d * .16 + sh) : 0; }
   if (k === 'lamps') { const d = Math.hypot(X / 120, (Y - 4) / 58) + (noise(x * .05, y * .07) - .5) * .4; return d < .9 ? pick(K.clay, .2 + d * .3 + sh) : 0; }
   return 0;
 }
 // walls, roofs and the tent; up and h count from the foot of the building
 function paintBuilt(x, y, row, face, up, h, li, pick, light) {
-  built(x, y); const p = built.p; if (!p) return K.brick[3]; const X = x - p.x, Y = y - p.y, fine = (noise(x * .3, row * .35) - .5) * .16, C0 = p.s === 'town' ? K.plaster : p.s === 'post' ? K.brick : K.slate, lit = ih(p.id, 41) > .45;
+  built(x, y); const p = built.p; if (!p) return K.brick[3]; const X = x - p.x, Y = y - p.y, fine = (noise(x * .3, row * .35) - .5) * .16, ROOF9 = p.s === 'lab' ? TEAL9 : K.roof, C0 = p.s === 'town' || p.s === 'lab' ? K.plaster : p.s === 'post' ? K.brick : K.slate, lit = ih(p.id, 41) > .45;
   const bricks = (w, hh) => { const r = Math.floor(up / hh), u = x + (r & 1) * w / 2; return ((up % hh) + hh) % hh < 1 || ((u % w) + w) % w < 1 ? -.18 : (ih(Math.floor(u / w), r) - .5) * .2; };
-  if (p.t === 'tent') {
-    const a = Math.atan2(Y * 1.45, X), d = Math.hypot(X, Y * 1.45) / p.r, t = a / TAU * 24, i = Math.floor(t + 48), f = t + 48 - i; let v = .62 - X / p.r * .26 + Math.sin(f * Math.PI) * .12 + fine * .7; if (d < .07) return pick(K.gold, .5 - X * .04);
-    if (up < 40 && Y > 0) { if (Math.abs(X) < 26 - up * .32) return Math.abs(X) < 10 && up < 26 ? light(K.lamp, up < 14 ? 1 : 0) : K.hole[1]; if (Math.abs(X) < 32 - up * .3) return pick(K.cloth, .86); if (up > 33) return pick(K.cloth, v + (Math.floor(X / 5) & 1 ? .2 : -.1)); return pick(i & 1 ? K.cloth : K.roof, v - .14); }
-    if (up < 52 && d > .9) return pick(K.cloth, Math.floor(a * 40) & 1 ? .9 : .4); const c = Math.abs(d - .62); if (c < .05) return pick(K.cloth, (Math.floor(a * 26) & 1 ? .3 : .8) - X / p.r * .2); if (noise(x * .07 + 3, y * .09) > .77) return pick(K.cloth, .16); return pick(i & 1 ? K.cloth : K.roof, v + (i & 1 ? 0 : .06));
-  }
   if (!face || (p.t === 'gable' || p.t === 'spire') && h > p.h + 2 && (p.t === 'spire' || p.ridge === 'x')) {
-    if (p.t === 'gable') { if (p.ridge === 'x') { const t = p.d - Math.abs(Y), r = Math.floor((t + up * .4) / 4); return pick(K.roof, (Y > 0 ? .56 : .4) + (t > p.d - 1.5 ? .24 : 0) + (((x + (r & 1) * 4) % 8 + 8) % 8 < 1 || ((t + up * .4) % 4) < .9 ? -.12 : 0) + fine + (noise(x * .05, y * .08 + p.id) > .72 ? -.22 : 0)); } const k = Math.abs(X), r = Math.floor(k / 4); return pick(K.roof, (X < 0 ? .62 : .36) + (k < 1.5 ? .2 : 0) + (k % 4 < 1 || ((y + (r & 1) * 3) % 7 + 7) % 7 < 1 ? -.12 : 0) + fine + (noise(x * .06, y * .06 + p.id) > .74 ? -.22 : 0)); }
+    if (p.t === 'gable') { if (p.ridge === 'x') { const t = p.d - Math.abs(Y), r = Math.floor((t + up * .4) / 4); return pick(ROOF9, (Y > 0 ? .56 : .4) + (t > p.d - 1.5 ? .24 : 0) + (((x + (r & 1) * 4) % 8 + 8) % 8 < 1 || ((t + up * .4) % 4) < .9 ? -.12 : 0) + fine + (noise(x * .05, y * .08 + p.id) > .72 ? -.22 : 0)); } const k = Math.abs(X), r = Math.floor(k / 4); return pick(ROOF9, (X < 0 ? .62 : .36) + (k < 1.5 ? .2 : 0) + (k % 4 < 1 || ((y + (r & 1) * 3) % 7 + 7) % 7 < 1 ? -.12 : 0) + fine + (noise(x * .06, y * .06 + p.id) > .74 ? -.22 : 0)); }
     if (p.t === 'spire') { const k = X / (p.w * Math.max(.12, 1 - (h - p.h) / p.sp)); return pick(K.roof, (k < -.25 ? .66 : k < .3 ? .5 : .28) + (up % 9 < 1 ? -.12 : 0) + fine); }
     return pick(C0, .72 + (li - .72) * .3 + fine);
   }
@@ -258,15 +291,19 @@ function paintBuilt(x, y, row, face, up, h, li, pick, light) {
   if (p.t === 'spire') { if (Math.abs(up - top + 3) < 2.4 || Math.abs(up - top * .55) < 1.6) return pick(C0, .84); if (p.tower) for (const b of [22, 78]) { if (arch(X, up - b - (b > 50 ? top - 128 : 0), 7, 26)) return Math.abs(X) < .8 ? K.slate[0] : light(b > 50 ? K.lamp : K.vio, b > 50 ? 1 : 2); if (arch(X, up - b + 2 - (b > 50 ? top - 128 : 0), 9.6, 28)) return pick(C0, .82); } else if (Math.abs(X) < 2.2 && (up % 30) > 14 && (up % 30) < 25) return lit ? light(K.lamp, 1) : K.hole[0]; return pick(C0, v + bricks(12, 7) * .8 + (X > w * .55 ? -.14 : 0)); }
   if (p.big) { if (arch(X, up, 13, 20)) return K.hole[0]; for (const q of [-36, 36]) if (arch(X - q, up - 12, 6, 24)) return light(K.vio, 1); return pick(C0, v + bricks(12, 7) * .8); }
   if (Math.abs(X - p.door) < 6.5 && up < 19) return Math.abs(X - p.door) > 5.2 || up > 17.4 ? pick(K.dead, .9) : lit ? light(K.lamp, up < 9 ? 1 : 0) : K.hole[0];
-  for (let k = 0; k < 3; k++) { const b = 26 + k * 24; if (up > b && up < b + 10 && b + 13 < top + (p.ridge === 'y' ? (w - Math.abs(X)) * p.g - 4 : 0)) { const q = ((X + 200) % 20) - 10; if (Math.abs(q) < 3.6 && Math.abs(X) < w - 6) return Math.abs(q) < .6 ? K.dead[1] : lit && ih(Math.floor((X + 200) / 20), k + p.id) > .45 ? light(K.lamp, 1 + (up - b > 5)) : K.hole[0]; } }
+  for (let k = 0; k < (p.s === 'lab' ? 1 : 3); k++) { const b = 26 + k * 24; if (up > b && up < b + 10 && b + 13 < top + (p.ridge === 'y' ? (w - Math.abs(X)) * p.g - 4 : 0)) { const q = ((X + 200) % 20) - 10; if (Math.abs(q) < 3.6 && Math.abs(X) < w - 6) return Math.abs(q) < .6 ? K.dead[1] : lit && ih(Math.floor((X + 200) / 20), k + p.id) > .45 ? light(K.lamp, 1 + (up - b > 5)) : K.hole[0]; } }
+  // in Frequency Town every house keeps a tally next to its door: how often it was opened today
+  if (p.s === 'town') { const n = 2 + Math.floor(ih(p.id, 91) * 9), u = (X - p.door) * (p.door > 0 ? -1 : 1) - 11, g = Math.floor(u / 13), a = u - g * 13; if (u > 0 && u < Math.ceil(n / 5) * 13 && up > 5 && up < 15 && Math.abs(X) < w - 3) { const all = Math.min(5, n - g * 5); if (a < Math.min(4, all) * 2.5 && a % 2.5 < 1.1 || all === 5 && Math.abs(a - 1 - (up - 5) * .85) < .7) return K.cloth[5]; } }
+  if (p.s === 'lab' && p.ridge === 'y') { const d = Math.hypot(X, up - 64); if (d < 10) return d > 8.4 ? pick(K.gold, .4) : ih(Math.floor((X + 30) / 4), Math.floor(up / 4)) > .7 ? BALL9[2] : K.cloth[5]; } // a round window full of balls
+  if (p.s === 'lab' && Math.abs(up - top + 1.5) < 1.5) return pick(K.road, .86);
   // timber frames in the town, plain stone in the city
   if (p.s === 'town' && (Math.abs(up - 23) < 1.3 || Math.abs(Math.abs(X) - w + 1.5) < 1.5 || h - up < 2.5 || Math.abs(Math.abs(X) - Math.abs(((up - 23) * .8 + 60) % 60) ) < .9 && up > 23 && up < 46)) return pick(K.dead, .62); return pick(C0, v + (p.s === 'town' ? (noise(x * .05, up * .05 + p.id) > .56 ? bricks(10, 6) - .04 : 0) : bricks(12, 7)));
 }
 // how high things can reach up here: this much land south of a square has to be looked at too
-function tallest(X0, R0) { const X = X0 + 128; return R0 < 1500 ? 360 : X > 4100 && X < 5650 && R0 < 2050 ? 330 : X < 1300 && R0 > 1700 && R0 < 2400 ? 240 : Math.abs(X - 3900) < 480 && R0 > 3200 && R0 < 3900 ? 230 : Math.abs(X - 2540) < 420 && R0 > 2500 && R0 < 3200 ? 210 : Math.abs(X - 5880) < 330 && R0 > 2800 && R0 < 3400 ? 210 : 170; }
+function tallest(X0, R0) { const X = X0 + 128; return R0 < 1500 ? 360 : X > 4100 && X < 5650 && R0 < 2050 ? 330 : X < 1300 && R0 > 1700 && R0 < 2400 ? 240 : Math.abs(X - 3900) < 480 && R0 > 3150 && R0 < 3900 ? 290 : Math.abs(X - 4842) < 260 && R0 > 2300 && R0 < 2900 ? 230 : Math.abs(X - 2540) < 420 && R0 > 2500 && R0 < 3200 ? 210 : Math.abs(X - 5880) < 330 && R0 > 2800 && R0 < 3400 ? 210 : 170; }
 const MOVES = new Set([9]); // water and the whirl
 // ---------------------------------------------------------------- where you can walk
-const CLIMB = [0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1];
+const CLIMB = [0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1];
 function solid(x, y) {
   if (!NORTH && y < 1062 || y > WH - 40) return true; const h = yOf(x, y), m = heightAt.m; if (CLIMB[m]) return true;
   return Math.max(Math.abs(yOf(x + 3, y) - h), Math.abs(yOf(x - 3, y) - h), Math.abs(yOf(x, y + 3) - h), Math.abs(yOf(x, y - 3) - h)) > 5;
