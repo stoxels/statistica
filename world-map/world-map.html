@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Statistica: map of all worlds</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #120e1a; color: #f3e6c8; font: 15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; overflow: hidden; }
+  #stage { position: relative; overflow: hidden; min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  canvas.drag { cursor: grabbing; } canvas.mark { cursor: crosshair; }
+  .bar { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+  .bar > * { pointer-events: auto; }
+  button, select, textarea { font: inherit; color: inherit; }
+  button, select { background: #2b2238; border: 1px solid #5b4a72; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  button:hover, select:hover { background: #3a2e4c; } button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #ffd76a; outline-offset: 1px; }
+  .two { display: flex; } .two button { border-radius: 0; } .two button:first-child { border-radius: 6px 0 0 6px; } .two button:last-child { border-radius: 0 6px 6px 0; border-left: 0; }
+  .two button[aria-pressed=true], .main { background: #e0a83c; border-color: #e0a83c; color: #20160a; font-weight: 600; } .two button[aria-pressed=true]:hover, .main:hover:enabled { background: #efbd58; }
+  #where { position: absolute; left: 12px; bottom: 12px; background: #120e1ad9; border-radius: 6px; padding: 5px 10px; pointer-events: none; min-height: 32px; }
+  aside { background: #1b1526; border-left: 1px solid #3a2e4c; display: flex; flex-direction: column; min-height: 0; }
+  .head { padding: 16px 16px 12px; border-bottom: 1px solid #3a2e4c; } h1 { font: 600 20px/1.2 Georgia, serif; margin: 0 0 6px; } p { margin: 0; color: #cdbfa6; }
+  #list { flex: 1; overflow: auto; padding: 12px 16px; display: grid; gap: 14px; align-content: start; }
+  .item { border-top: 3px solid var(--c); background: #251d33; border-radius: 0 0 6px 6px; padding: 10px; } .item.on { background: #33284a; }
+  .item b { display: block; } .item small { display: block; font-size: 13px; color: #cdbfa6; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 74px; resize: vertical; background: #120e1a; border: 1px solid #5b4a72; border-radius: 5px; padding: 7px 8px; }
+  .row { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; } .row button { padding: 4px 9px; font-size: 13px; }
+  .foot { padding: 12px 16px 16px; border-top: 1px solid #3a2e4c; display: grid; gap: 8px; } .foot .row { margin: 0; } #said { min-height: 21px; color: #a8e08c; font-size: 14px; }
+  #plain { display: none; min-height: 130px; font-size: 13px; }
+  @media (max-width: 860px) { body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); } aside { border-left: 0; border-top: 1px solid #3a2e4c; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" tabindex="0" aria-label="Map of all worlds"></canvas>
+  <div class="bar">
+    <div class="two"><button id="move" aria-pressed="true">Move</button><button id="mark" aria-pressed="false">Mark a change</button></div>
+    <select id="jump" aria-label="Go to a world or place"><option value="">Go to...</option></select>
+    <button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="all">Show all worlds</button>
+  </div>
+  <div id="where"></div>
+</div>
+<aside>
+  <div class="head"><h1>Changes I would like</h1><p>Press "Mark a change", draw a rectangle on the map, and write down what should be different there.</p><p style="margin-top:8px"><b style="color:#3fe07a">Green</b>: way into the world. <b style="color:#5cc4ff">Blue</b>: way out.</p></div>
+  <div id="list"></div>
+  <div class="foot"><button class="main" id="copy">Copy all changes</button><textarea id="plain" readonly aria-label="All changes as text"></textarea>
+    <div class="row"><button id="save">Save as text file</button><button id="clear">Remove all</button></div><div id="said" role="status"></div></div>
+</aside>
+<script>document.write(`<script src="data/worlds.js?${Date.now()}"><\/script>`);</script>
+<script>
+'use strict';
+for (const w of window.WORLDS) document.write(`<script src="data/${w.id}.js?${w.taken}"><\/script>`);
+</script>
+<script>
+'use strict';
+// ---------------------------------------------------------------- the worlds on one big sheet, laid out like the World of Statistica: four next to each other, three rows, and below them the places apart from the land
+const $ = id => document.getElementById(id), cv = $('c'), g = cv.getContext('2d'), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ENEMIES = false, GAP = 420, HEAD = 520, ZW = 6656, SEA = 1024; // SEA: how much water there is around the land
+const PLAN = [['plains', 'delta', 'hinter', 'stocha'], ['bay', 'plateau', 'nexus', 'forest'], ['outpost', 'peaks', 'savanna', 'rift'], ['den', 'vortex', 'void', 'caves']], COMING = { plains: '10  Parameter Plains', void: '11  Null Hypothesis Void', bay: '12  Bayesian Bay', plateau: '13  Expectation Plateau', nexus: '14  The Nexus' };
+// joined zones lie edge to edge; they move over to the last one of them, so the columns stay in line
+const LASTCOL = Math.max(...window.WORLDS.map(w => w.col ?? -1)), spot = (id, col, row) => { const r = PLAN.findIndex(l => l.includes(id)), c = PLAN[r].indexOf(id); if (col === undefined && r < 3) { col = c; row = r; } /* not joined yet, but its place between the others is known */ return { X: col === undefined ? c * (ZW + GAP) : LASTCOL * (ZW + GAP) - (LASTCOL - col) * ZW, Y: col === undefined ? r * (3864 + HEAD) + HEAD - 100 + (r === 3 ? SEA : 0) : 2 * (3864 + HEAD) + HEAD - 100 - (2 - row) * 3840 }; };
+const ROADS = { peaks: [60, 4230, ' from 0, the open road from the Outpost'], savanna: [60, 4315, ' from 1, the open trail from the Peaks'], rift: [150, 3400, ' from 3, the open trail from the Savanna'], forest: [2790, 4320, ' from 5, the open trails from the Rift'], stocha: [3343, 4340, ' from 6, the open trails from the Forest'], hinter: [6500, 3245, ' from 7, the open trails from Stochapolis'], delta: [6560, 1808, ' from 8, the open trails from the Hinterlands'], plains: [6560, 1795, ' from 9, the open trails from Data Delta'], bay: [5590, 1180, ' from 10, the open trails from Parameter Plains'], plateau: [60, 4530, ' from 12, the open trails around the lake'], nexus: [60, 2796, ' from 13, the open trails from the Plateau'] }; // ways in that are no caves
+const nrOf = w => w.id === 'caves' ? '' : w.nr + '  ', worldOf = w => w.id === 'caves' ? w.name : `World ${w.nr}, ${w.name}`; // the small caves of the bosses are no world of their own
+const placeAt = (w, x, y) => { let n = '', d = 1e9; for (const p of w.places) { const q = Math.hypot(x - p[1], (y - p[4]) * 1.2); if (q < d) { d = q; n = p[0]; } } return [n, d]; };
+const DATA = window.WORLD_DATA, WS = window.WORLDS.filter(w => DATA[w.id]).map((w, i) => ({ ...w, ...DATA[w.id], ...spot(w.id, w.col, w.row), dx: DATA[w.id].dx || 0, pics: new Map() })).map(w => (w.X += w.dx, w)); // dx: the picture begins a little west of the zone, out in the sea
+for (const w of WS) { const b = atob(w.dep), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); w.depth = new Uint16Array(u.buffer); delete w.dep;
+  if (!ENEMIES) w.bosses = w.mobs = [];
+  // you come in through the cave that leads back to the world before; the first world begins at its camp
+  const leads = q => WS.find(v => v !== w && v.page === q[0] && v.gates.some(r => r[0] === w.page && (r[4] || '') === (q[4] || ''))) || WS.find(v => v.page === q[0]);
+  // the way in comes from the world before this one, or else from the nearest lower number
+  const before = w.gates.map(leads).filter(t => t && t.nr < w.nr).map(t => t.nr), from = before.length ? Math.max(...before) : -1;
+  w.doors = w.gates.map(q => { const t = leads(q); if (t?.id === 'caves') return { x: q[1], y: q[3], in: false, t: 'BOSS CAVE', more: ', ' + placeAt(w, q[1], q[3])[0] }; if (t && w.id === 'caves') return { x: q[1], y: q[3], in: true, t: 'ENTRANCE', more: ' from ' + t.nr + ', ' + t.name }; return { x: q[1], y: q[3], in: t && t.nr === from, t: t ? (t.nr === from ? 'ENTRANCE' : 'EXIT to ' + t.nr) : '', more: t ? (t.nr === from ? ' from ' + t.nr + ', ' : ', ') + t.name : '' }; }).filter(d => d.t);
+  const s = (ROADS[w.id] || (w.nr ? null : [...w.start, ', the game starts here']))?.slice(); if (s) { s[0] -= w.dx; let b = 0, e = 1e9; const c = Math.round(s[0] / w.step); for (let j = 0; j * w.step < w.h; j++) { const q = Math.abs(w.depth[j * w.dw + c] - s[1]); if (q < e) { e = q; b = j; } } w.doors.unshift({ x: s[0], y: b * w.step, in: true, t: 'ENTRANCE', more: s[2] }); } }
+const FULL = { w: 4 * (ZW + GAP) - GAP + SEA, h: PLAN.length * (3864 + HEAD) + SEA };
+// all joined zones together, for the soft edge of the sea
+const LAND = WS.filter(w => w.col !== undefined), COAST = { x0: Math.min(...LAND.map(w => w.X)), y0: Math.min(...LAND.map(w => w.Y)), x1: Math.max(...LAND.map(w => w.X + w.w)), y1: Math.max(...LAND.map(w => w.Y + w.h)) };
+function softEdge(z) { const [a, b] = toScreen(COAST.x0, COAST.y0), [c, d] = toScreen(COAST.x1, COAST.y1), side = (x, y, w, h, gx, gy, hx, hy) => { const q = g.createLinearGradient(gx, gy, hx, hy); q.addColorStop(0, '#120e1a'); q.addColorStop(.35, '#120e1ab0'); q.addColorStop(1, '#120e1a00'); g.fillStyle = q; g.fillRect(x, y, w, h); }; const s = 420 * z, n = 130 * z; side(a - 1, b - 1, s + 1, d - b + 2, a, 0, a + s, 0); side(c - s, b - 1, s + 1, d - b + 2, c, 0, c - s, 0); side(a - 1, b - 1, c - a + 2, n + 1, 0, b, 0, b + n); side(a - 1, d - s, c - a + 2, s + 1, 0, d, 0, d - s); }
+// where on the land is this point of the picture? (high land is drawn further up, so the picture alone does not say it)
+const land = (w, x, y) => [Math.round(x), w.depth[clamp(Math.round(y / w.step), 0, Math.ceil(w.h / w.step) - 1) * w.dw + clamp(Math.round(x / w.step), 0, w.dw - 1)] || 0];
+const at = (X, Y) => WS.find(w => X >= w.X && Y >= w.Y && X < w.X + w.w && Y < w.Y + w.h);
+// ---------------------------------------------------------------- view: middle point and zoom
+const view = { x: FULL.w / 2, y: FULL.h / 2, z: .1 }; let W = 0, H = 0, R = 1, dirty = true, glide = null, marking = false, drag = null, sel = null;
+const fit = (x, y, w, h, m = 1.08) => { const z = clamp(Math.min(W / (w * m), (H - 76) / (h * m)), .02, 4); return { x: x + w / 2, y: y + h / 2 - 34 / z, z }; }; // the buttons at the top stay free
+const toMap = (sx, sy) => [(sx - W / 2) / view.z + view.x, (sy - H / 2) / view.z + view.y], toScreen = (X, Y) => [(X - view.x) * view.z + W / 2, (Y - view.y) * view.z + H / 2];
+function go(t) { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { Object.assign(view, t); dirty = true; return; } glide = { a: { ...view }, b: t, t0: performance.now() }; dirty = true; }
+function zoom(k, sx = W / 2, sy = H / 2) { glide = null; const [X, Y] = toMap(sx, sy); view.z = clamp(view.z * k, .02, 4); view.x = X - (sx - W / 2) / view.z; view.y = Y - (sy - H / 2) / view.z; dirty = true; }
+// ---------------------------------------------------------------- pictures are loaded when they come into view; far ones are let go again
+let tick = 0;
+function pic(w, k) { let p = w.pics.get(k); if (!p) { p = new Image(); p.onload = () => { dirty = true; }; p.src = `pictures/${w.id}-${k}.webp?${w.taken}`; w.pics.set(k, p); } p.used = tick; return p.complete && p.naturalWidth ? p : null; }
+function tidy() { const l = []; for (const w of WS) for (const [k, p] of w.pics) if (k !== 'small' && p.used < tick - 60) l.push([w, k, p.used]); if (l.length > 40) for (const [w, k] of l.sort((a, b) => a[2] - b[2]).slice(0, l.length - 40)) w.pics.delete(k); }
+const COLORS = ['#ffd23c', '#5fd8ff', '#ff7ab0', '#8cf08c', '#ff9a4c', '#c8a0ff'], color = m => COLORS[(m.n - 1) % COLORS.length];
+function words(t, x, y, size, c = '#fbeecb', align = 'center') { g.font = `600 ${size}px Georgia, serif`; g.textAlign = align; g.lineWidth = Math.max(3, size / 5); g.lineJoin = 'round'; g.strokeStyle = '#160e20'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); }
+function paint() {
+  tick++; g.setTransform(R, 0, 0, R, 0, 0); g.fillStyle = '#120e1a'; g.fillRect(0, 0, W, H); const z = view.z, taken = []; // names that would lie on top of each other wait until you zoom in
+  for (const id in COMING) if (!DATA[id]) { const q = spot(id), [x, y] = toScreen(q.X, q.Y), a = ZW * z, b = 3864 * z; g.lineWidth = 2; g.strokeStyle = '#4a3a5e'; g.setLineDash([8, 8]); g.strokeRect(x, y, a, b); g.setLineDash([]); words(COMING[id], x + a / 2, y + b / 2, clamp(260 * z, 11, 34), '#a894c4'); words('still to come', x + a / 2, y + b / 2 + clamp(330 * z, 20, 44), clamp(180 * z, 12, 24), '#7d6b98'); }
+  for (const w of WS) {
+    const [x, y] = toScreen(w.X, w.Y), ww = w.w * z, hh = w.h * z; if (x > W || y > H || x + ww < 0 || y + hh < -60) continue;
+    const s = pic(w, 'small'); g.imageSmoothingEnabled = true; if (s) g.drawImage(s, x, y, ww, hh); else { g.fillStyle = '#2b2238'; g.fillRect(x, y, ww, hh); }
+    if (z * R > .3) { g.imageSmoothingEnabled = z * R < 1; for (let j = 0; j * w.th < w.h; j++) for (let i = 0; i * w.tw < w.w; i++) { const a = Math.floor((x + i * w.tw * z) * R) / R, b = Math.floor((y + j * w.th * z) * R) / R, c = Math.floor((x + Math.min(w.w, (i + 1) * w.tw) * z) * R) / R, d = Math.floor((y + Math.min(w.h, (j + 1) * w.th) * z) * R) / R; if (a > W || b > H || c < 0 || d < 0) continue; const p = pic(w, i + '-' + j); if (p) g.drawImage(p, a, b, c - a, d - b); } }
+
+    if (z > .085) { for (const p of w.places) { const [a, b] = toScreen(w.X + p[1], w.Y + p[4]); const s = clamp(90 * z, 12, 24); g.font = `600 ${s}px Georgia, serif`; const l = g.measureText(p[0]).width / 2 + 4; if (taken.some(q => Math.abs(q[0] - a) < q[2] + l && Math.abs(q[1] - b) < s * 1.2)) continue; taken.push([a, b, l]); words(p[0], a, b + 8, s); } }
+    if (z > .16) { for (const [n, , , sx, row] of w.stones.map(s => [s[0], 0, 0, s[1], s[3]])) { const [a, b] = toScreen(w.X + sx, w.Y + row), r = clamp(40 * z, 9, 14); g.fillStyle = +n ? '#8a4ce0' : '#c87c14'; g.beginPath(); g.arc(a, b - r * 2.4 - 34 * z, r, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${r * 1.15}px "Segoe UI", sans-serif`; g.textAlign = 'center'; g.fillText(n, a, b - r * 2.4 - 34 * z + r * .4); }
+      if (z > .3) for (const q of w.bosses) { const [a, b] = toScreen(w.X + q[2], w.Y + q[4]); words(q[0], a, b + 16, clamp(30 * z, 12, 17), '#ffb49c'); } }
+  }
+  if (LAND.length) softEdge(z);
+  // the names of the worlds come after all pictures and are never wider than their world
+  for (const w of WS) { const [x, y] = toScreen(w.X, w.Y), n = nrOf(w) + w.name; let s = clamp(260 * z, 15, 34); g.font = `600 ${s}px Georgia, serif`; s = Math.max(8, Math.min(s, s * (w.w * z - 6) / g.measureText(n).width)); words(n, x + 2, y - Math.max(3, 14 * Math.min(1, z * 8)), s, '#fbeecb', 'left'); }
+  for (const w of WS) for (const d of w.doors) door(w, d);
+  for (const m of marks) { const w = WS.find(q => q.id === m.w); if (w) frame(w, m, m === sel, color(m), m.n); }
+  if (drag?.r) frame(drag.w, drag.r, true, '#ffffff', '');
+  tidy();
+}
+// a flag with an arrow: green for the way in, blue for the way out; it keeps its size at every zoom
+function door(w, d) {
+  const [a, b] = toScreen(w.X + d.x, w.Y + d.y), z = view.z, big = z > .1, s = big ? 15 : 12, t = d.t + (big ? d.more : ''), up = 12 + 70 * z; if (a < -200 || a > W + 200 || b < -40 || b > H + 90) return;
+  g.font = `700 ${s}px "Segoe UI", sans-serif`; const l = g.measureText(t).width / 2 + 9, h = s + 11, [x, y] = toScreen(w.X, w.Y), m = clamp(a, Math.min(x + l, a + l - 12), Math.max(x + w.w * z - l, a - l + 12)), flip = b - up - h < y ? -1 : 1, top = flip > 0 ? b - up - h : b + up, foot = flip > 0 ? top + h - 1 : top + 1; // near the upper edge the flag hangs below, so the name of the world stays free
+  g.beginPath(); g.roundRect(m - l, top, l * 2, h, 5); g.moveTo(a - 9, foot); g.lineTo(a, foot + 12 * flip); g.lineTo(a + 9, foot); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#0c0812'; g.stroke(); g.fillStyle = d.in ? '#3fe07a' : '#5cc4ff'; g.fill(); g.fillStyle = '#0c1410'; g.textAlign = 'center'; g.fillText(t, m, top + h / 2 + s * .36);
+  if (big) { g.lineWidth = 5; g.strokeStyle = '#0c0812'; g.beginPath(); g.ellipse(a, b, 75 * z, 48 * z, 0, 0, 7); g.stroke(); g.lineWidth = 3; g.strokeStyle = d.in ? '#3fe07a' : '#5cc4ff'; g.stroke(); }
+}
+function frame(w, m, on, c, n) { const [a, b] = toScreen(w.X + m.x, w.Y + m.y), p = m.wd * view.z, q = m.ht * view.z; g.fillStyle = c + (on ? '16' : '0c'); g.fillRect(a, b, p, q); g.lineWidth = on ? 6 : 5; g.strokeStyle = '#160e20'; g.strokeRect(a, b, p, q); g.lineWidth = on ? 3 : 2; g.strokeStyle = c; g.strokeRect(a, b, p, q); if (n) { g.fillStyle = c; g.beginPath(); g.arc(a, b, 13, 0, 7); g.fill(); g.fillStyle = '#160e20'; g.font = '700 14px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.fillText(n, a, b + 5); } if (on && n) { g.fillStyle = c; for (const [u, v] of corners(m)) { const [X, Y] = toScreen(w.X + u, w.Y + v); g.fillRect(X - 5, Y - 5, 10, 10); } } }
+const corners = m => [[m.x + m.wd, m.y], [m.x + m.wd, m.y + m.ht], [m.x, m.y + m.ht]];
+requestAnimationFrame(function loop(now) { if (glide) { const t = clamp((now - glide.t0) / 450, 0, 1), k = t * t * (3 - 2 * t), { a, b } = glide, z = Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * k), f = Math.abs(b.z - a.z) < 1e-6 ? k : (1 / a.z - 1 / z) / (1 / a.z - 1 / b.z); view.z = z; view.x = a.x + (b.x - a.x) * f; view.y = a.y + (b.y - a.y) * f; dirty = true; if (t >= 1) glide = null; } if (dirty) { dirty = false; paint(); } requestAnimationFrame(loop); }); 
+// ---------------------------------------------------------------- the wishes; they stay in this browser until they are removed
+const KEY = 'statistica-map-changes'; let marks = []; try { marks = JSON.parse(localStorage.getItem(KEY)) || []; } catch {} const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch {} };
+function about(m) {
+  const w = WS.find(q => q.id === m.w); if (!w) return null; const inside = (x, r) => x >= m.x && x <= m.x + m.wd && r >= m.y && r <= m.y + m.ht, [p, d] = placeAt(w, m.x + m.wd / 2, m.y + m.ht / 2), g = []; for (let j = 0; j <= 4; j++) for (let i = 0; i <= 4; i++) { const q = land(w, m.x + m.wd * i / 4, m.y + m.ht * j / 4)[1]; if (q) g.push(q); }
+  const count = {}; for (const t of w.things) if (inside(t[1], t[3]) && !/^lv/.test(t[0])) count[t[0].replace(/\d+$/, '')] = (count[t[0].replace(/\d+$/, '')] || 0) + 1;
+  const mob = {}; for (const t of w.mobs) if (inside(t[1], t[3])) { const k = t[0].replace(/\d+$/, ''); mob[k] = (mob[k] || 0) + 1; }
+  return { w, place: p, near: d < 700, in: w.places.filter(q => inside(q[1], q[4])).map(q => q[0]), levels: w.stones.filter(s => inside(s[1], s[3])).map(s => s[0]), bosses: w.bosses.filter(b => inside(b[2], b[4])).map(b => b[0]), gates: w.gates.filter(q => inside(q[1], q[3])).map(q => q[0]), count, mob, ground: g.length ? [Math.min(...g), Math.max(...g)] : null, says: w.things.filter(t => t[4] && inside(t[1], t[3]) && !/^lv/.test(t[0])).map(t => t[4]) };
+}
+const short = m => { const a = about(m); return a ? [a.in.length ? a.in.join(', ') : 'near ' + a.place, a.levels.length && (a.levels.length > 1 ? 'levels ' : 'level ') + a.levels.join(', '), a.bosses.join(', ')].filter(Boolean).join(' · ') : ''; };
+function text() {
+  const l = ['Changes for the pixel worlds (from world-map.html)', '']; for (const m of marks) { const a = about(m); if (!a) continue; const list = o => Object.entries(o).sort((p, q) => q[1] - p[1]).map(([k, n]) => k + ' x' + n).join(', ');
+    l.push(`${m.n}. ${worldOf(a.w)} (${a.in.length ? a.in.join(', ') : 'near ' + a.place})`, `   Wish: ${m.t.trim() || '(nothing written yet)'}`, `   Area: x ${Math.round(m.x + a.w.dx)} to ${Math.round(m.x + m.wd + a.w.dx)}, screen row ${Math.round(m.y + a.w.top)} to ${Math.round(m.y + m.ht + a.w.top)}${a.ground ? `, ground y about ${a.ground[0]} to ${a.ground[1]}` : ', sky'} [${a.w.id}]`);
+    if (a.levels.length) l.push('   Levels: ' + a.levels.join(', ')); if (a.bosses.length) l.push('   Bosses: ' + a.bosses.join(', ')); if (a.gates.length) l.push('   Caves to: ' + a.gates.join(', ')); if (Object.keys(a.count).length) l.push('   Things: ' + list(a.count)); if (Object.keys(a.mob).length) l.push('   Monsters: ' + list(a.mob)); if (a.says.length) l.push('   Signs: ' + a.says.slice(0, 4).map(s => `"${s}"`).join(' ')); l.push(''); }
+  return l.join('\n');
+}
+function show(focus) {
+  const box = $('list'); box.replaceChildren(); if (!marks.length) { const p = document.createElement('p'); p.textContent = 'Nothing marked yet.'; box.append(p); }
+  for (const m of marks) {
+    const w = WS.find(q => q.id === m.w); if (!w) continue; const d = document.createElement('div'); d.className = 'item' + (m === sel ? ' on' : ''); d.style.setProperty('--c', color(m)); d.innerHTML = '<b></b><small></small><textarea placeholder="What should be different here?"></textarea><div class="row"><button>Show on map</button><button>Walk there</button><button>Remove</button></div>';
+    d.querySelector('b').textContent = `${m.n}. ${w.name}`; d.querySelector('small').textContent = short(m); const t = d.querySelector('textarea'), [a, b, c] = d.querySelectorAll('button'); t.setAttribute('aria-label', 'Wish ' + m.n); t.value = m.t; t.oninput = () => { m.t = t.value; keep(); }; t.onfocus = () => { if (sel !== m) { sel = m; for (const q of box.children) q.classList.toggle('on', q === d); dirty = true; } };
+    a.onclick = () => { sel = m; show(); go(fit(w.X + m.x, w.Y + m.y, m.wd, m.ht, 1.7)); }; b.onclick = () => { const [x, y] = land(w, m.x + m.wd / 2, m.y + m.ht / 2); open(`../statistica-pixel-world/${w.page}#stox|sword2|shield4|at|${x + w.dx + (w.col || 0) * ZW},${Math.max(y, w.col === undefined ? 1090 : 700) + (w.oy || 0)}`, '_blank'); }; c.onclick = () => { marks = marks.filter(q => q !== m); if (sel === m) sel = null; keep(); show(); dirty = true; };
+    box.append(d); if (m === focus) { d.scrollIntoView({ block: 'nearest' }); t.focus({ preventScroll: true }); }
+  }
+  $('copy').disabled = $('save').disabled = $('clear').disabled = !marks.length; $('plain').style.display = 'none'; dirty = true;
+}
+let sayT; function say(t) { $('said').textContent = t; clearTimeout(sayT); sayT = setTimeout(() => { $('said').textContent = ''; }, 6000); }
+$('copy').onclick = async () => { const t = text(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { const p = $('plain'); p.value = t; p.style.display = 'block'; p.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) p.style.display = 'none'; } say(ok ? 'Copied. Now paste it into a message.' : 'Please copy the text above yourself (Ctrl + C).'); };
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text()], { type: 'text/plain' })); a.download = 'world-changes.txt'; a.click(); say('Saved as world-changes.txt in your downloads.'); };
+let sure = 0; $('clear').onclick = e => { if (Date.now() - sure > 4000) { sure = Date.now(); e.target.textContent = 'Really remove all?'; setTimeout(() => { e.target.textContent = 'Remove all'; }, 4000); return; } sure = 0; e.target.textContent = 'Remove all'; marks = []; sel = null; keep(); show(); };
+// ---------------------------------------------------------------- mouse, touch and keys
+function mode(on) { marking = on; $('move').setAttribute('aria-pressed', !on); $('mark').setAttribute('aria-pressed', on); cv.classList.toggle('mark', on); }
+$('move').onclick = () => mode(false); $('mark').onclick = () => mode(true); $('in').onclick = () => zoom(1.5); $('out').onclick = () => zoom(1 / 1.5); $('all').onclick = () => go(fit(0, 0, FULL.w, FULL.h, 1.04));
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }, fingers = new Map();
+cv.addEventListener('pointerdown', e => {
+  if (e.button > 1) return; cv.setPointerCapture(e.pointerId); cv.focus({ preventScroll: true }); glide = null; const [sx, sy] = pos(e), [X, Y] = toMap(sx, sy); fingers.set(e.pointerId, [sx, sy]); if (fingers.size === 2) { drag = { pinch: 1 }; dirty = true; return; }
+  if (sel) { const w = WS.find(q => q.id === sel.w), i = corners(sel).findIndex(([u, v]) => { const [a, b] = toScreen(w.X + u, w.Y + v); return Math.hypot(a - sx, b - sy) < 14; }); if (i >= 0) { const m = sel; drag = { size: m, w, ax: i === 2 ? m.x + m.wd : m.x, ay: i === 0 ? m.y + m.ht : m.y }; return; } }
+  const w = at(X, Y); if ((marking || e.shiftKey) && w && e.button === 0) drag = { w, x: X - w.X, y: Y - w.Y, r: null }; else { drag = { pan: 1, sx, sy, x: view.x, y: view.y, moved: 0 }; cv.classList.add('drag'); }
+});
+const rect = (w, ax, ay, bx, by) => { bx = clamp(bx, 0, w.w); by = clamp(by, 0, w.h); return { x: Math.min(ax, bx), y: Math.min(ay, by), wd: Math.abs(ax - bx), ht: Math.abs(ay - by) }; };
+cv.addEventListener('pointermove', e => {
+  const [sx, sy] = pos(e), [X, Y] = toMap(sx, sy), w = at(X, Y);
+  if (drag?.pinch && fingers.has(e.pointerId)) { const [a, b] = [...fingers.values()], d0 = Math.hypot(a[0] - b[0], a[1] - b[1]), m0 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; fingers.set(e.pointerId, [sx, sy]); const [c, d] = [...fingers.values()], d1 = Math.hypot(c[0] - d[0], c[1] - d[1]), m1 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2]; view.x -= (m1[0] - m0[0]) / view.z; view.y -= (m1[1] - m0[1]) / view.z; zoom(d1 / (d0 || 1), ...m1); return; }
+  if (drag?.pan) { view.x = drag.x - (sx - drag.sx) / view.z; view.y = drag.y - (sy - drag.sy) / view.z; drag.moved = Math.max(drag.moved, Math.hypot(sx - drag.sx, sy - drag.sy)); dirty = true; }
+  else if (drag?.size) { Object.assign(drag.size, rect(drag.w, drag.ax, drag.ay, X - drag.w.X, Y - drag.w.Y)); dirty = true; }
+  else if (drag?.w) { drag.r = rect(drag.w, drag.x, drag.y, X - drag.w.X, Y - drag.w.Y); dirty = true; }
+  $('where').textContent = w ? `${worldOf(w)} · ${placeAt(w, X - w.X, Y - w.Y)[0]}` : `${WS.length} worlds`;
+});
+function up(e) {
+  fingers.delete(e.pointerId); cv.classList.remove('drag'); const d = drag; drag = null; dirty = true; if (!d) return;
+  if (d.size) { const m = d.size; m.wd = Math.max(m.wd, 20); m.ht = Math.max(m.ht, 20); keep(); show(); return; }
+  if (d.r && d.r.wd * view.z > 8 && d.r.ht * view.z > 8 && e.type === 'pointerup') { const m = { n: Math.max(0, ...marks.map(q => q.n)) + 1, w: d.w.id, ...d.r, t: '' }; marks.push(m); sel = m; keep(); mode(false); show(m); return; }
+  if (d.pan && d.moved < 5) { const [X, Y] = toMap(...pos(e)), w = at(X, Y), m = w && [...marks].reverse().find(q => q.w === w.id && X - w.X >= q.x && X - w.X <= q.x + q.wd && Y - w.Y >= q.y && Y - w.Y <= q.y + q.ht); if (m) { sel = m; show(m); } else if (sel) { sel = null; show(); } }
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); const d = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); zoom(Math.exp(-clamp(d, -240, 240) * .0022), ...pos(e)); }, { passive: false });
+cv.addEventListener('dblclick', e => { if (marking) return; const [sx, sy] = pos(e), [X, Y] = toMap(sx, sy), w = at(X, Y); if (w && view.z < .12) go(fit(w.X, w.Y, w.w, w.h)); else if (w) go({ x: X, y: Y, z: Math.min(4, view.z * 2.2) }); });
+addEventListener('keydown', e => { if (/TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey) return; const s = 90 / view.z, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (k) { glide = null; view.x += k[0]; view.y += k[1]; dirty = true; e.preventDefault(); } else if (e.key === '+') zoom(1.3); else if (e.key === '-') zoom(1 / 1.3); else if (e.key === 'Escape') { drag = null; mode(false); dirty = true; } });
+for (const w of WS) { const o = document.createElement('optgroup'); o.label = nrOf(w) + w.name; o.append(new Option('Whole world', w.id)); w.places.forEach((p, i) => o.append(new Option(p[0], w.id + '|' + i))); $('jump').append(o); }
+$('jump').onchange = e => { const [id, i] = e.target.value.split('|'), w = WS.find(q => q.id === id); e.target.value = ''; e.target.blur(); if (!w) return; if (i === undefined) go(fit(w.X, w.Y, w.w, w.h)); else { const p = w.places[i], r = Math.max(p[3], 300); go(fit(w.X + p[1] - r, w.Y + p[4] - r * .75, r * 2, r * 1.3)); } };
+let begun = false; new ResizeObserver(() => { R = devicePixelRatio || 1; W = $('stage').clientWidth; H = $('stage').clientHeight; cv.width = Math.round(W * R); cv.height = Math.round(H * R); if (!begun && W) { begun = true; Object.assign(view, fit(0, 0, FULL.w, FULL.h, 1.04)); } dirty = true; paint(); }).observe($('stage'));
+show(); $('where').textContent = `${WS.length} worlds`;
+</script>
+</body>
+</html>

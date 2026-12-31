@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistica: {{name}} in pixels</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #120e1a; color: #ece4d4; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1320px; margin: 0 auto; padding: 14px 16px 40px; }
+  #stage { position: relative; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; background: #0a0812; }
+  #name { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font: 600 clamp(20px, 3.4vw, 42px) Georgia, serif; letter-spacing: .04em; color: #f6ead0; text-shadow: 0 2px 0 #1c1024, 0 0 18px #000; opacity: 0; transition: opacity .7s; pointer-events: none; }
+  #life { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); width: 38%; text-align: center; font: 600 clamp(13px, 1.5vw, 20px) Georgia, serif; color: #f6ead0; text-shadow: 0 2px 0 #1c1024; opacity: 0; transition: opacity .5s; pointer-events: none; }
+  #life div { height: 12px; margin-top: 3px; background: #1c1024; border: 2px solid #1c1024; outline: 1px solid #8a6c58; }
+  #bar { display: block; height: 100%; width: 100%; background: linear-gradient(#ff7a5c, #c0282c 55%, #7c1424); }
+  #say { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); background: #1c1626ee; border: 1px solid #8a6cc0; padding: 8px 16px; max-width: 80%; text-align: center; }
+  #say:empty { display: none; }
+  #load { position: absolute; inset: 0; display: grid; place-items: center; background: #120e1a; font: 24px Georgia, serif; }
+  #map { position: absolute; inset: 0; background: #0c0912e8; display: none; place-items: center; }
+  #map canvas { width: auto; height: 100%; max-width: 100%; cursor: pointer; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; align-items: center; }
+  .bar span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select { font: inherit; color: #ece4d4; background: #2b2738; border: 1px solid #4c4560; padding: 5px 13px; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed=true] { background: #e6b455; color: #201626; border-color: #e6b455; }
+  button:focus-visible, select:focus-visible { outline: 2px solid #c89cff; outline-offset: 2px; }
+  p { color: #b9b0c0; margin: 12px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="{{name}}, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><div id="map"><canvas id="mapc" width="1100" height="720"></canvas></div><div id="load">Drawing the land...</div></div>
+  <div class="bar">
+    <span id="times"><button data-time="day">{{light1}}</button><button data-time="dusk" aria-pressed="true">{{light2}}</button><button data-time="night">{{light3}}</button></span>
+    <span><label for="who">Hero</label><select id="who"></select><select id="cls" aria-label="Class"></select></span>
+    <span><label for="main">Weapon</label><select id="main"><option value="">Bare hands (spell)</option></select><label for="off">Other hand</label><select id="off"><option value="">Empty</option></select></span>
+    <span><button id="mapb">Map (M)</button><button id="full">Full screen</button></span>
+  </div>
+  <div class="bar"><span id="go">Go to</span></div>
+  <div class="bar"><span id="bosses"><label for="boss">Boss</label><select id="boss"></select><button id="visit">Go to this boss's place</button><button id="next">Next boss</button></span></div>
+  <p>{{other}}</p>
+  <p>Walk with WASD or the arrow keys, press Space to attack (keep it held to go on). Click a place on the map to jump there. <a href="weapons.html" style="color:inherit">See all weapons up close</a> or <a href="monsters.html" style="color:inherit">all monsters</a></p>
+</main>

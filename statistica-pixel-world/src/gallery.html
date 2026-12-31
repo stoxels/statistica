@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistica monsters in pixels</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2b2632; color: #ece4d4; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font: 600 30px Georgia, serif; margin: 0 0 4px; } h2 { font: 600 22px Georgia, serif; margin: 34px 0 10px; } section { scroll-margin-top: 70px; }
+  p { margin: 0 0 12px; color: #c4bac8; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; background: #2b2632; padding: 8px 0; z-index: 2; }
+  button { font: inherit; color: #ece4d4; background: #3b3546; border: 1px solid #5c546c; padding: 5px 13px; border-radius: 4px; cursor: pointer; }
+  button[aria-pressed=true] { background: #e6b455; color: #201626; border-color: #e6b455; }
+  button:focus-visible { outline: 2px solid #c89cff; outline-offset: 2px; }
+  #names, #bnames { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; } #names a, #bnames a { color: #d8ccf0; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .card { background: #6d6462; display: grid; grid-template-columns: 1fr 34%; align-items: center; padding: 6px; min-width: 0; }
+  .card canvas { width: 100%; image-rendering: pixelated; display: block; } .card img { width: 100%; display: block; }
+  .card h3 { font: 600 17px Georgia, serif; margin: 2px 4px 4px; grid-column: 1 / -1; color: #fff4e0; } .boss { scroll-margin-top: 70px; align-content: space-between; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Monsters of Statistica</h1>
+  <p>All 48 regular monsters with all their looks and all 86 bosses, drawn in code. The small picture on the right of each card is your original. <a href="index.html" style="color:inherit">Meet them in Probability Peaks</a></p>
+  <div class="bar"><button id="left">Turn left</button><button id="right">Turn right</button><button id="spin" aria-pressed="false">Keep turning</button><button id="walk" aria-pressed="true">Moving</button></div>
+  <h2>Monsters</h2><nav id="names" aria-label="Jump to a monster"></nav>
+  <h2>Bosses</h2><nav id="bnames" aria-label="Jump to a boss"></nav>
+  <div id="list"></div>
+</main>

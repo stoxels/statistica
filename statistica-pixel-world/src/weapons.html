@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weapons and shields in pixels</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #2b2632; color: #ece4d4; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1320px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font: 600 30px Georgia, serif; margin: 0 0 4px; } h2 { font: 600 22px Georgia, serif; margin: 30px 0 10px; } section { scroll-margin-top: 12px; }
+  p { margin: 0 0 12px; color: #c4bac8; } a { color: #d8ccf0; }
+  #try { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  #stage { background: #6d6462; width: 100%; aspect-ratio: 3 / 2; image-rendering: pixelated; display: block; }
+  .side { display: grid; gap: 12px; } .side label { display: grid; gap: 3px; color: #c4bac8; font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, select { font: inherit; color: #ece4d4; background: #3b3546; border: 1px solid #5c546c; padding: 5px 13px; border-radius: 4px; cursor: pointer; min-width: 0; }
+  button[aria-pressed=true] { background: #e6b455; color: #201626; border-color: #e6b455; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #c89cff; outline-offset: 2px; }
+  #names { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 18px 0 0; }
+  .row { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 8px; }
+  .card { background: #6d6462; border: 2px solid transparent; border-radius: 0; padding: 4px; display: grid; grid-template-columns: 58% 42%; align-items: center; text-align: left; }
+  .card canvas { width: 100%; image-rendering: pixelated; display: block; } .card img { width: 100%; height: 84px; object-fit: contain; display: block; } .card span { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.25; color: #fff4e0; padding: 2px 4px; }
+  .card[aria-pressed=true] { background: #6d6462; color: inherit; border-color: #ffd070; }
+  @media (max-width: 760px) { #try { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weapons and shields</h1>
+  <p>Click any piece below to put it in the hero's hands, then press Space to attack. The small picture on each card is your original.</p>
+  <div id="try">
+    <canvas id="stage" width="408" height="272" aria-label="The hero with the chosen weapon"></canvas>
+    <div class="side">
+      <label>Hero<select id="who"></select></label>
+      <label>Class outfit<select id="cls"></select></label>
+      <div id="has" aria-live="polite"></div>
+      <div class="bar"><button id="hit">Attack</button><button id="auto" aria-pressed="true">Keep attacking</button></div>
+      <div class="bar"><button id="left">Turn left</button><button id="right">Turn right</button><button id="walk" aria-pressed="false">Walk</button><button id="slow" aria-pressed="false">Slow motion</button></div>
+      <div class="bar"><button id="bare">Empty the other hand</button></div>
+      <a id="world" href="index.html">Take this into Probability Peaks</a>
+    </div>
+  </div>
+  <nav id="names" aria-label="Jump to a kind of weapon"></nav>
+  <div id="list"></div>
+</main>
