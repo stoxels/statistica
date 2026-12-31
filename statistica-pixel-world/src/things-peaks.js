@@ -1,18 +1,18 @@
 // ================================================================ What stands and lives in Probability Peaks
 // ---------------------------------------------------------------- chalk formulas on the ground
 const SUMS = [bell, g => g.fillText('\u03c3\u00b2 = \u03a3(x\u2212\u03bc)\u00b2/n', 4, 50), g => g.fillText('\u222b f(x) dx = 1', 16, 50), g => g.fillText('P(A) = ?', 34, 50), g => g.fillText('x\u0304 \u2192 \u03bc', 40, 50), g => g.fillText('[ x\u0304 \u00b1 1.96 \u03c3 ]', 10, 50), g => { bell(g); g.fillText('\u03c3\u00b2', 112, 40); }];
-function drawChalk() { const r = rng(31); let n = 0; for (let t = 0; t < 900 && n < 46; t++) { const x = 160 + r() * 5000, y = 1300 + r() * 3000; if (calm(x, y) < .3 || lineD(TRAIL, x, y) < 90 || lineD(ROAD, x, y) < 100 || STAMPS.some(s => Math.hypot(s.x - x, s.y - y) < 330)) continue; const h = yOf(x, y); if (heightAt.m || [[-70, 0], [70, 0], [0, 40], [0, -40]].some(([a, b]) => Math.abs(yOf(x + a, y + b) - h) > 12 || heightAt.m)) continue; chalk(x, y, 1.2 + r() * .7, SUMS[n++ % SUMS.length]); } }
+function drawChalk() { const r = rng(31); let n = 0; for (let t = 0; t < 900 && n < 46; t++) { const x = 160 + r() * 5000, y = 1300 + r() * 3000; if (snailE(x, y) < 1.8 || calm(x, y) < .3 || lineD(TRAIL, x, y) < 90 || lineD(ROAD, x, y) < 100 || STAMPS.some(s => Math.hypot(s.x - x, s.y - y) < 330)) continue; const h = yOf(x, y); if (heightAt.m || [[-70, 0], [70, 0], [0, 40], [0, -40]].some(([a, b]) => Math.abs(yOf(x + a, y + b) - h) > 12 || heightAt.m)) continue; chalk(x, y, 1.2 + r() * .7, SUMS[n++ % SUMS.length]); } }
 // ---------------------------------------------------------------- monsters, bosses, rocks and trees
 const inHam = (x, y) => Math.abs(x - HAM.x) < HAM.w + 20 && y > HAM.y - HAM.h && y < HAM.y + HAM.h + 170;
 const REACH = [600, 40]; // the summit of the Massif lies high above the land around it
-const AREAS = []; // bosses do not wander: each gets an area of its own (areas.js, fights.js)
+const AREAS = [{ boss: 'boss_snail0', play: 'snail', guard: '7', ...SNAIL9, start: .88, visit: [3530, 2440] }]; // the guardian of this world (areas.js, fights-guard.js)
 // three spots at the northern border stay empty, so that the things around them stay where they are
 // nothing grows or lies about in the hamlet, between the ridges and in front of the Data Station; tall things keep a little further south too
 const tidy9 = (x, y, tall = 0) => !(Math.abs(x - HAM.x) < HAM.w + 14 && y > HAM.y - HAM.h - 14 && y < HAM.y + HAM.h + 26 + tall) && !(atRidges(x, y, 24) || atRidges(x, y - tall, 24)) && !(Math.abs(x - TRUTH.x) < 60 && y > 1150 && y < 2340 + tall) && !(Math.abs(x - YARD.x) < YARD.w + 40 && y > YARD.y - YARD.d - 20 && y < YARD.y + YARD.d + 30 + tall);
 const HELD = [[566, 1180], [973, 1194], [2110, 1180]], held9 = (x, y) => HELD.some(p => Math.hypot(p[0] - x, (p[1] - y) * 1.6) < 56);
 function cell(cx, cy) {
   const c = raw(cx, cy); if (c.done) return c; c.done = 1; const n0 = c.e.length, r = rng(cx * 131 + cy * 7919 + 5), Q = {};
-  const open = (x, y, g) => { const h = yOf(x, y); const m = heightAt.m; return (m === 0 || m === 5) && x > -700 && x < WW + 700 && y > (NORTH ? 420 : 1080) && y < WH - 20 && lineD(ROAD, x, y) > 14 && lineD(TRAIL, x, y) > 9 && lineD(CHASM, x, y) > 16 && Math.abs(yOf(x + 6, y) - h) < 5 && Math.abs(yOf(x, y + 6) - h) < 5 && !(g && nearE(x, y, e => Math.hypot(e.x - x, (e.y - y) * 1.6) < e.rad + g)); };
+  const open = (x, y, g) => { if (snailE(x, y) < 1.6) return false; const h = yOf(x, y); const m = heightAt.m; return (m === 0 || m === 5) && x > -700 && x < WW + 700 && y > (NORTH ? 420 : 1080) && y < WH - 20 && lineD(ROAD, x, y) > 14 && lineD(TRAIL, x, y) > 9 && lineD(CHASM, x, y) > 16 && Math.abs(yOf(x + 6, y) - h) < 5 && Math.abs(yOf(x, y + 6) - h) < 5 && !(g && nearE(x, y, e => Math.hypot(e.x - x, (e.y - y) * 1.6) < e.rad + g)); };
   const put = (n, g, fn) => { for (let i = 0; i < n; i++) { const x = (cx + r()) * CS | 0, y = (cy + r()) * CS | 0; if (fn(x, y, 1) && !(g && !tidy9(x, y, g === 26 || g === 34 ? 110 : 20)) && open(x, y, g) && !(g && held9(x, y))) fn(x, y, 0); } };
   const wood = woods;
   put(9, 18, (x, y, t) => t ? noise(x * .006 + 40, y * .008) > .44 : add('rock' + (r() * 6 | 0), x, y, 13)); put(2, 34, (x, y, t) => t ? noise(x * .004 + 10, y * .005 + 30) > .55 && !inHam(x, y) : add('boul' + (r() * 3 | 0), x, y, 25));
@@ -105,7 +105,7 @@ function hamlet9() {
   const X0 = HAM.x, Y0 = HAM.y, sc = [X0 + COURT.X, Y0 + COURT.Y]; add('scales', ...sc, 22, { say: 'Fourteen grey stones say it cannot be done. One golden stone says it can. The scales did not have to think for long' }); lamp(sc[0] + 50, sc[1] + 10, 36, 90, .6, .42, .1);
   TRIALS.forEach(([X, Y], i) => { const g = i === 14; add('trial' + (g ? 3 : i % 3), X0 + X, Y0 + Y, 9, { say: `Attempt ${i + 1}. ${TRIED[i]}` }); if (g) lamp(X0 + X, Y0 + Y + 4, 40, 110, .8, .56, .14); });
   add('sign', X0 + 196, Y0 + 226, 5, { say: 'Hypothesis Testing Hamlet, first trial site of the Guild. The question of this place: can a Stoxel be solved at all?' });
-  const talk = (x, y, say) => home(x, y).e.push({ s: GHOST, x, y, z: 0, rad: 0, ph: 0, say }); talk(X0, Y0 + FRONT9 + 14, 'The Trial Hall. Stairs lead down into the cellar, to the Stoxel of the fifteenth attempt. Level 5 would start there'); talk(X0 + COT.X, Y0 + COT.Y + COT.d + 12, 'The only roof here that does not leak. Stox grew up in this house'); talk(X0 + TIER.X - 12, Y0 + TIER.Y, 'Benches for the people who came to watch. The front row is worn down, the last row is as good as new');
+  const talk = (x, y, say) => home(x, y).e.push({ s: GHOST, x, y, z: 0, rad: 0, ph: 0, say }); talk(X0, Y0 + FRONT9 + 14, 'The Trial Hall. Stairs lead down into the cellar, to the Stoxel of the fifteenth attempt. Level 1 would start there'); talk(X0 + COT.X, Y0 + COT.Y + COT.d + 12, 'The only roof here that does not leak. Stox grew up in this house'); talk(X0 + TIER.X - 12, Y0 + TIER.Y, 'Benches for the people who came to watch. The front row is worn down, the last row is as good as new');
   // benches in three rows, looking at the scales
   SPR.pew = snug(sprite(60, 60, 30, 42, bench, { yaw: 1.15, zoom: 1.4 })); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) add('pew', X0 + TIER.X + i * 32, Y0 + TIER.Y - 44 + j * 44, 11);
   lamp(X0, Y0 + FRONT9 + 8, 16, 130, .5, .2, .85); lamp(X0 + COT.X, Y0 + COT.Y + COT.d + 10, 20, 120, .6, .38, .14); add('crate', X0 + COT.X + 72, Y0 + COT.Y + 24, 11); add('bench', X0 + COT.X + 34, Y0 + COT.Y + COT.d + 12, 13);
@@ -126,12 +126,35 @@ function massif9() {
   add('col1', SUMMIT9[0] - 50, SUMMIT9[1] + 4, 0); talk(SUMMIT9[0] - 34, SUMMIT9[1] + 22, 'From up here one sees it well: most things lie close together in the middle, and only a few lie far out');
   talk(MU9.x, MOUTH9 + 22, 'The cave in the summit. The Ascension Trial waits inside'); lamp(MU9.x, MOUTH9 + 10, 18, 150, .5, .2, .85);
 }
+// ---------------------------------------------------------------- the Snail's Hollow: old shells, and the guardian asleep in the middle
+// a big empty shell on its side, r = size, broken = how much of it is gone
+const husk9 = (r, broken, sd) => { const col = K.shell, turn = (y, z) => Math.atan2(y - r * .9, z) / TAU, far = (y, z) => Math.hypot(y - r * .9, z) / r, hole = (x, y, z) => broken ? y - r * (1.75 - broken) + z * .35 + (noise(z * .2 + sd * 9, x * .24 + 5) - .5) * r * .5 : -9;
+  return [ball(0, r * .9, 0, [r * .5, r, r], col, { tx: (x, y, z) => (noise(y * .3 + sd, z * .3 + x * .2) - .5) * .4, p: (x, y, z) => { const q = far(y, z), a = turn(y, z), rib = mod9(a * 26 + q * 2, 1); return Math.abs(x) < r * .06 ? col.slice(0, 3) : rib < .16 ? col.slice(0, 4) : noise(y * .07 + 30, z * .07 + sd) > .66 ? K.slime.slice(0, 3) : null; }, cut: (x, y, z) => Math.max(-y, hole(x, y, z), broken ? r * .86 - Math.hypot(x * 2, y - r * .9, z) : -9) }),
+    ...[-1, 1].map(q => ball(q * r * .3, r * .9, 0, [r * .34, r * .66, r * .66], col.slice(1), { p: (x, y, z) => { const u = far(y, z), a = turn(y, z) * q, sp = mod9(a + u * 3.1, 1); return u < .07 ? col.slice(0, 2) : sp < .2 ? col.slice(0, 2) : sp < .34 ? col.slice(3) : null; }, cut: (x, y, z) => Math.max(-y, hole(x, y, z)) }))]; };
+const shard9 = [box(0, 2, 0, 7, 1.2, 5, K.shell, { rot: .4, tilt: .2, rd: .6, cut: (x, y, z) => (Math.abs(x) * .6 + Math.abs(z) - 6.4) }), box(9, 1.6, 5, 4, 1, 3.4, K.shell, { rot: 1.3, tilt: -.15, rd: .5 }), box(-8, 1.4, 5, 3.6, 1, 3, K.shell, { rot: 2.1, tilt: .1, rd: .5 })];
+// the same Snail as in the gallery, but its eyes hang down and are closed
+function asleep9(ph) {
+  const P = MON.LIST.boss_snail[1](ph).slice(9), S = MON.M.slug, H = 23 + Math.sin(ph) * .5, lid = (x, y, z, r) => ball(x, y, z, r, S, { p: (a, b, c, nx, ny, nz) => nz > .05 && Math.abs(b - y + r[1] * .3 - (a - x) * (a - x) * .05) < .7 ? MON.M.slug.slice(0, 1).map(() => 0xff1a1c12) : b > y + r[1] * .1 ? S.slice(1, 5) : null }), shell = P.findIndex(p => p.h && Math.abs(p.h[1] - 25) < .01 || p.r && p.r[1] === 25);
+  const tail = shell > 0 ? P.slice(shell - 7) : P.slice(28); return [...P.slice(0, 5), ...tail, ...[-1, 1].flatMap(q => [limb(V(q * 4, H + 5, 28.4), V(q * 6.6, H + 9.5, 29.4), 2.6, 1.9, S), limb(V(q * 6.6, H + 9.5, 29.4), V(q * 9.6, H + 9, 31.5), 1.9, 2.2, S), lid(q * 10.6, H + 7.4, 32.4, [6.4, 5.8, 6]), lid(q * 6, H + .8, 34.6, [2.6, 2.3, 2.4])])];
+}
+// only the shell: this is what rolls at you
+const curled9 = () => { const P = MON.LIST.boss_snail[1](0), i = P.findIndex(p => p.h && Math.abs(p.h[1] - 25) < .01 || p.r && p.r[1] === 25); return P.slice(i); };
+function hollow9() {
+  for (let i = 0; i < 4; i++) SPR['snooze' + i] = snug(sprite(270, 290, 135, 190, asleep9([4.712, 0, 1.571, 0][i]), { yaw: -.62, pitch: .4, zoom: 2.5 }));
+  SPR.husk0 = snug(sprite(170, 150, 85, 118, husk9(30, 0, 2), { yaw: .9, zoom: 1.9 })); SPR.husk1 = snug(sprite(170, 150, 85, 118, husk9(27, .42, 5), { yaw: -.7, zoom: 1.9 })); SPR.husk2 = snug(sprite(90, 80, 45, 60, husk9(13, 0, 7), { yaw: .5, zoom: 1.9 })); SPR.husk3 = snug(sprite(90, 80, 45, 60, husk9(12, .4, 4), { yaw: 1.2, zoom: 1.9 })); SPR.shard = snug(sprite(60, 40, 30, 24, shard9, { yaw: .4, zoom: 1.5 }));
+  // the Snail itself, its light and the three small shells in the hollow belong to the fight (fights-guard.js). Here are only their pictures
+  const inside = curled9(); for (let i = 0; i < 8; i++) { SPR['curl' + i] = snug(sprite(230, 220, 115, 170, inside, { yaw: i / 8 * TAU, pitch: .4, zoom: 2.5 })); SPR['roll' + i] = snug(sprite(90, 80, 45, 60, husk9(13, 0, 7), { yaw: i / 8 * TAU + .3, zoom: 1.9 })); }
+  const talk = (x, y, say) => home(x, y).e.push({ s: GHOST, x, y, z: 0, rad: 0, ph: 0, say });
+  for (const [k, x, y, q, say] of [['husk0', 3578, 2098, 34, 'An empty shell, as big as a hut. The slime on it is still wet'], ['husk1', 3950, 2072, 32], ['husk0', 4142, 2392, 34], ['husk1', 3352, 2432, 30], ['husk2', 3398, 2130, 15], ['husk2', 4096, 2160, 15], ['shard', 3730, 2190, 0], ['shard', 3960, 2390, 0], ['shard', 3610, 2360, 0], ['shard', 3520, 2060, 0], ['shard', 3840, 2424, 0]]) add(k, x, y, q, say ? { say } : {});
+  add('sign', 3398, 2046, 5, { say: "The Snail's Hollow. Follow the slime, if you must. Underneath, scratched in: it is a guardian, do not wake it for fun" });
+  lamp(3440, 2330, 14, 110, .16, .24, .08); lamp(3640, 2440, 14, 130, .16, .24, .08);
+}
 function furnish() {
   for (let i = 0; i < 6; i++) SPR['rock' + i] = sprite(44, 40, 22, 30, stone(i + 3), { yaw: i });
   for (let i = 0; i < 4; i++) SPR['cry' + i] = sprite(60, 66, 30, 54, cluster(.8 + i * .2, i + 5), { yaw: i * .7 }); for (let i = 0; i < 6; i++) SPR['tree' + i] = deadTree(i * 7 + 2, .75 + i * .14); for (let i = 0; i < 3; i++) { SPR['boul' + i] = sprite(92, 80, 46, 60, stone([4, 8, 11][i]), { yaw: i * 2, zoom: 2 }); SPR['col' + i] = sprite(56, 84, 28, 72, column(i), { yaw: .4 + i }); } SPR.cart = sprite(92, 56, 40, 40, cart, { yaw: .4, zoom: 1.4 });
   SPR.big = sprite(112, 120, 56, 96, cluster(2.5, 21), { pitch: .2 }); SPR.mid = sprite(64, 74, 32, 60, cluster(1.4, 9), { pitch: .2 }); SPR.obelisk = sprite(130, 300, 65, 256, obelisk, { pitch: .22, yaw: .3, zoom: 1.9 }); SPR.mast = mast();
   for (let i = 0; i < 3; i++) SPR['tent' + i] = sprite(110, 92, 55, 70, tent(i), { yaw: [.55, -.35, -.75][i], zoom: 1.5 }); SPR.crate = sprite(38, 36, 19, 27, crate, { zoom: 1.25 }); SPR.post = sprite(12, 30, 6, 25, post(0, 21)); SPR.gold = sprite(12, 34, 6, 29, post(1, 25)); SPR.bench = sprite(50, 34, 25, 25, bench, { yaw: .2 }); SPR.sign = sprite(40, 40, 16, 34, signP, { yaw: -.2 });
-  massif9();
+  massif9(); hollow9();
   add('obelisk', MONO.x, MONO.y, 40); lamp(MONO.x, MONO.y, 14, 300, .55, .2, .95); lamp(MONO.x, MONO.y, 110, 150, .3, .12, .5); add('mast', ...MAST, 24); lamp(...MAST, 225, 70, .5, .18, .75); station9(); hamlet9(); ridges9();
   const tents = l => l.forEach(([x, y], i) => add('tent' + i % 3, x, y, 36)), crates = l => l.forEach(([x, y]) => add('crate', x, y, 11));
   ruinedCamp();
@@ -143,7 +166,7 @@ function furnish() {
   const sign = (x, y, say) => add('sign', x, y, 5, { say });
   if (NORTH) { sign(2440, 1340, 'North: Expectation Plateau, The Lake of Large Numbers'); sign(5210, 1440, 'North: Expectation Plateau, The Tower of Iterated Expectations'); sign(806, 1216, 'North: around The Lake of Large Numbers. West of it lies Bayesian Bay'); }
   sign(6380, 4280, 'The cave leads down to world 2: Distribution Den'); sign(6700, 4220, 'East: Sampling Savanna'); sign(150, 4190, "West: the Cartographers' Outpost"); sign(2880, 3230, 'The Mean Ascent. Up the road: Bell Curve Massif. North: The Median Monolith'); sign(3740, 3560, 'South: Sample Size Camp'); sign(1760, 3750, 'North: Data Station. West: Hypothesis Testing Hamlet'); sign(1262, 1962, 'Confidence Interval Ridges. Follow the path west to the golden line'); sign(806, 2322, 'The golden line is the truth. Every ridge is one attempt to catch it: it ends where the attempt was no longer sure'); sign(1000, 1936, 'This one was just as sure of itself as the others. It missed'); sign(5240, 3370, 'Standard Deviation Escarpment. The ramp leads up'); sign(4640, 2430, 'East: Standard Deviation Escarpment'); sign(2560, 1440, 'East: around the crack to the Bell Curve Massif. South-west: Confidence Interval Ridges');
-  placeStoxels({ 5: [HAM.x, HAM.y + FRONT9 + 14, 0, 0], A: [MU9.x, MOUTH9 + 14, 0, 0] }); // Stoxel 5 waits in the cellar, a room of the Outpost's land (things-outpost.js)
+  placeStoxels({ by: { 7: 'boss_snail0' }, asleep: { 7: 'Stoxel 7 is grey and covered in slime. It will not wake up as long as the guardian sleeps in front of it' }, 1: [HAM.x, HAM.y + FRONT9 + 14, 0, 0], A: [MU9.x, MOUTH9 + 14, 0, 0] }); // The numbers follow the shortest walk for somebody who comes from the Outpost in the west. Stoxel 1 waits in the cellar, a room of the Outpost's land (things-outpost.js)
   for (let i = 0; i < 6; i++) SPR['rock' + i + 's'] = later(() => { const s = SPR['rock' + i], w = s.w >> 1, h = s.h >> 1, g = { w, h, ax: w >> 1, ay: h >> 1, px: new Uint32Array(w * h), em: new Uint8Array(w * h) }; for (let j = 0; j < h; j++) for (let k = 0; k < w; k++) g.px[j * w + k] = s.px[j * 2 * s.w + k * 2]; return g; });
 }
 // ---------------------------------------------------------------- light, sky and moving extras

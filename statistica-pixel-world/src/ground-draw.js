@@ -30,6 +30,7 @@ let STAMPS = [];
 const MAPT = 560;
 function mapBox(n) {
   if (typeof ZONES === 'undefined') { const s = (WW + 2 * MX) / 1100; return { x: -MX, y: MAPT, s, h: Math.ceil((WH - MAPT) / s) }; }
+  if (n < 0) { const s = (WW + 900) / 1100, y = 600; return { x: -450, y, s, h: Math.min(720, Math.ceil((WH - y) / s)) }; } // -1 = all worlds together
   const z = ZONES[n], y = z.oy + (z.north ? 700 : 560), s = (ZW + 500) / 1100, end = z.south ? z.oy + ZH + 900 : Math.min(WH, z.oy + ZH + 1100); return { x: z.ox - 460, y, s, h: Math.min(720, Math.ceil((end - y) / s)), mine: (x, y) => { const o = owner(x, y); return o < 0 || o === n; } };
 }
 function drawMap([n, a], b) {

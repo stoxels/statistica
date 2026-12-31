@@ -4,6 +4,9 @@
 // The fight starts when the hero walks in and stops when the hero leaves; then boss and place are as before.
 const SQ = 1.25, RED = R('#5a0c14 #a01820 #e83028 #ff7040 #ffd0a0'), FLAME = R('#c03010 #f07820 #ffc040 #fff4b0'), SMOKE = R('#2a2630 #46404c #6a626c #8e8488'), DUSTC = R('#4a4048 #6e6264 #948480 #b8a89c'), STARE = R('#401018 #c02828 #ff6048 #ffe0c0');
 const farFrom = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * SQ), within = (A, p) => Math.hypot((p.x - A.x) / A.a, (p.y - A.y) / A.b);
+// Guardians that are beaten stay beaten, also after closing the page (kept in this browser). Picking one in the list below the picture brings it back
+const AWAKE = new Set(); try { for (const k of JSON.parse(localStorage.getItem('statistica-guardians') || '[]')) AWAKE.add(k); } catch { /* no storage: only for this visit */ }
+function keepAwake() { try { localStorage.setItem('statistica-guardians', JSON.stringify([...AWAKE])); } catch { /* the same */ } }
 let fight = null, quake = 0, sore = 0, gloom = 1, flash = 0; const kick = { x: 0, y: 0, t: 0 };
 const tint = (a, b, k) => { const n = 256 - k; return (255 << 24 | ((a >>> 16 & 255) * n + (b >>> 16 & 255) * k >> 8) << 16 | ((a >>> 8 & 255) * n + (b >>> 8 & 255) * k >> 8) << 8 | (a & 255) * n + (b & 255) * k >> 8) >>> 0; };
 // pictures for the fights are drawn once, when somebody first comes near
@@ -11,11 +14,13 @@ const own = (k, make) => memo('area ' + k, () => { const s = make(); if (s.job) 
 // ---------------------------------------------------------------- setting up and resetting
 function fresh(A) {
   const F = FIGHTS[A.play], k = A.boss, [, , , , , , go, , step] = MON.LIST[k.slice(0, -1)];
-  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = false; A.sky = 0; cellKey = '';
+  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = !!F.guard && AWAKE.has(k); if (A.over) A.foes = A.props = []; A.sky = 0; cellKey = '';
 }
 const PLAYED = () => AREAS.filter(A => !A.door), nearAreas = () => PLAYED().filter(A => A.m && Math.abs(A.x - hero.x) < 1500 && Math.abs(A.y - hero.y) < 1100), areaMobs = () => nearAreas().flatMap(A => A.foes);
-function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = MON.LIST[A.boss.slice(0, -1)][0]; }
+function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = MON.LIST[A.boss.slice(0, -1)][0]; }
 function stop(won) { const A = fight.A; $('life').style.opacity = 0; gloom = 1; fight = null; if (!won) return fresh(A); A.over = true; A.orbs = []; A.marks = A.marks.filter(m => m.keep); A.foes = []; cellKey = ''; }
+// all hearts gone: the picture goes dark, the hero stands at the way in again and the boss is as before
+function lose(f) { const { A } = f; stop(false); A.msg = 'You need a break, and it falls asleep again. Try once more!'; A.msgT = T + 6; pass = { t: 0, x: A.visit[0], y: A.visit[1], yaw: 4, name: '' }; }
 // ---------------------------------------------------------------- steps of a fight are written one after another; wait lets time pass
 function* wait(s) { let t = 0; while (t < s) t += yield; }
 // runs fn(share from 0 to 1, dt) for s seconds
@@ -23,8 +28,8 @@ function* during(s, fn) { let t = 0; while (t < s) { const dt = yield; t += dt; 
 const task = g => fight.tasks.push(g), stage = f => { const k = f.m.hp / f.m.hits; return k > .6 ? 1 : k > .3 ? 2 : 3; };
 const turnTo = (m, p) => { m.a = Math.atan2(p.x - m.x, p.y - m.y); }, aim = (m, p) => Math.atan2((p.y - m.y) * SQ, p.x - m.x), ahead = (m, g, u) => ({ x: m.x + Math.cos(g) * u, y: m.y + Math.sin(g) * u / SQ });
 const drop = (l, o) => { const i = l.indexOf(o); if (i >= 0) l.splice(i, 1); };
-// The hero has no life points yet: a hit throws them back and makes them blink
-function hurt(x, y, force = 1) { if (sore > 0) return; sore = 1; hero.act = null; const g = Math.atan2(hero.y - y, hero.x - x || .01); kick.x = Math.cos(g) * 330 * force; kick.y = Math.sin(g) * 260 * force; kick.t = .24; burst(hero.x, hero.y, 18, RED.slice(1), 26, 60); shake(4); if (fight) fight.hurt = (fight.hurt || 0) + 1; }
+// A hit throws the hero back and makes them blink. Only a guardian also takes a heart (hearts); free: this one costs nothing
+function hurt(x, y, force = 1) { if (sore > 0) return; sore = 1; hero.act = null; const g = Math.atan2(hero.y - y, hero.x - x || .01); kick.x = Math.cos(g) * 330 * force; kick.y = Math.sin(g) * 260 * force; kick.t = .24; burst(hero.x, hero.y, 18, RED.slice(1), 26, 60); shake(4); if (fight) fight.hurt = (fight.hurt || 0) + 1; if (fight?.hearts && !fight.free && --fight.hearts <= 0) fight.lost = true; }
 const shake = n => { quake = Math.max(quake, n); }, quakeX = () => quake > .4 ? Math.round(Math.sin(T * 71) * quake) : 0, quakeY = () => quake > .4 ? Math.round(Math.sin(T * 53 + 1) * quake * .7) : 0;
 const propAt = (x, y) => { for (const A of nearAreas()) for (const p of A.props) if (p.rad && Math.hypot(p.x - x, (p.y - y) * 1.7) < p.rad) return p; return null; };
 // a hit on the boss or one of its helpers
@@ -43,12 +48,12 @@ function updateAreas(dt) {
   if (kick.t > 0) { kick.t -= dt; const x = hero.x + kick.x * dt, y = hero.y + kick.y * dt; if (!blocked(x, hero.y)) hero.x = x; if (!blocked(hero.x, y)) hero.y = y; }
   for (const A of PLAYED()) {
     const far = Math.abs(A.x - hero.x) > 1500 || Math.abs(A.y - hero.y) > 1100; if (far) { if (A.m && fight?.A !== A) A.m = null; continue; } if (!A.m) { fresh(A); FIGHTS[A.play].warm?.(); }
-    const E = within(A, hero); if (!fight && !A.over && E < (A.start || .86)) begin(A); if (A.over && E > 1.5) fresh(A);
+    const E = within(A, hero); if (!fight && !A.over && E < (A.start || .86)) begin(A); if (A.over && E > 1.5 && !FIGHTS[A.play].guard) fresh(A);
     for (const m of A.foes) if (m.sting > 0) m.sting -= dt; for (const l of [A.booms, A.lights]) for (let i = l.length; i--;) if ((l[i].t += dt) > l[i].l) l.splice(i, 1);
     for (let i = A.marks.length; i--;) { const m = A.marks[i]; m.t = (m.t || 0) + dt; if (m.l && m.t > m.l) A.marks.splice(i, 1); } FIGHTS[A.play].idle?.(A, dt);
   }
   if (task9.length) task9.shift()();
-  if (!fight) return; const f = fight; f.t += dt; f.out = within(f.A, hero) > 1.3 ? f.out + dt : 0; if (f.out > .8) return stop(false);
+  if (!fight) return; const f = fight; f.t += dt; f.out = (f.F.left ? f.F.left() : within(f.A, hero) > 1.3) ? f.out + dt : 0; if (f.out > .8) return stop(false); if (f.lost) return lose(f);
   if (f.main?.next(dt).done) f.main = f.F.main(f); if (fight !== f) return; for (const g of f.tasks.slice()) { if (g.next(dt).done) drop(f.tasks, g); if (fight !== f) return; }
   f.F.always(f, dt); if (fight !== f) return; if (!f.last && f.m.hp <= f.m.hits * .12) { f.last = true; f.m.hp = Math.ceil(f.m.hits * .12); f.main = f.F.finale(f); }
   $('bar').style.width = f.m.hp / f.m.hits * 100 + '%';
@@ -79,7 +84,7 @@ function stamp(s, x, y, up = 0, k = 1, white = 0) {
   if (k === 1 && !white) return blit(s, x, y, 0, 240, Math.round(up)); const z = yOf(x, y), w = Math.round(s.w * k), h = Math.round(s.h * k), X0 = Math.round(x - s.ax * k) - camX, Y0 = Math.round(y - z - up - s.ay * k) - camY;
   for (let j = 0; j < h; j++) { const v = Math.floor(j / k) * s.w; for (let i = 0; i < w; i++) { const q = v + Math.floor(i / k), c = s.px[q], a = X0 + i, b = Y0 + j; if (c && a >= 0 && b >= 0 && a < W && b < H && !(wD[b * W + a] > y + 9)) px(a, b, white ? tint(c, 0xffe8f4ff, white * .8 | 0) : c, white > 90 ? 4 : s.em[q], 240); } }
 }
-const drawFoe = (s, m) => m.away || stamp(s, m.x, m.y, m.up || 0, m.grow || 1, m.sting > 0 ? 150 : m.white || 0);
+const drawFoe = (s, m) => m.away || m.hide || stamp(s, m.x, m.y, m.up || 0, m.grow || 1, m.sting > 0 ? 150 : m.white || 0);
 // a ball of fire that turns into smoke
 function drawBoom({ x, y, r, t, l }) {
   const k = t / l, R0 = r * (1 - (1 - Math.min(1, k * 2.4)) ** 3), X = x - camX, Y = y - yOf(x, y) - camY - 8 - k * 14; for (let j = Math.floor(-R0); j <= R0 * .75; j += 1) for (let i = Math.floor(-R0); i <= R0; i++) { const d = Math.hypot(i, j * (j > 0 ? 1.35 : 1.1)) / R0; if (d > 1) continue; const n = noise((x + i) * .055, (y + j) * .055 + t * 2.2) + (noise((x + i) * .16, (y + j) * .16) - .5) * .35, v = n + (1 - d) * .55 - k * 1.15; if (v < .3) continue; const a = Math.round(X + i), b = Math.round(Y + j), hot = v - k * .55; if (hot > .42) px(a, b, FLAME[hot > .95 ? 3 : hot > .74 ? 2 : hot > .56 ? 1 : 0], 1, 255); else if (bay(a, b) > k * .8 - .1) px(a, b, SMOKE[clamp(Math.floor(v * 4), 0, 3)], 0, 230); }

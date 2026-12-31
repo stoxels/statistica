@@ -13,15 +13,19 @@ const CAMP = { x: 1130, y: 1500 }, GATE = { x: 860, y: 1330 }, GATE3 = { x: 5560
 // name, centre, size, arrival point
 const PLACES = [
   ['The Tunnel', 960, 1450, 330, 900, 1500], ['The Normal Nidus', 3300, 1330, 520, 3300, 1500], ['The Discrete Quarter', 2080, 1760, 620, 2090, 2180], ["Poisson's Pond", 3320, 2240, 440, 3300, 2470], ['The Continuous Quarter', 4560, 1930, 470, 4560, 2230],
-  ['Leptokurtic Leap', 5115, 1320, 330, 5100, 1470], ['Platykurtic Plate', 5880, 1640, 440, 5860, 1660], ['The Moments Mausoleum', 5720, 3000, 480, 5720, 3290], ['The Variance Vats', 4490, 3470, 460, 4490, 3700], ['The Chi-Squared Caverns', 2900, 3560, 860, 2900, 2960], ['The Skewed Slopes', 700, 2480, 560, 1080, 2640],
+  ['Leptokurtic Leap', 5115, 1320, 330, 5100, 1470], ['Platykurtic Plate', 5880, 1640, 440, 5860, 1660], ['The Moments Mausoleum', 5720, 3100, 520, 5720, 3460], ['The Variance Vats', 4490, 3470, 460, 4490, 3700], ['The Chi-Squared Caverns', 2900, 3560, 860, 2900, 2960], ['The Skewed Slopes', 700, 2480, 560, 1080, 2640],
 ];
 const ROAD = lines([curve([[860, 1420, 24], [1130, 1620, 26], [1340, 1900, 26], [1430, 2170, 28], [1800, 2200, 30], [2300, 2200, 30], [2760, 2130, 28], [2990, 1880, 28], [3170, 1680, 34], [3300, 1560, 44]]), curve([[3300, 1560, 44], [3480, 1690, 32], [3720, 1800, 28], [4000, 1930, 26], [4270, 1930, 22]]), curve([[2760, 2130, 26], [2900, 2380, 26], [3180, 2530, 28], [3300, 2700, 26], [3050, 2880, 24], [2900, 3000, 20]])]);
-const TRAIL = lines([
-  [[1430, 2170, 18], [1230, 2450, 17], [1130, 2740, 16], [1230, 3080, 16], [1650, 3330, 17], [2010, 3530, 15]], [[1650, 3330, 15], [1560, 3700, 15], [1850, 4000, 16], [2300, 4180, 16], [2900, 4240, 16], [3500, 4190, 16], [3950, 3990, 16], [4480, 3730, 18], [4950, 3790, 17], [5400, 3580, 16], [5720, 3290, 18]],
-  [[3180, 2530, 18], [3600, 2540, 16], [4050, 2440, 16], [4560, 2300, 17], [4560, 2160, 16]], [[4560, 2300, 15], [5000, 2370, 15], [5380, 2270, 15], [5440, 1960, 15], [5400, 1720, 16]], [[5380, 2270, 15], [5650, 2500, 15], [6130, 2620, 15], [6200, 3080, 15], [6060, 3380, 15], [5720, 3290, 16]],
+// new: after the court of the Mausoleum was enlarged the path runs further south. The rocks are strewn along the old path, so that they stay where they are
+const trails = now => lines([
+  ...now ? [[[5720, 3492, 17], [5722, 3440, 17], [5720, 3400, 18]]] : [],
+  [[1430, 2170, 18], [1230, 2450, 17], [1130, 2740, 16], [1230, 3080, 16], [1650, 3330, 17], [2010, 3530, 15]], [[1650, 3330, 15], [1560, 3700, 15], [1850, 4000, 16], [2300, 4180, 16], [2900, 4240, 16], [3500, 4190, 16], [3950, 3990, 16], [4480, 3730, 18], [4950, 3790, 17], [5400, 3580, 16], now ? [5720, 3492, 17] : [5720, 3290, 18]],
+  [[3180, 2530, 18], [3600, 2540, 16], [4050, 2440, 16], [4560, 2300, 17], [4560, 2160, 16]], [[4560, 2300, 15], [5000, 2370, 15], [5380, 2270, 15], [5440, 1960, 15], [5400, 1720, 16]], [[5380, 2270, 15], [5650, 2500, 15], [6130, 2620, 15], [6200, 3080, 15], ...now ? [[6180, 3360, 15], [5985, 3484, 15], [5720, 3492, 16]] : [[6060, 3380, 15], [5720, 3290, 16]]],
   [[4870, 1930, 14], [5080, 1800, 14], [5150, 1600, 15], [5110, 1460, 15]], [[5150, 1600, 13], [5290, 1690, 13], [5400, 1720, 14]], [[3300, 2700, 16], [3720, 2960, 15], [3960, 3330, 15], [4040, 3650, 15], [4480, 3730, 17]], [[3720, 1800, 14], [4060, 1600, 13], [4500, 1520, 13], [4900, 1500, 13], [5110, 1460, 14]],
   [[1130, 1620, 14], [1450, 1330, 13], [2000, 1290, 13], [2600, 1330, 13], [2900, 1520, 13], [3170, 1600, 14]], [[4950, 3790, 14], [5120, 3960, 14], [5210, 4120, 14], [5370, 4235, 14]], [[4480, 3730, 15], [4490, 3560, 14], [4490, 3330, 13], [4260, 3130, 13], [3960, 3330, 13]], [[1850, 4000, 13], [2000, 3990, 14]],
-].map(curve));
+].map(curve)), TRAIL0 = trails(0); let TRAIL = TRAIL0;
+// the court of the Mausoleum, where the Centipede sleeps: how far it reaches south of the tomb, its burrow holes (the first one is where its tail is), and the furrow it left on the way in
+const COURT = { x: 5720, y: 3215, a: 300, b: 175, s: 410 }, HOLES9 = [[5478, 3272, 40], [5484, 3108, 34], [5956, 3108, 34], [5962, 3322, 36]], FURROW = lines([curve([[5985, 3560, 8], [5900, 3478, 11], [5775, 3470, 12], [5716, 3420, 13], [5690, 3372, 13], [5610, 3356, 13], [5530, 3325, 13], [5478, 3272, 15]])]);
 // the dark cracks that spread like roots from the Nidus; roads and trails cross them on natural bridges
 const CHASM = lines([
   [[3010, 1470, 0], [2900, 1640, 18], [2850, 1900, 24], [2820, 2250, 22], [2700, 2540, 28], [2350, 2700, 26], [1900, 2860, 28], [1560, 3080, 26], [1300, 3400, 22], [1050, 3600, 0]], [[3590, 1470, 0], [3740, 1620, 18], [3830, 1900, 24], [3800, 2250, 22], [3770, 2500, 28], [3800, 2720, 40], [4010, 2870, 28], [4330, 2960, 22], [4560, 3100, 16], [4600, 3230, 0]],
@@ -53,7 +57,7 @@ for (const [x, y, h, ruin] of [[1330, 1430, 40, 0], [1250, 2290, 44, 1], [1560, 
 // The Continuous Quarter: everything round, one wall flows into the next around a garden
 { const { x, y, a, b } = CONT; part('ring', 'warm', x, y, { a, b, h: 42, gap: [0, Math.PI, Math.PI / 2] }); for (const [t, r, h, q, br] of [[-1.57, 84, 62, .8], [-2.35, 46, 62, .95], [-.82, 58, 54, .85, 1], [.62, 62, 44, .85], [2.5, 50, 46, .85], [-2.9, 34, 76, 1]]) { const cx = x + Math.cos(t) * a, cy = y + Math.sin(t) * b; part('cyl', 'warm', cx, cy, { r: r + 5, h }); part('dome', 'warm', cx, cy, { r, h: h + 3, q, ribs: 0, broke: br, sp: 7 }); } }
 // The Moments Mausoleum: a fortress with a tomb in its yard
-{ const { x, y } = TOMB; for (const q of [-1, 1]) { part('box', 'tomb', x + q * 205, y + 200, { w: 132, d: 12, h: 42, bat: 1 }); part('box', 'tomb', x + q * 330, y, { w: 12, d: 200, h: 48, bat: 1 }); part('box', 'tomb', x + q * 330, y + 196, { w: 34, d: 28, h: 84, bat: 1 }); part('box', 'tomb', x + q * 330, y - 196, { w: 34, d: 28, h: 108, bat: 1 }); part('box', 'tomb', x + q * 74, y + 200, { w: 20, d: 19, h: 66, bat: 1 }); part('box', 'tomb', x + q * 150, y - 78, { w: 48, d: 52, h: 46, par: 4 }); } part('box', 'tomb', x, y - 198, { w: 330, d: 12, h: 62, bat: 1 }); part('gable', 'tomb', x, y - 66, { w: 104, d: 76, h: 62, g: .56, tomb: 1 }); part('box', 'tomb', x, y - 196, { w: 28, d: 22, h: 122, bat: 1 }); }
+{ const { x, y } = TOMB; for (const q of [-1, 1]) { part('box', 'tomb', x + q * 205, y + COURT.s, { w: 132, d: 12, h: 42, bat: 1 }); part('box', 'tomb', x + q * 330, y + (COURT.s - 200) / 2, { w: 12, d: (COURT.s + 200) / 2, h: 48, bat: 1 }); part('box', 'tomb', x + q * 330, y + COURT.s - 4, { w: 34, d: 28, h: 84, bat: 1 }); part('box', 'tomb', x + q * 330, y - 196, { w: 34, d: 28, h: 108, bat: 1 }); part('box', 'tomb', x + q * 74, y + COURT.s, { w: 20, d: 19, h: 66, bat: 1 }); part('box', 'tomb', x + q * 150, y - 78, { w: 48, d: 52, h: 46, par: 4 }); } part('box', 'tomb', x, y - 198, { w: 330, d: 12, h: 62, bat: 1 }); part('gable', 'tomb', x, y - 66, { w: 104, d: 76, h: 62, g: .56, tomb: 1 }); part('box', 'tomb', x, y - 196, { w: 28, d: 22, h: 122, bat: 1 }); }
 VATS.forEach(([x, y, r], n) => { part('vat', 'vat', x, y, { r, h: 132, n }); part('cyl', 'vat', x, y, { r: r + 11, h: 13, n }); });
 const partBox = p => { const w = p.w ?? (p.r ?? p.a + 40), d = p.d ?? (p.r ?? p.b + 40); return [p.x - w - 14, p.y - d - 14, p.x + w + 14, p.y + d + 14]; }, BUILT = index(PARTS, partBox);
 const FLATR = 1.45; // round buildings are seen at an angle, so their footprint is an oval
@@ -98,12 +102,13 @@ function maze(x, y) {
 const RAMP = [[5420, 1705, 5640, 1690, 34]];
 const QUIET = [[960, 1450, 300, 380], [3300, 1330, 520, 640], [3320, 2240, 380, 470], [4560, 1930, 400, 480], [5115, 1330, 240, 330], [5880, 1640, 380, 470], [5720, 3000, 420, 520], [4490, 3470, 470, 560], [2900, 3560, 900, 980], [1780, 1760, 480, 560], [2380, 1760, 480, 560], [2000, 3960, 130, 200], ...PARTS.filter(p => p.s === 'house').map(p => [p.x, p.y, 70, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
 const hill = (x, y) => { const t = (x - 130) / 1150; return t < 0 ? 0 : 175 * t / .16 * Math.exp(1 - t / .16) * smooth01(1880, 2180, y) * smooth01(3120, 2800, y); };
-const calm = (x, y) => { let k = Math.min(smooth01(16, 120, lineD(ROAD, x, y)), smooth01(14, 100, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(16, 80, lineD(RIVER, x, y)), smooth01(-60, -150, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); if (doors > 1) k = Math.min(k, smooth01(130, 230, Math.hypot(x - GATE3.x, (y - 1290) * 1.2))); return k * smooth01(14, 3, hill(x, y)); };
+const calm = (x, y) => { let k = Math.min(smooth01(16, 120, lineD(ROAD, x, y)), smooth01(14, 100, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(16, 80, lineD(RIVER, x, y)), smooth01(-60, -150, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); if (doors > 1) k = Math.min(k, smooth01(130, 230, Math.hypot(x - GATE3.x, (y - 1290) * 1.2)), smooth01(1, 1.35, Math.max(Math.abs(x - COURT.x) / 400, Math.abs(y - 3230) / 290))); return k * smooth01(14, 3, hill(x, y)); };
 // pillars and lumps of rock strewn over the floor, never on a path
 const CRAG = (() => { const r = rng(5151), o = []; for (let t = 0; t < 1600 && o.length < 96; t++) { const x = 200 + r() * 6200, y = 1250 + r() * 3050, w = 18 + r() * r() * 62; if (calm(x, y) < .95 || hill(x, y) > 5 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 24 && r() < .8)) continue; o.push([x, y, w, w * (.5 + r() * .3), 30 + w * (.6 + r() * 1), (r() - .5) * .3, 0]); } return o; })();
-doors = 2;
+doors = 2; TRAIL = trails(1); for (let i = CRAG.length; i--;) if (Math.abs(CRAG[i][0] - COURT.x) < 440 + CRAG[i][2] && Math.abs(CRAG[i][1] - 3320) < 200 + CRAG[i][3]) CRAG.splice(i, 1);
 const MESA = index([PLATE, ...CRAG], c => [c[0] - c[2] - 70, c[1] - c[3] - 80, c[0] + c[2] + 70, c[1] + c[3] + 80]);
-const FLAT = [[3300, 1470, 470, 170, 14], [4560, 1930, 400, 270, 12], [5720, 3000, 390, 270, 12], [2090, 1720, 760, 440, 12], [4490, 3470, 480, 230, 12], [3320, 2240, 440, 230, 14], [2900, 3560, 950, 640, 12]];
+const FLAT = [[3300, 1470, 470, 170, 14], [4560, 1930, 400, 270, 12], [5720, 3105, 390, 375, 12], [2090, 1720, 760, 440, 12], [4490, 3470, 480, 230, 12], [3320, 2240, 440, 230, 14], [2900, 3560, 950, 640, 12]];
+const holeE = (x, y, a, b, r) => Math.hypot(x - a, (y - b) * 1.5) / r + (noise(x * .06, y * .08) - .5) * .5;
 function rawHeight(x, y) {
   const e = edge(x, y); let m = 0, h = 8 + fbm(x * .004, y * .006) * 18;
   if (e > 0) { const k = smooth01(.3, -.55, (y - 2735) / 1630), top = lerp(44, 400, k); rawHeight.m = 2; return h + smooth01(0, lerp(16, 46, k), e) * top + Math.min(e, 60) * .2 + (noise(x * .05, y * .05) - .5) * 14 * smooth01(0, 20, e); }
@@ -119,7 +124,7 @@ function rawHeight(x, y) {
     if (d < 40) { const top = c[4] + (x - c[0]) * c[5] + (noise(x * .03, y * .05) - .5) * (c[6] ? 5 : 12) + (c[6] ? 0 : Math.max(0, 1 + d / c[2]) * -10 + Math.min(-d, 14) * .8), talus = 22 * Math.exp(-Math.max(d, 0) / 11); if (d < 0) { h = Math.max(h, 10 + top * smooth01(1, c[6] ? -4 : -9, d)); m = 3; } else if (talus > 3) { h += talus * (.6 + noise(x * .12, y * .12)); if (talus > 9) m = 3; } }
   }
   if (y < 1700 && Math.hypot((x - 3300) / 330, (y - 1470) / 120) < 1) m = 6;
-  if (Math.abs(x - TOMB.x) < 318 && Math.abs(y - TOMB.y) < 200) m = 7;
+  if (Math.abs(x - TOMB.x) < 318 && y > TOMB.y - 200 && y < TOMB.y + COURT.s) { m = 7; for (const [a, b, r] of HOLES9) { const d = holeE(x, y, a, b, r); if (d < 1.6) h += 6 * smooth01(1.6, 1.12, d) - 17 * smooth01(1.1, .55, d); } }
   { const E = Math.hypot((x - CONT.x) / (CONT.a - 12), (y - CONT.y) / (CONT.b - 12)); if (E < 1) m = E < .86 + (noise(x * .03, y * .04) - .5) * .16 ? 18 : 7; }
   { const E = Math.hypot((x - POND.x) / POND.a, (y - POND.y) / POND.b) + (noise(x * .012, y * .016) - .5) * .3; if (E < 1) { h = 4; m = 9; } else if (E < 1.12) h = lerp(5, h, (E - 1) / .12); }
   const rv = lineD(RIVER, x, y); if (rv < 24) { const w = rv + (noise(x * .03, y * .04) - .5) * 26; if (w < 12) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 7) { if (w < 0) { h = Math.max(2, h - 13); m = 9; } else h = Math.max(3, h - 13 * smooth01(12, 0, w)); } } }
@@ -191,6 +196,12 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   const rd = lineD(ROAD, x, y), wear = (noise(x * .05, y * .07 + 50) - .5) * 16;
   if (rd + wear < 0) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 17); if (plates.id > .1 + smooth01(-12, 0, rd + wear) * .5) { if (bad > .62 && p < 1.4 && noise(x * .03, y * .03) > .5) { out.e = 2; return K.vio[2]; } return pick(K.road, p < 1.5 ? .18 : .62 + (plates.id - .5) * .34 + (li - .72) * .6 + fine); } s += .06; }
   if (slope < 4 && bad > .36 && e < (bad - .3) * 5.2 && noise(x * .017, y * .02 + 60) > .36) { if (e < (bad - .42) * 3) { out.e = 2; return K.vio[e < .5 ? 3 : e < 1.2 ? 2 : 1]; } return K.hole[1]; }
+  if (m === 7 || lineD(FURROW, x, y) < 30) {
+    // burrow holes with thrown-up earth, and the furrow of the Centipede: broken paving with earth coming through
+    let near = 9; if (m === 7) for (const [a, b, r] of HOLES9) near = Math.min(near, holeE(x, y, a, b, r)); if (near < .82) return near < .62 ? K.black : K.hole[near < .72 ? 0 : 1];
+    const w = lineD(FURROW, x, y) + (noise(x * .06 + 9, y * .08) - .5) * 20, lump = plates(x + noise(x * .1, y * .1) * 6, y * 1.5, 9); if (near < 1.5 + (noise(x * .1, y * .14) - .5) * .5 || w < 0) { const soft = near < 1.5 ? near - .9 : -w * .03; if (w < 0 && w > -3 && near > 1.5) return pick(K.clay, .24); return pick(K.clay, .3 + soft * .14 + (li - .72) * .9 + (lump < 1.3 ? -.14 : (lump.id ?? plates.id - .5) * .3) + fine); }
+    if (m === 7 && w < 16 && plates(x, y * 1.4, 15) > 1.4 && plates.id > .62) return pick(K.clay, .36 + fine); // single stones are missing beside it
+  }
   if (m === 7) { const p = plates(x, y * 1.4, 15); return pick(K.brick, p < 1.4 ? .18 : .5 + (plates.id - .5) * .3 + fine); }
   if (lineD(TRAIL, x, y) + wear * .5 < 0) return pick(K.trail, .58 + (li - .72) * .8 + (n - .5) * .4 + fine);
   // the ground around the humming stone vibrates in rings

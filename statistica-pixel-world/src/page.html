@@ -17,8 +17,11 @@
   #say { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); background: #1c1626ee; border: 1px solid #8a6cc0; padding: 8px 16px; max-width: 80%; text-align: center; }
   #say:empty { display: none; }
   #load { position: absolute; inset: 0; display: grid; place-items: center; background: #120e1a; font: 24px Georgia, serif; }
-  #map { position: absolute; inset: 0; background: #0c0912e8; display: none; place-items: center; }
-  #map canvas { width: auto; height: 100%; max-width: 100%; cursor: pointer; }
+  #map { position: absolute; inset: 0; background: #0c0912; display: none; }
+  #map canvas { position: absolute; top: 6.5%; left: 50%; transform: translateX(-50%); width: auto; height: 87%; max-width: 100%; cursor: pointer; image-rendering: auto; }
+  #maptop, #mapkey { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 6px 16px; height: 6.5%; padding: 0 12px; }
+  #maptop { top: 0; } #mapname { font: 600 clamp(15px, 1.9vw, 24px) Georgia, serif; color: #f6ead0; } #maptop button { padding: 0 11px; font-size: 14px; }
+  #mapkey { bottom: 0; font-size: 13px; color: #c8bcc8; white-space: nowrap; } #maptip { color: #ffe0a0; min-width: 270px; } #mapkey i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border: 1.5px solid #fff; border-radius: 50%; }
   .bar { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; align-items: center; }
   .bar span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   button, select { font: inherit; color: #ece4d4; background: #2b2738; border: 1px solid #4c4560; padding: 5px 13px; border-radius: 4px; cursor: pointer; }
@@ -29,7 +32,7 @@
 </head>
 <body>
 <main>
-  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="{{name}}, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><div id="map"><canvas id="mapc" width="1100" height="720"></canvas></div><div id="load">Drawing the land...</div></div>
+  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="{{name}}, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><div id="map"><div id="maptop"><span id="mapname"></span><button id="mapall">All worlds</button><button id="mapx">Close (M)</button></div><canvas id="mapc" width="1100" height="720"></canvas><div id="mapkey"><span id="maptip"></span><span><i style="background:#7a3cd8"></i>Stoxel</span><span><i style="background:#66616e;border-color:#a8c468"></i>asleep</span><span><i style="background:#d8902a"></i>Trial</span><span><i style="background:#c02c38;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Boss</span><span><i style="background:#120c18;border-color:#e0b070;border-radius:7px 7px 0 0"></i>Cave</span></div></div><div id="load">Drawing the land...</div></div>
   <div class="bar">
     <span id="times"><button data-time="day">{{light1}}</button><button data-time="dusk" aria-pressed="true">{{light2}}</button><button data-time="night">{{light3}}</button></span>
     <span><label for="who">Hero</label><select id="who"></select><select id="cls" aria-label="Class"></select></span>

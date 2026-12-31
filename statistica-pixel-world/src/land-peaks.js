@@ -4,14 +4,24 @@ const K = {
   sand: R('#2c2230 #49393c #6c544a #92745a #b4946c #d0b284 #e6cc9e'), road: R('#4c4040 #746458 #988672 #b8a68c #d4c4a6 #ebdfc2'), trail: R('#5a4a48 #7e6a5c #a28c72 #c0a888 #d6c29e'),
   rock: R('#17121f #28202f #3e3342 #594a58 #786672 #9a8788 #bca89c'), tan: R('#221a26 #3a2e34 #5a4840 #7e6650 #a28662 #c2a47c #dcc49c'), slate: R('#15121d #221d2c #342d3e #4a4252 #645a68 #847884'),
   brick: R('#1c1824 #38303c #5a5058 #7e7272 #a2948a #c6b6a2'), vio: R('#2c0c58 #5a20b0 #9448f0 #c88cff #f0dcff'), hole: R('#07040e #120a20 #24123e #3c1a6c #6a2cb4 #a45cf4 #e4c0ff'),
-  dead: R('#120e16 #221a20 #382b2c #52413c #6e5a4e'), cloth: R('#33281f #5a4835 #84704f #ab946b #cbb68a #e2d2ac'), ash: R('#1e1a26 #302b3a #48414e #645a62 #80746f #9d9084 #bcb09c'), clay: R('#2a1c28 #452c34 #6a4440 #8f604c #b27f5c #cda070 #e4c492'), grass: R('#4c3c28 #7a6238 #a88a4c #cfb06a'), gold: R('#b87818 #ffc840 #fff0a0'), wood: R('#1c1310 #38241a #573c28 #7a573a #9a7450 #bd9870'), tile: R('#2c1418 #4a2224 #6c3430 #8a4a3e #a4644e'), metal: R('#14141c #2a2c38 #454957 #666c7c #8e94a2 #bcc0c8'), teal: R('#0c4448 #148088 #30c8c8 #88f4ec'), lamp: R('#8a3c14 #e08428 #ffc458 #fff0b4'), blue: R('#3878c8 #70b8f0 #c0e8ff #ffffff'),
+  dead: R('#120e16 #221a20 #382b2c #52413c #6e5a4e'), cloth: R('#33281f #5a4835 #84704f #ab946b #cbb68a #e2d2ac'), ash: R('#1e1a26 #302b3a #48414e #645a62 #80746f #9d9084 #bcb09c'), clay: R('#2a1c28 #452c34 #6a4440 #8f604c #b27f5c #cda070 #e4c492'), grass: R('#4c3c28 #7a6238 #a88a4c #cfb06a'), gold: R('#b87818 #ffc840 #fff0a0'), wood: R('#1c1310 #38241a #573c28 #7a573a #9a7450 #bd9870'), tile: R('#2c1418 #4a2224 #6c3430 #8a4a3e #a4644e'), metal: R('#14141c #2a2c38 #454957 #666c7c #8e94a2 #bcc0c8'), teal: R('#0c4448 #148088 #30c8c8 #88f4ec'), lamp: R('#8a3c14 #e08428 #ffc458 #fff0b4'), blue: R('#3878c8 #70b8f0 #c0e8ff #ffffff'), slime: R('#3c4a34 #566c40 #7c9450 #a8c068 #d8ec9c'), shell: R('#34262e #5a4444 #86685a #b09078 #d2b696 #ecdcbc'),
 };
 // ---------------------------------------------------------------- where everything is (positions follow the painted map)
 const MONO = { x: 2736, y: 2080, r: 230 }, CAMP = { x: 3804, y: 3832 }, HAM = { x: 1200, y: 3274, w: 340, h: 200 }, MAST = [1806, 2520], TOWER = { x: 4344, y: 3955 }; // TOWER: the fallen watchtower of the camp
+// The Snail's Hollow, the place of the guardian: a sunken floor inside a rim that winds like the shell of a snail. a, b = half width and depth.
+// The rim starts in the south-west, goes once around clockwise, and then runs on further out; the way in lies between its two ends.
+const SNAIL9 = { x: 3790, y: 2300, a: 300, b: 190 }, SLIME9 = lines([curve([[3440, 2016, 9], [3488, 2130, 12], [3432, 2235, 13], [3424, 2330, 14], [3480, 2415, 15], [3590, 2452, 16], [3700, 2420, 17], [3790, 2325, 22]])]);
+const snailE = (x, y) => Math.hypot((x - SNAIL9.x) / SNAIL9.a, (y - SNAIL9.y) / SNAIL9.b), rimR = f => 1 + .42 * smooth01(.75, 1.15, f);
+// how high the rim is here (0 = none); snailRim.f: how far along the rim, for its ribs
+function snailRim(x, y) {
+  const E = snailE(x, y); if (E > 1.62 || E < .8) return 0; const X = x - SNAIL9.x, Y = y - SNAIL9.y, l = Math.hypot(X, Y) / E, t = mod9(Math.atan2(Y / SNAIL9.b, X / SNAIL9.a) / TAU - .375, 1), south = smooth01(-.5, .7, Y / SNAIL9.b / E), w = 21 + (noise(x * .05, y * .06) - .5) * 9; let v = 0;
+  for (const f of [t, t + 1]) { if (f > 1.27) continue; const d = Math.abs(E - rimR(f)) * l, k = Math.min(1, (1 - d / w) * 2.6) * smooth01(-.004, .035, f) * smooth01(1.27, 1.2, f); if (k > v) { v = k; snailRim.f = f; } }
+  return v <= 0 ? 0 : v * lerp(44, 19, south) * (.9 + noise(x * .03 + 8, y * .04) * .2);
+}
 // name, centre, size, arrival point
 const PLACES = [
   ['Sample Size Camp', 3804, 3832, 470, 3870, 3890], ['The Mean Ascent', 3990, 2690, 330, 4010, 2672], ['Variance Valley', 3570, 1900, 420, 3600, 1880], ['The Median Monolith', 2736, 2080, 440, 2690, 2222], ['Data Station', 1690, 2600, 260, 1760, 2700],
-  ['Hypothesis Testing Hamlet', 1200, 3300, 560, 1350, 3560], ['Confidence Interval Ridges', 800, 1770, 640, 700, 1962], ['Standard Deviation Escarpment', 5600, 3000, 700, 5230, 3300], ['Bell Curve Massif', 4300, 1430, 620, 4235, 1810],
+  ['Hypothesis Testing Hamlet', 1200, 3300, 560, 1350, 3560], ['Confidence Interval Ridges', 800, 1770, 640, 700, 1962], ['Standard Deviation Escarpment', 5600, 3000, 700, 5230, 3300], ['Bell Curve Massif', 4300, 1430, 620, 4235, 1810], ["The Snail's Hollow", 3760, 2290, 400, 3450, 2075],
 ];
 let ROAD = lines([curve([[2790, 3334, 62], [3270, 3064, 60], [3690, 2794, 54], [4200, 2584, 46], [4650, 2314, 40], [4770, 2014, 36], [4560, 1774, 32], [4200, 1624, 28], [4095, 1459, 25], [4260, 1309, 22], [4350, 1160, 18]])]);
 let TRAIL0, TRAIL = lines(TRAIL0 = [
@@ -100,12 +110,12 @@ const CRAG = (() => { const r = rng(4242), o = []; for (let t = 0; t < 900 && o.
   TRAIL0 = TRAIL0.map(l => l === TRAIL0[7] ? curve([[2880, 2360, 13], [3250, 2200, 14], [3570, 1894, 15], [3900, 1850, 14], [4230, 1836, 14]]) : l === TRAIL0[8] ? curve([[1250, 1900, 13], [1700, 1960, 13], [2150, 1700, 14], [2500, 1400, 14], [2860, 1420, 14], [3190, 1590, 14], [3400, 1770, 14], [3590, 1880, 14]]) : l === TRAIL0[10] ? curve([[4770, 2050, 13], [5000, 1830, 13], [5120, 1520, 13]]) : l);
   TRAIL = lines([...TRAIL0.map((l, i) => i === 1 ? curve([[1322, 3360, 12], [1346, 3392, 14], [1350, 3470, 16], [1350, 3560, 18], [1700, 3800, 18], [2300, 3700, 18], [2790, 3360, 20]]) : i === 3 ? curve([[1700, 3800, 15], [1950, 3200, 15], [1900, 2700, 15], [1650, 2250, 15], [1250, 1900, 15]]) : l),
     // the way along the golden line of the ridges, with a branch to the crossing in the east
-    curve([[1250, 1900, 14], [1190, 1956, 14], [1000, 1962, 13], [780, 1960, 13]]), [[760, 1190, 19], [760, 2310, 19]], curve([[760, 2310, 17], [790, 2400, 13], [900, 2500, 12]]),
+    curve([[1250, 1900, 14], [1190, 1956, 14], [1000, 1962, 13], [780, 1960, 13]]), [[760, 1190, 19], [760, 2310, 19]], curve([[760, 2310, 17], [790, 2400, 13], [900, 2500, 12]]), curve([[3440, 2010, 12], [3488, 2120, 14], [3440, 2215, 12]]),
     curve([[-476, 3860, 36], [-236, 4050, 28], [20, 4250, 18]]), curve([[-876, 2700, 20], [-556, 2780, 20], [-256, 2960, 20], [4, 3180, 18], [204, 3390, 16], [430, 3600, 13]]),
     // the two ways out to Sampling Savanna: the southern trail runs on, and a path leads from the ramp over the high plateau
     ...NORTH ? [[[3300, 450, 18], [3080, 630, 18], [2700, 750, 18], [2350, 860, 18], [2290, 960, 18], [2430, 1070, 18], [2520, 1180, 18], [2540, 1300, 16], [2500, 1400, 16]], [[5620, 340, 18], [5670, 490, 18], [5600, 660, 18], [5480, 860, 18], [5420, 1060, 18], [5330, 1280, 18], [5120, 1520, 16]], [[900, 740, 18], [900, 920, 18], [850, 1080, 18], [760, 1190, 18]], [[-236, 540, 18], [-56, 660, 18], [300, 720, 18], [900, 740, 18], [1600, 760, 18], [2100, 800, 18], [2350, 860, 18]]].map(curve) : [], curve([[6580, 4330, 18], [6800, 4290, 18], [7000, 4160, 17], [7240, 3890, 17], [7480, 3600, 16], [7650, 3290, 17]]), curve([[5935, 2935, 13], [5900, 2990, 13], [5800, 3020, 13], [5725, 3050, 13], [5745, 3085, 13]]), curve([[5985, 3085, 16], [6110, 3010, 16], [6310, 2860, 16], [6560, 2760, 16], [6800, 2680, 16], [7080, 2670, 16], [7356, 2700, 16]])]);
   QUIET.push([MU9.x, 1360, 640, 900], [760, 1740, 560, 700], [YARD.x, YARD.y, 210, 300]);
-  return o.filter(c => massE(c[0], c[1]) > 1.12 + c[2] / 400 && lineD(ROAD, c[0], c[1]) > c[2] + 34 && !atRidges(c[0], c[1], c[2] + 40) && yardD(c[0], c[1] - 30) > c[2] + 50 && Math.hypot(c[0] - TOWER.x, c[1] - TOWER.y) > 90 && lineD(TRAIL, c[0], c[1]) > c[2] + 30); })();
+  return o.filter(c => massE(c[0], c[1]) > 1.12 + c[2] / 400 && lineD(ROAD, c[0], c[1]) > c[2] + 34 && !atRidges(c[0], c[1], c[2] + 40) && yardD(c[0], c[1] - 30) > c[2] + 50 && Math.hypot(c[0] - TOWER.x, c[1] - TOWER.y) > 90 && lineD(TRAIL, c[0], c[1]) > c[2] + 30 && snailE(c[0], c[1]) > 1.62 + c[2] / 190); })();
 const MESA = index([...TABLE, ...CRAG], c => [c[0] - c[2] - 70, c[1] - c[3] - 80, c[0] + c[2] + 70, c[1] + c[3] + 80]);
 const escEdge = y => 5860 + 130 * Math.sin(y * .0026) + (noise(y * .006, 4) - .5) * 190, escLow = y => escEdge(y) - 215 - 45 * Math.sin(y * .004 + 1);
 function rawHeight(x, y) {
@@ -132,6 +142,7 @@ function rawHeight(x, y) {
   }
   if (atRidges(x, y, 60)) { const e = smooth01(-60, 40, Math.min(x - 300, 1240 - x, y - 1240, 2240 - y)); h = lerp(h, 13 + fbm(x * .012, y * .016) * 5, e); if (e > .5) m = 0; const r = ridgeAt(x, y); if (r) { rawHeight.m = 13; return 14 + r; } }
   const yd = yardD(x, y); if (yd < 70) { h = lerp(16, h, smooth01(4, 70, yd)); if (yd < 40) m = 0; if (yd < 0) { m = 15; for (const b of POST9) if (Math.abs(x - b.x) < b.w && Math.abs(y - b.y) < b.d) { const rim = Math.abs(x - b.x) > b.w - 4 || Math.abs(y - b.y) > b.d - 4; h = Math.max(h, 16 + b.h + (rim ? 4 : 0)); m = 14; } if (m === 14) { rawHeight.m = m; return h; } } }
+  { const E = snailE(x, y); if (E < 2) { h = lerp(lerp(18, 32, smooth01(.7, 1.5, E)), h, smooth01(1.45, 2, E)); if (E < 1.62) { m = 0; const q = snailRim(x, y); if (q > 0) { rawHeight.m = q > 5 ? 18 : 0; return h + q; } } } }
   // small ruins
   for (const r of at(RUINS, x, y)) { const X = Math.abs(x - r[0]), Y = y - r[1], ay = Math.abs(Y); if (X < r[2] && ay < r[3]) { const wall = X > r[2] - 8 || ay > r[3] - 7; if (wall && !(Y > 0 && Math.abs(x - r[0] - 12) < 16)) { const w = 46 * (1 - Math.max(0, noise(x * .035 + r[4] * 5, y * .035) - .36) * 3) + (ih(Math.floor(x / 8), r[4]) > .5 ? 6 : 0); if (w > 5) { h = 12 + w; m = 4; } } else if (noise(x * .04, y * .055 + r[4]) > .5) m = 7; } }
   // the hamlet: outer wall with towers, what is left of two houses, and everything of hamAt inside
@@ -165,7 +176,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   const l = Math.hypot(dx, dy, 1), li = (dx * .55 + .72 - dy * .5) / l, dit = (bay(x, row) + .0) * .09, bad = rot(x, y); let ramp = K.sand, s = .52 + (li - .72) * .75; out.e = 0;
   const pick = (r, v) => r[clamp(Math.floor((v + dit) * r.length), 0, r.length - 1)];
   if (m === 9) return moving(x, y, 0) || K.sand[2];
-  if (m === 12) return paintHam(x, y, row, face, li, pick); if (m === 13) return paintRidge(x, y, row, face, li, pick); if (m > 15) return paintMass(x, y, row, face, h, m, li, pick); if (m > 13) return paintPost(x, y, row, face, m, li, pick);
+  if (m === 12) return paintHam(x, y, row, face, li, pick); if (m === 13) return paintRidge(x, y, row, face, li, pick); if (m === 18) return paintRim(x, y, row, face, li, pick); if (m > 15) return paintMass(x, y, row, face, h, m, li, pick); if (m > 13) return paintPost(x, y, row, face, m, li, pick);
   if (m === 2 || m === 8) {
     // mountain rock: gullies, warm light on the left, dark at the foot
     if (m === 8) return mixc(pick(K.rock, .5 + (li - .5) * .4 + (noise(x * .08 + row * .05, row * .05) - .5) * .5), hex('#6a5a80'), .55);
@@ -215,6 +226,9 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   const td = lineD(TRAIL, x, y);
   if (slope < 4 && bad > .36 && e < (bad - .3) * 5.2 && noise(x * .017, y * .02 + 60) > .36) { if (e < (bad - .42) * 3) { out.e = 2; return K.vio[e < .5 ? 3 : e < 1.2 ? 2 : 1]; } return K.hole[1]; }
   if (m === 0 && Math.abs(x - HAM.x) < HAM.w && Math.abs(y - HAM.y) < HAM.h) s -= .13;
+  // the slime of the Snail: a wet track from the path to where it sleeps, and puddles that never dried
+  if (m === 0 && x > 3300 && x < 4240 && y > 1980 && y < 2620) { const E = snailE(x, y), q = lineD(SLIME9, x, y) + (noise(x * .06 + 3, y * .08) - .5) * 15, pool = E < .93 ? noise(x * .012 + 40 + noise(x * .02, y * .03 + 50) * 1.1, y * .019 + 7 + noise(x * .02 + 70, y * .03) * 1.1) + noise(x * .06, y * .08) * .1 : 0, k = Math.max(smooth01(3, -5, q), smooth01(.7, .725, pool));
+    if (k > .03 && k > bay(x, y) * .9 + .05) { const wet = noise(x * .07 + 60, y * .13 + 4), hem = k < .9; return pick(K.slime, (hem ? .3 : .52) + (li - .72) * .7 + (wet > .68 ? .3 : wet > .6 ? .16 : 0) + (n - .5) * .3); } if (E < 1.5) s -= .07 * smooth01(1.5, .9, E); }
   if (td + wear * .5 < 0 && m !== 6) return pick(K.trail, .62 + (li - .72) * .8 + (n - .5) * .4 + fine);
   if (chalkAt(x, y)) return G[1];
   if (m === 6) {
@@ -242,6 +256,11 @@ function paintRidge(x, y, row, face, li, pick) {
   if (r[3] && seam(x, face ? up * 1.3 : y, 2.4) < .016) { out.e = 2; return K.vio[seam(x, face ? up * 1.3 : y, 2.4) < .008 ? 3 : 1]; }
   if (!face) { const e = Math.abs(y - r[1]); return pick(r[3] ? K.slate : K.tan, .74 - (e > 9 ? .16 : 0) + (li - .72) * .4 + (plates(x, y * 1.4, 22) < 1.2 ? -.2 : (plates.id - .5) * .16) + fine); }
   return pick(r[3] ? K.slate : K.tan, .5 + (noise(x * .012, up * .24) - .5) * .7 + (noise(x * .2, up * .04) - .5) * .34 + (up > 38 ? .1 : 0) - (up < 7 ? .16 : 0) + fine);
+}
+// the rim of the Snail's Hollow: ribs like on an old shell, darker towards the ground
+function paintRim(x, y, row, face, li, pick) {
+  snailRim(x, y); const f = snailRim.f * 74, rib = mod9(f, 1), fine = (noise(x * .3, (face ? row : y) * .4) - .5) * .16, band = noise(Math.floor(f) * .7, 5); if (face) return pick(K.shell, .5 + (rib < .16 ? -.24 : rib < .3 ? .12 : 0) + (band - .5) * .3 + (li - .72) * .3 + fine);
+  return pick(K.shell, .72 + (rib < .14 ? -.22 : 0) + (band - .5) * .24 + (li - .72) * .8 + fine);
 }
 function paintPost(x, y, row, face, m, li, pick) {
   const fine = (noise(x * .3, y * .4) - .5) * .1;
@@ -300,7 +319,7 @@ function paintHam(x, y, row, face, li, pick) {
   return pick(K.brick, .5 + fine);
 }
 // ---------------------------------------------------------------- where you can walk
-const CLIMB = [0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0];
+const CLIMB = [0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1];
 function solid(x, y) {
   if (!NORTH && y < 1062 || y > WH - 40 || Math.hypot(x - MONO.x, (y - MONO.y) * 1.8) < MONO.r * .82) return true;
   const h = yOf(x, y), m = heightAt.m; if (CLIMB[m] && (h > 26 || m === 11)) return true;

@@ -325,7 +325,7 @@ function furnish() {
   for (const r of ROOMS) if (!['yard', 'hall'].includes(r.id)) lamp(r.cx, YA[r.L] + 250, 20, Math.min(320, r.w), ...(r.id === 'first' ? [.08, .16, .2] : [.2, .13, .06])); for (const p of HOUSES) lamp(p.x, p.y + p.d + 12, 20, 110, .6, .36, .13); for (const [p, up] of [[PED, 48], [OLD, 54], [CLEAR, 48]]) lamp(p.x, p.y + 24, up, 130, .56, .14, .5);
   for (const [k, x, y, , say, sx, sy] of PEOPLE) if (!['stox', 'syla', 'trix'].includes(k)) { home(x, y).e.push({ s: GHOST, x, y, z: 0, rad: KID.test(k) ? 6 : 9, ph: 0, say: sx ? '' : say }); if (sx) home(sx, sy).e.push({ s: GHOST, x: sx, y: sy, z: 0, rad: 0, ph: 0, say }); }
   placeStoxels({ 1: [PED.x, PED.y, 66], 2: [CLEAR.x, CLEAR.y, 66, 1, 'Tutorial puzzles 2 and 3 would start here'], 3: [CLEAR.x + 60, CLEAR.y, 0, 0] }, n => `Tutorial puzzle ${n} would start here`);
-  add('lvS', HOMES[8].cx, HOMES[8].y0 + 126, 26, { say: 'The Stoxel of the fifteenth attempt. Level 5 would start here' }); // in the cellar
+  add('lvS', HOMES[8].cx, HOMES[8].y0 + 126, 26, { say: 'The Stoxel of the fifteenth attempt. Level 1 would start here' }); // in the cellar
   add('lvA', HOMES[9].cx, HOMES[9].y0 + 128, 30, { say: 'The Ascension Trial would start here' }); // in the summit of the Massif
 }
 // ---------------------------------------------------------------- light, cloudy sky with northern lights, moving extras
