@@ -1,6 +1,6 @@
 // ================================================================ Puzzles and trials that stand in every world
 // A puzzle is a Stoxel as in the intro: a tangle of dark bands with glowing seams above a carved slab with a grid of light.
-// The Convergence Trial is a small shining tree inside three green rings, the Ascension Trial a violet star on golden steps
+// The Convergence Trial is a seed that has not sprouted yet, held by three loose rings; once it is solved, it is a shining tree inside three green rings, the Ascension Trial a violet star on golden steps
 // with a beam of light. Both follow the marks the game already uses on its level map.
 const SX = {
   band: R('#160824 #2c0e48 #4a1870 #72289c #a044c8'), seam: R('#6a0c30 #c01c44 #f04058 #ff9a88'), slab: R('#1b1722 #35303e #544c5c #766c7a #9a909a #bcb2b6'), tile: R('#0a4048 #127078 #2cb8b4 #9cfff0'), bolt: R('#7a3cf0 #b888ff #f4e8ff'),
@@ -18,7 +18,7 @@ const slabP = [box(0, 1.6, 0, 21, 2, 21, SX.slab, { rd: .6, tx: (x, y, z) => (no
 // turn, tilt, size, and how far the band hangs off the middle: uneven, so it looks tangled and not like a ball
 const BANDS = [[.1, .3, 15.5, 3.5], [1.1, 1.25, 13, -4.5], [2.2, 1.95, 15, 3], [2.8, .8, 11.5, -5], [1.6, 2.65, 14, 4], [.5, 1.55, 11, 4.5], [2.5, 1.4, 16, -1]];
 const knotP = BANDS.flatMap(([a, b, r, c], i) => [sxOrbit(ring(c, 0, 0, r, i % 3 ? 2.1 : 1.6, SX.band), a, b), sxOrbit(ring(c, 0, 0, r + (i % 3 ? 1.75 : 1.35), .6, SX.seam.slice(0, 3), { e: 1 }), a, b)]).concat(ball(0, 0, 0, 3, SX.seam.slice(1), { e: 1 }));
-const discP = [cone(0, 3.4, 22, 20.5, 1, SX.slab, { tx: (x, y, z) => (noise(x * .3, z * .3 + y) - .5) * .35, p: (x, y, z, nx, ny) => { const d = Math.hypot(x, z); if (ny > .6 && d > 15.6 && d < 17.4) return { glow: SX.leaf.slice(3, 4) }; return noise(x * .16 + 7, z * .16) > .52 ? SX.moss : null; } }), ...[.4, 1.9, 3.4, 5].map(a => limb(V(0, 4, 0), V(Math.cos(a) * 10, 2.6, Math.sin(a) * 10), 2, .8, SX.bark))];
+const discP = [cone(0, 3.4, 22, 20.5, 1, SX.slab, { tx: (x, y, z) => (noise(x * .3, z * .3 + y) - .5) * .35, p: (x, y, z, nx, ny) => { const d = Math.hypot(x, z); if (ny > .6 && d > 15.6 && d < 17.4) return { glow: SX.gold.slice(1, 2) }; return noise(x * .16 + 7, z * .16) > .52 ? SX.moss : null; } }), ...[.4, 1.9, 3.4, 5].map(a => limb(V(0, 4, 0), V(Math.cos(a) * 10, 2.6, Math.sin(a) * 10), 2, .8, SX.bark))];
 const LEAVES = [[0, 35, 0, 8.4], [-7.4, 29, 2, 6], [7.2, 30, -1, 6.2], [1, 29, 6.4, 5.6], [0, 30, -6.4, 5.6]];
 const treeP = [limb(V(0, 3, 0), V(-1.4, 13, .6), 2.8, 2, SX.bark), limb(V(-1.4, 13, .6), V(.8, 25, 0), 2, 1.5, SX.bark), limb(V(-1, 17, 0), V(-7, 26, 2), 1.2, .8, SX.bark), limb(V(0, 19, 0), V(7, 27, -1), 1.2, .8, SX.bark), ...LEAVES.map(([x, y, z, r]) => ball(x, y, z, r, SX.leaf, { tx: (a, b, c) => (noise(a * .55 + 30, b * .55 + c * .4) - .5) * .8 - .12, p: (a, b, c) => noise(a * .6 + 80, b * .6 + c * .5) > .84 ? { glow: SX.leaf.slice(3) } : null }))];
 const gyroP = k => [[0, .5, 21], [2.1, 1.15, 18.6], [4.2, 1.85, 16.4]].map(([a, b, r], i) => sxOrbit(ring(0, 0, 0, r, .7, SX.leaf.slice(2, 4), { e: 1 }), a + (i & 1 ? -1 : 1) * k * Math.PI, b, [0, 25, 0]));
@@ -26,7 +26,11 @@ const stepsP = [[23, 2], [17.5, 6], [12, 10]].map(([w, y], i) => box(0, y, 0, w,
 const spike = (a, b, c) => ball(0, 0, 0, [Math.max(a, b, c) + 1, Math.max(a, b, c) + 1, Math.max(a, b, c) + 1], SX.star, { min: .12, cut: (x, y, z) => (Math.abs(x) / a + Math.abs(y) / b + Math.abs(z) / c - 1) * Math.min(a, b, c) * .8 });
 const starP = [spike(4.6, 17, 4.6), spike(12, 4.4, 4), spike(4, 4.4, 12), sxOrbit(spike(7.4, 3.2, 3.2), .785, 0), sxOrbit(spike(7.4, 3.2, 3.2), 2.356, 0)];
 const GREYZ = R('#1c1a20 #302e36 #4a4850 #67656c #86848a'), SLIMEZ = R('#4a5c3c #6c8448 #94ac5a #c0d680'), dulled = (P, over = SLIMEZ) => P.map(p => ({ ...p, m: GREYZ, e: 0, p: (x, y, z, nx, ny) => ny > -.2 && noise(x * .13 + 7, z * .13 + y * .05) > .5 ? over : null }));
-let sxKnot, sxGyro, sxStar;
+// not solved yet: a closed seed over the dark stone, held by three rings that do not fit together yet
+const SEEDC = R('#3a2010 #7a4818 #c08828 #ffd468 #fff6c8'), RINGZ = R('#2a2220 #54423a #86684c #b8946a #e0c294');
+const seedP = [ball(0, 24, 0, [8.6, 12.4, 8.6], SEEDC.slice(0, 4), { p: (x, y, z) => { const a = Math.atan2(z, x) / TAU * 5 + (y - 24) * .035; return Math.abs(a - Math.round(a)) < .085 ? { glow: SEEDC.slice(3) } : null; } }), limb(V(0, 35, 0), V(2.4, 41, 0), 1.7, .5, SX.bark), limb(V(2, 40, 0), V(6.4, 43.4, 1), 1.5, .5, SX.leaf.slice(2), { e: 1 })];
+const looseP = k => [[0, .75, 22], [2.1, 1.95, 18.4], [4.2, 1.3, 15]].map(([a, b, r], i) => sxOrbit(ring(0, 0, 0, r, 1.15, RINGZ, { cut: (x, y, z) => { const q = Math.abs(Math.atan2(z, x)); return (.42 - q) * r; } }), a + (i & 1 ? -1 : 1) * k * TAU, b, [0, 25, 0]));
+let sxKnot, sxGyro, sxSeed, sxStar;
 // ---------------------------------------------------------------- setting them up
 // put: which puzzles stand on something of their own (used by the outpost): name to [x, y, height, no slab]
 function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
@@ -35,13 +39,14 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
   if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
+  sxSeed = spinner(16, k => [104, 118, 52, 92, [...seedP, ...looseP(k / 16)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxStar = spinner(10, k => [76, 100, 38, 50, starP, { yaw: k / 10 * TAU / 4, pitch: .22, zoom: 2.5 }]);
   for (const [n, x, y] of BAKED.stones) {
     const own = put[n], dull = put.asleep?.[n], s = { n, x, y, k: +n ? 'S' : n, up: dull ? 34 : 62, slab: !own, dull: !!dull, by: put.by?.[n] }; if (own) [s.x, s.y, s.up] = own; if (!own || own[3] !== 0) PUZZLES.push(s); stones.push([n, s.x, s.y]);
     const text = dull || (+n ? say(n) : n === 'C' ? 'The Convergence Trial would start here' : 'The Ascension Trial would start here');
     if (own) { if (own[3] !== 0) home(s.x, s.y + 24).e.push({ s: GHOST, x: s.x, y: s.y + 24, z: 0, rad: 0, ph: 0, say: own[4] || text }); } else add('lv' + s.k + (dull ? 'z' : ''), x, y, s.k === 'A' ? 30 : 26, { say: text }); if (dull) continue;
-    if (s.k === 'S') { lamp(s.x, s.y + 14, s.up - 14, 130, .62, .16, .46); if (!own) lamp(s.x, s.y + 6, 12, 74, .06, .4, .38); } else if (s.k === 'C') lamp(x, y + 14, 44, 140, .14, .36, .12); else { lamp(x, y + 14, 60, 170, .34, .24, .2); }
+    if (s.k === 'S') { lamp(s.x, s.y + 14, s.up - 14, 130, .62, .16, .46); if (!own) lamp(s.x, s.y + 6, 12, 74, .06, .4, .38); } else if (s.k === 'C') lamp(x, y + 14, 44, 140, .42, .28, .1); else { lamp(x, y + 14, 60, 170, .34, .24, .2); }
   }
 }
 const PUZZLES = [];
@@ -67,8 +72,9 @@ function drawStoxels(live) {
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + T * .35, r = 40 + ih(i, 5) * 9, A = Math.round(X + Math.cos(a) * r), B = Math.round(cy + Math.sin(a * 1.7 + i) * 32), c = SX.band[i % 3 + 1]; for (let k = 0; k < (i % 3 ? 4 : 1); k++) if (A >= 0 && B >= 0 && A + 1 < W && B + 1 < H && !(wD[(B + (k >> 1)) * W + A + (k & 1)] > s.y + 9)) px(A + (k & 1), B + (k >> 1), c, 0, 255); }
     } });
     else if (s.k === 'C') {
-      live.push({ y: s.y + 1, f: () => blit(sxGyro(T * 5 + q, true), s.x, s.y, 0, 245, 2, z) });
-      live.push({ y: s.y + 2, f: () => { for (let i = 0; i < 12; i++) { const t = (T * .22 + ih(i, 4)) % 1, a = i * 2.4 + t * 3, r = 38 * (1 - t) + 6; dot(Math.round(X + Math.cos(a) * r), Math.round(Y - 6 - t * 44 + Math.sin(a) * r * .5), SX.leaf[t < .7 ? 3 : 4]); } } }); // sparks gather in the tree
+      // solved: the tree. Nothing sets this yet, the trials cannot be played here
+      const won = s.solved; live.push({ y: s.y + 1, f: () => blit((won ? sxGyro : sxSeed)(T * (won ? 5 : 3) + q, true), s.x, s.y, 0, 245, won ? 2 : 4 + Math.round(Math.sin(T * 1.5 + q) * 2), z) });
+      live.push({ y: s.y + 2, f: () => { for (let i = 0; i < 12; i++) { const t = (T * .22 + ih(i, 4)) % 1, a = i * 2.4 + t * 3, r = 38 * (1 - t) + 6; dot(Math.round(X + Math.cos(a) * r), Math.round(Y - 6 - t * 44 + Math.sin(a) * r * .5), won ? SX.leaf[t < .7 ? 3 : 4] : SEEDC[t < .7 ? 2 : 3]); } } }); // sparks gather in the middle
     } else live.push({ y: s.y + 1, f: () => {
       // the beam rises out of the top step and fades into the sky; thin rays climb beside it
       const y0 = Y - 16; for (let k = 0; k < 230; k++) { const b = y0 - k, fade = 1 - k / 230, wd = 9 + k * .025 + Math.sin(T * 2 + k * .05); if (b < 0 || b >= H) continue; for (let i = -Math.ceil(wd); i <= wd; i++) { const a = X + i, p = b * W + a; if (a < 0 || a >= W || wD[p] > s.y + 9 || !fb[p]) continue; const v = fade * (1.15 - Math.abs(i) / wd * .8) + (noise(i * .5 + 20, k * .03 - T * 1.4) - .5) * .5; if (v < bay(a, b) * .55 + .2) continue; fb[p] = mixc(fb[p], SX.gold[v > .75 ? 3 : 2], v > .75 ? .5 : .32); emi[p] = 1; } }

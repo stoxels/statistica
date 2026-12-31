@@ -10,7 +10,7 @@ const K = ZONES[0].L.K, CAMP = { x: -1e5, y: -1e5 }, PLACES = ZONES.flatMap(z =>
 PLACES.splice(ZONES[0].L.PLACES.length, 0, ['The Pass', 6560, ZONES[0].oy + 4060, 300, 6400, ZONES[0].oy + 4010]);
 // ---------------------------------------------------------------- borders between columns
 // The border east of column n winds from north to south, a little west of the exact edge. y counts from the top of the row.
-// A border may bend to keep a place whole, and be narrower there: the one east of the Peaks goes around the cave to Distribution Den, the one
+// A border may bend to keep a place whole, and be narrower there: the one east of the Peaks goes around the place where the cave to Distribution Den used to be, the one
 // east of the Savanna around the Sampling Station and the other end of that cave, the one east of the Hinterlands around the camp and its cave.
 const BENDS = { peaks: y => 640 * smooth01(3820, 4160, y), savanna: y => 200 + 130 * smooth01(3250, 3500, y), hinter: y => 150 + 50 * smooth01(3450, 3620, y) + 130 * smooth01(3920, 4060, y),
   // the one east of the Delta keeps clear of its mountains; the one east of Parameter Plains stays west of the great lake and winds less beside it
@@ -81,6 +81,8 @@ function landMoving(x, y, t, row) { const q = middle(x, y); if (q) { const v = q
 const rot = (x, y) => { const n = owner(x, y); if (n < 0) return 0; const z = ZONES[n]; return z.L.rot(x - z.ox, y - z.oy); };
 function tallest(X0, R0) { if (R0 > INNY - 300) return 240; let t = 200; for (const z of ZONES) if (X0 + CS > z.ox - 800 && X0 < z.ox + ZW + 300 && R0 > z.oy - 700 && R0 < z.oy + 5000) t = Math.max(t, z.L.tallest(X0 - z.ox, R0 - z.oy)); return t; }
 // ---------------------------------------------------------------- where you can walk
+// land that lies deep below the sea is seen further south than it is (pit9 in land-peaks.js)
+function sunk(X0, R0) { let t = 0; for (const z of ZONES) if (z.L.pit9) t = Math.max(t, z.L.pit9(X0 - z.ox, R0 - z.oy)); return t; }
 function landSolid(x, y) {
   if (y >= INNY) return ZONES[0].L.solid(x, y - ZONES[0].oy);
   if (!meet(x, y)) return true; const z = near[0];

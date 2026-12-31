@@ -628,7 +628,7 @@ const chalkAt = (x, y) => { for (const c of chalkHere) { const i = x - c.x, j = 
 // Rows go up the screen, so high land from further south covers what is behind it.
 function drawChunk(cx, cy) {
   const X0 = cx * CS, R0 = cy * CS, R1 = R0 + CS, N = CS * CS, g = new Uint32Array(N), d = new Uint16Array(N), l = new Uint8Array(N), sh = new Uint8Array(N); if (R1 < TOP - 200) return { g, d, l, sh };
-  const ya = Math.max(TOP, R0 - 72), yb = R1 + tallest(X0, R0), sw = CS + 4, H = new Float32Array(sw * (yb - ya + 4)), M = new Uint16Array(H.length);
+  const ya = Math.max(TOP, R0 - 72 - (typeof sunk === 'function' ? sunk(X0, R0) : 0)), yb = R1 + tallest(X0, R0), sw = CS + 4, H = new Float32Array(sw * (yb - ya + 4)), M = new Uint16Array(H.length);
   for (let y = ya - 2; y < yb + 2; y++) for (let i = 0; i < sw; i++) { const q = (y - ya + 2) * sw + i; H[q] = heightAt(X0 - 2 + i, y); M[q] = heightAt.m; }
   // sunlight comes from the left and a little from behind
   const xs = X0 - 224, ys = ya - 74, w2 = 240, h2 = (yb - ys >> 1) + 1, L = new Float32Array(w2 * h2), dark = new Uint8Array(w2 * h2);
@@ -3405,7 +3405,7 @@ function castShadow(buf, s, x, y, bw, bh, ox, oy) {
 const blocked = (x, y) => solid(x, y) || typeof propAt === 'function' && propAt(x, y) || Math.hypot(x - CAMP.x, (y - CAMP.y) * 1.4) < 14 || nearE(x, y, e => e.rad && Math.abs(e.x - x) < 45 && Math.hypot(x - e.x, (y - e.y) * 1.7) < (e.door ? e.door.rad : e.rad));
 // ================================================================ Puzzles and trials that stand in every world
 // A puzzle is a Stoxel as in the intro: a tangle of dark bands with glowing seams above a carved slab with a grid of light.
-// The Convergence Trial is a small shining tree inside three green rings, the Ascension Trial a violet star on golden steps
+// The Convergence Trial is a seed that has not sprouted yet, held by three loose rings; once it is solved, it is a shining tree inside three green rings, the Ascension Trial a violet star on golden steps
 // with a beam of light. Both follow the marks the game already uses on its level map.
 const SX = {
   band: R('#160824 #2c0e48 #4a1870 #72289c #a044c8'), seam: R('#6a0c30 #c01c44 #f04058 #ff9a88'), slab: R('#1b1722 #35303e #544c5c #766c7a #9a909a #bcb2b6'), tile: R('#0a4048 #127078 #2cb8b4 #9cfff0'), bolt: R('#7a3cf0 #b888ff #f4e8ff'),
@@ -3423,7 +3423,7 @@ const slabP = [box(0, 1.6, 0, 21, 2, 21, SX.slab, { rd: .6, tx: (x, y, z) => (no
 // turn, tilt, size, and how far the band hangs off the middle: uneven, so it looks tangled and not like a ball
 const BANDS = [[.1, .3, 15.5, 3.5], [1.1, 1.25, 13, -4.5], [2.2, 1.95, 15, 3], [2.8, .8, 11.5, -5], [1.6, 2.65, 14, 4], [.5, 1.55, 11, 4.5], [2.5, 1.4, 16, -1]];
 const knotP = BANDS.flatMap(([a, b, r, c], i) => [sxOrbit(ring(c, 0, 0, r, i % 3 ? 2.1 : 1.6, SX.band), a, b), sxOrbit(ring(c, 0, 0, r + (i % 3 ? 1.75 : 1.35), .6, SX.seam.slice(0, 3), { e: 1 }), a, b)]).concat(ball(0, 0, 0, 3, SX.seam.slice(1), { e: 1 }));
-const discP = [cone(0, 3.4, 22, 20.5, 1, SX.slab, { tx: (x, y, z) => (noise(x * .3, z * .3 + y) - .5) * .35, p: (x, y, z, nx, ny) => { const d = Math.hypot(x, z); if (ny > .6 && d > 15.6 && d < 17.4) return { glow: SX.leaf.slice(3, 4) }; return noise(x * .16 + 7, z * .16) > .52 ? SX.moss : null; } }), ...[.4, 1.9, 3.4, 5].map(a => limb(V(0, 4, 0), V(Math.cos(a) * 10, 2.6, Math.sin(a) * 10), 2, .8, SX.bark))];
+const discP = [cone(0, 3.4, 22, 20.5, 1, SX.slab, { tx: (x, y, z) => (noise(x * .3, z * .3 + y) - .5) * .35, p: (x, y, z, nx, ny) => { const d = Math.hypot(x, z); if (ny > .6 && d > 15.6 && d < 17.4) return { glow: SX.gold.slice(1, 2) }; return noise(x * .16 + 7, z * .16) > .52 ? SX.moss : null; } }), ...[.4, 1.9, 3.4, 5].map(a => limb(V(0, 4, 0), V(Math.cos(a) * 10, 2.6, Math.sin(a) * 10), 2, .8, SX.bark))];
 const LEAVES = [[0, 35, 0, 8.4], [-7.4, 29, 2, 6], [7.2, 30, -1, 6.2], [1, 29, 6.4, 5.6], [0, 30, -6.4, 5.6]];
 const treeP = [limb(V(0, 3, 0), V(-1.4, 13, .6), 2.8, 2, SX.bark), limb(V(-1.4, 13, .6), V(.8, 25, 0), 2, 1.5, SX.bark), limb(V(-1, 17, 0), V(-7, 26, 2), 1.2, .8, SX.bark), limb(V(0, 19, 0), V(7, 27, -1), 1.2, .8, SX.bark), ...LEAVES.map(([x, y, z, r]) => ball(x, y, z, r, SX.leaf, { tx: (a, b, c) => (noise(a * .55 + 30, b * .55 + c * .4) - .5) * .8 - .12, p: (a, b, c) => noise(a * .6 + 80, b * .6 + c * .5) > .84 ? { glow: SX.leaf.slice(3) } : null }))];
 const gyroP = k => [[0, .5, 21], [2.1, 1.15, 18.6], [4.2, 1.85, 16.4]].map(([a, b, r], i) => sxOrbit(ring(0, 0, 0, r, .7, SX.leaf.slice(2, 4), { e: 1 }), a + (i & 1 ? -1 : 1) * k * Math.PI, b, [0, 25, 0]));
@@ -3431,7 +3431,11 @@ const stepsP = [[23, 2], [17.5, 6], [12, 10]].map(([w, y], i) => box(0, y, 0, w,
 const spike = (a, b, c) => ball(0, 0, 0, [Math.max(a, b, c) + 1, Math.max(a, b, c) + 1, Math.max(a, b, c) + 1], SX.star, { min: .12, cut: (x, y, z) => (Math.abs(x) / a + Math.abs(y) / b + Math.abs(z) / c - 1) * Math.min(a, b, c) * .8 });
 const starP = [spike(4.6, 17, 4.6), spike(12, 4.4, 4), spike(4, 4.4, 12), sxOrbit(spike(7.4, 3.2, 3.2), .785, 0), sxOrbit(spike(7.4, 3.2, 3.2), 2.356, 0)];
 const GREYZ = R('#1c1a20 #302e36 #4a4850 #67656c #86848a'), SLIMEZ = R('#4a5c3c #6c8448 #94ac5a #c0d680'), dulled = (P, over = SLIMEZ) => P.map(p => ({ ...p, m: GREYZ, e: 0, p: (x, y, z, nx, ny) => ny > -.2 && noise(x * .13 + 7, z * .13 + y * .05) > .5 ? over : null }));
-let sxKnot, sxGyro, sxStar;
+// not solved yet: a closed seed over the dark stone, held by three rings that do not fit together yet
+const SEEDC = R('#3a2010 #7a4818 #c08828 #ffd468 #fff6c8'), RINGZ = R('#2a2220 #54423a #86684c #b8946a #e0c294');
+const seedP = [ball(0, 24, 0, [8.6, 12.4, 8.6], SEEDC.slice(0, 4), { p: (x, y, z) => { const a = Math.atan2(z, x) / TAU * 5 + (y - 24) * .035; return Math.abs(a - Math.round(a)) < .085 ? { glow: SEEDC.slice(3) } : null; } }), limb(V(0, 35, 0), V(2.4, 41, 0), 1.7, .5, SX.bark), limb(V(2, 40, 0), V(6.4, 43.4, 1), 1.5, .5, SX.leaf.slice(2), { e: 1 })];
+const looseP = k => [[0, .75, 22], [2.1, 1.95, 18.4], [4.2, 1.3, 15]].map(([a, b, r], i) => sxOrbit(ring(0, 0, 0, r, 1.15, RINGZ, { cut: (x, y, z) => { const q = Math.abs(Math.atan2(z, x)); return (.42 - q) * r; } }), a + (i & 1 ? -1 : 1) * k * TAU, b, [0, 25, 0]));
+let sxKnot, sxGyro, sxSeed, sxStar;
 // ---------------------------------------------------------------- setting them up
 // put: which puzzles stand on something of their own (used by the outpost): name to [x, y, height, no slab]
 function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
@@ -3440,13 +3444,14 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
   if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
+  sxSeed = spinner(16, k => [104, 118, 52, 92, [...seedP, ...looseP(k / 16)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxStar = spinner(10, k => [76, 100, 38, 50, starP, { yaw: k / 10 * TAU / 4, pitch: .22, zoom: 2.5 }]);
   for (const [n, x, y] of BAKED.stones) {
     const own = put[n], dull = put.asleep?.[n], s = { n, x, y, k: +n ? 'S' : n, up: dull ? 34 : 62, slab: !own, dull: !!dull, by: put.by?.[n] }; if (own) [s.x, s.y, s.up] = own; if (!own || own[3] !== 0) PUZZLES.push(s); stones.push([n, s.x, s.y]);
     const text = dull || (+n ? say(n) : n === 'C' ? 'The Convergence Trial would start here' : 'The Ascension Trial would start here');
     if (own) { if (own[3] !== 0) home(s.x, s.y + 24).e.push({ s: GHOST, x: s.x, y: s.y + 24, z: 0, rad: 0, ph: 0, say: own[4] || text }); } else add('lv' + s.k + (dull ? 'z' : ''), x, y, s.k === 'A' ? 30 : 26, { say: text }); if (dull) continue;
-    if (s.k === 'S') { lamp(s.x, s.y + 14, s.up - 14, 130, .62, .16, .46); if (!own) lamp(s.x, s.y + 6, 12, 74, .06, .4, .38); } else if (s.k === 'C') lamp(x, y + 14, 44, 140, .14, .36, .12); else { lamp(x, y + 14, 60, 170, .34, .24, .2); }
+    if (s.k === 'S') { lamp(s.x, s.y + 14, s.up - 14, 130, .62, .16, .46); if (!own) lamp(s.x, s.y + 6, 12, 74, .06, .4, .38); } else if (s.k === 'C') lamp(x, y + 14, 44, 140, .42, .28, .1); else { lamp(x, y + 14, 60, 170, .34, .24, .2); }
   }
 }
 const PUZZLES = [];
@@ -3472,8 +3477,9 @@ function drawStoxels(live) {
       for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + T * .35, r = 40 + ih(i, 5) * 9, A = Math.round(X + Math.cos(a) * r), B = Math.round(cy + Math.sin(a * 1.7 + i) * 32), c = SX.band[i % 3 + 1]; for (let k = 0; k < (i % 3 ? 4 : 1); k++) if (A >= 0 && B >= 0 && A + 1 < W && B + 1 < H && !(wD[(B + (k >> 1)) * W + A + (k & 1)] > s.y + 9)) px(A + (k & 1), B + (k >> 1), c, 0, 255); }
     } });
     else if (s.k === 'C') {
-      live.push({ y: s.y + 1, f: () => blit(sxGyro(T * 5 + q, true), s.x, s.y, 0, 245, 2, z) });
-      live.push({ y: s.y + 2, f: () => { for (let i = 0; i < 12; i++) { const t = (T * .22 + ih(i, 4)) % 1, a = i * 2.4 + t * 3, r = 38 * (1 - t) + 6; dot(Math.round(X + Math.cos(a) * r), Math.round(Y - 6 - t * 44 + Math.sin(a) * r * .5), SX.leaf[t < .7 ? 3 : 4]); } } }); // sparks gather in the tree
+      // solved: the tree. Nothing sets this yet, the trials cannot be played here
+      const won = s.solved; live.push({ y: s.y + 1, f: () => blit((won ? sxGyro : sxSeed)(T * (won ? 5 : 3) + q, true), s.x, s.y, 0, 245, won ? 2 : 4 + Math.round(Math.sin(T * 1.5 + q) * 2), z) });
+      live.push({ y: s.y + 2, f: () => { for (let i = 0; i < 12; i++) { const t = (T * .22 + ih(i, 4)) % 1, a = i * 2.4 + t * 3, r = 38 * (1 - t) + 6; dot(Math.round(X + Math.cos(a) * r), Math.round(Y - 6 - t * 44 + Math.sin(a) * r * .5), won ? SX.leaf[t < .7 ? 3 : 4] : SEEDC[t < .7 ? 2 : 3]); } } }); // sparks gather in the middle
     } else live.push({ y: s.y + 1, f: () => {
       // the beam rises out of the top step and fades into the sky; thin rays climb beside it
       const y0 = Y - 16; for (let k = 0; k < 230; k++) { const b = y0 - k, fade = 1 - k / 230, wd = 9 + k * .025 + Math.sin(T * 2 + k * .05); if (b < 0 || b >= H) continue; for (let i = -Math.ceil(wd); i <= wd; i++) { const a = X + i, p = b * W + a; if (a < 0 || a >= W || wD[p] > s.y + 9 || !fb[p]) continue; const v = fade * (1.15 - Math.abs(i) / wd * .8) + (noise(i * .5 + 20, k * .03 - T * 1.4) - .5) * .5; if (v < bay(a, b) * .55 + .2) continue; fb[p] = mixc(fb[p], SX.gold[v > .75 ? 3 : 2], v > .75 ? .5 : .32); emi[p] = 1; } }
@@ -3641,12 +3647,13 @@ const DUST = { slime: ['slimeA', 'slimeB', 'slimeC'], rat: ['olive', 'moss', 'gr
   troll: ['trollA', 'trollB', 'trollC'], genie: ['djinn', 'djinnB', 'djinn'], werewolf: ['wolfA', 'wolfA', 'wolfB'], pumpkin: ['gourd', 'gourd', 'gourd'], gorilla: ['ape', 'apeB', 'ape'], demon: ['imp', 'imp', 'imp'], ogre: ['ogreA', 'ogreB', 'ogreC'], alien: ['skinA', 'skinB', 'skinC', 'skinB', 'skinA'], dragon: ['ember', 'membG', 'membV'], unicorn: ['holo', 'ivory', 'ivory'], skull_lord: ['skull', 'skull', 'skull'], cyclone: ['storm', 'stormB', 'stormC'],
   brain: ['brainA', 'brainB', 'brainC'], vampire: ['suit', 'wine', 'suit'], oni: ['oniR', 'oniR', 'oniR'], ufo: ['hullA', 'hullB', 'hullC'], moon: ['moonA', 'moonB', 'moonA'], golem_iron: ['rustI', 'rustI', 'rustI'], rhino: ['rhA', 'rhB', 'rhC'], meteor: ['rockA', 'rockB', 'rockC'], bison: ['bisA', 'bisB', 'bisC'], starspawn: ['octA', 'octB', 'octC'], zombie: ['rot', 'rot', 'rot'], volcano: ['basalt', 'basalt', 'basalt'],
   boss_ember: ['lavaR'], boss_brutus: ['crust'], boss_snail: ['shellB'] };
-for (const k in MON.LIST) DUST[k] ||= [k];
+// The colours a monster falls apart into: from the table above, else the colour its body has the most of
+const DUSTS = {}, dustOf = k => DUSTS[k] ||= (() => { const n = k.slice(0, -1), c = MON.M[(DUST[n] || [])[+k.slice(-1)] || (DUST[n] || [])[0]]; if (c) return c; const N = new Map(); for (const p of MON.LIST[n][1](0, +k.slice(-1))) if (Array.isArray(p.m) && p.m.length) N.set(p.m.join('|'), [(N.get(p.m.join('|'))?.[0] || 0) + 1, p.m]); return [...N.values()].sort((a, b) => b[0] - a[0])[0]?.[1] || WHITE; })();
 let here9 = [], mobs = [], tufts = [], cellKey = '';
 // everything in the squares around the picture
 // how far beyond the picture things are looked for: to the south (high land shows them further up) and to the sides; a world with a high mountain says so itself (REACH)
-let FARUP = 330, FARSIDE = 0;
-function around() { if (typeof REACH !== 'undefined') [FARUP, FARSIDE] = typeof REACH === 'function' ? REACH() : REACH; const a = Math.max(LX, Math.floor((camX - 130 - FARSIDE) / CS)), b = Math.min(HX + LX - 1, Math.floor((camX + W + 130 + FARSIDE) / CS)), c = Math.max(0, Math.floor((camY - 80) / CS)), d = Math.floor((camY + H + FARUP) / CS), k = [a, b, c, d].join(); if (k === cellKey) return; cellKey = k; here9 = []; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) here9.push(cell(i, j)); mobs = here9.flatMap(q => q.m).concat(areaMobs()); for (const k of new Set(mobs.map(m => m.k + ',' + (m.size || 0)))) for (let f = 0; f < 8; f++) for (let y = 0; y < 8; y++) { const [n, z] = k.split(','); askPose([n, y, f, 0, +z]); } tufts = here9.flatMap(q => q.t).sort((p, q) => p.y - q.y); }
+let FARUP = 330, FARSIDE = 0, FARLOW = 0;
+function around() { if (typeof REACH !== 'undefined') [FARUP, FARSIDE, FARLOW = 0] = typeof REACH === 'function' ? REACH() : REACH; const a = Math.max(LX, Math.floor((camX - 130 - FARSIDE) / CS)), b = Math.min(HX + LX - 1, Math.floor((camX + W + 130 + FARSIDE) / CS)), c = Math.max(0, Math.floor((camY - 80 - FARLOW) / CS)), d = Math.floor((camY + H + FARUP) / CS), k = [a, b, c, d].join(); if (k === cellKey) return; cellKey = k; here9 = []; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) here9.push(cell(i, j)); mobs = here9.flatMap(q => q.m).concat(areaMobs()); for (const k of new Set(mobs.map(m => m.k + ',' + (m.size || 0)))) for (let f = 0; f < 8; f++) for (let y = 0; y < 8; y++) { const [n, z] = k.split(','); askPose([n, y, f, 0, +z]); } tufts = here9.flatMap(q => q.t).sort((p, q) => p.y - q.y); }
 function burst(x, y, z, cols, n, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = Math.random() * sp; parts.push({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6, vz: 20 + Math.random() * sp, t: 0, l: .4 + Math.random() * .6, c: cols }); } }
 // What the hero looks like: with gear in the hands the name gets longer (see poses.js)
 const gearUp = () => main ? `${who}|${main}|${off}` : who, faceV = () => { const a = hero.yaw / 8 * TAU; return [Math.sin(a), Math.cos(a)]; };
@@ -3655,7 +3662,7 @@ function attack() { if (!main) return castSpell(); if (!hero.act) hero.act = { t
 function hitMob(m, c, x, y, n = 1) {
   if (m.area) return hitFoe(m, c, x, y, n);
   if (m.hp > n) { m.hp -= n; burst(x, y, 12, c, 24, 45); return; }
-  m.hp = m.hits; m.dead = m.hits ? 15 : 6; burst(m.x, m.y, m.go === 'fly' ? 18 : 9, MON.M[DUST[m.k.slice(0, -1)][+m.k.slice(-1)]], 50, 65); burst(m.x, m.y, 10, c, 24, 50);
+  m.hp = m.hits; m.dead = m.hits ? 15 : 6; burst(m.x, m.y, m.go === 'fly' ? 18 : 9, dustOf(m.k), 50, 65); burst(m.x, m.y, 10, c, 24, 50);
 }
 const sizeOf = m => MON.LIST[m.k.slice(0, -1)][2] * .28 * (m.size || 1), WHITE = R('#a8bcd4 #dce8f4 #ffffff');
 // The moment a swing connects or a shot leaves the weapon
@@ -3700,17 +3707,19 @@ const farFrom = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * SQ), within = (A, 
 const AWAKE = new Set(); try { for (const k of JSON.parse(localStorage.getItem('statistica-guardians') || '[]')) AWAKE.add(k); } catch { /* no storage: only for this visit */ }
 function keepAwake() { try { localStorage.setItem('statistica-guardians', JSON.stringify([...AWAKE])); } catch { /* the same */ } }
 const OFF9 = new Set(); // things of the land that a fight has taken away for the moment (off: their name)
+// an event has no boss, only a name of its own (name, and task: what it does for the traveller)
+const nameOf = A => A.name || MON.LIST[A.boss.slice(0, -1)][0];
 let fight = null, quake = 0, sore = 0, gloom = 1, flash = 0; const kick = { x: 0, y: 0, t: 0 };
 const tint = (a, b, k) => { const n = 256 - k; return (255 << 24 | ((a >>> 16 & 255) * n + (b >>> 16 & 255) * k >> 8) << 16 | ((a >>> 8 & 255) * n + (b >>> 8 & 255) * k >> 8) << 8 | (a & 255) * n + (b & 255) * k >> 8) >>> 0; };
 // pictures for the fights are drawn once, when somebody first comes near
 const own = (k, make) => memo('area ' + k, () => { const s = make(); if (s.job) s.job.skip = true; s.px; return s; });
 // ---------------------------------------------------------------- setting up and resetting
 function fresh(A) {
-  const F = FIGHTS[A.play], k = A.boss, [, , , , , , go, , step] = MON.LIST[k.slice(0, -1)];
-  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = !!F.guard && AWAKE.has(k); if (A.over) A.foes = A.props = []; A.sky = 0; cellKey = '';
+  const F = FIGHTS[A.play], k = A.boss, [, , , , , , go, , step] = MON.LIST[k.slice(0, -1)] || [];
+  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = F.event ? [] : [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = !!F.guard && AWAKE.has(k); if (A.over) A.foes = A.props = []; A.sky = 0; cellKey = '';
 }
 const PLAYED = () => AREAS.filter(A => !A.door), nearAreas = () => PLAYED().filter(A => A.m && Math.abs(A.x - hero.x) < 1500 && Math.abs(A.y - hero.y) < 1100), areaMobs = () => nearAreas().flatMap(A => A.foes);
-function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = MON.LIST[A.boss.slice(0, -1)][0]; }
+function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = nameOf(A); }
 function stop(won) { const A = fight.A; $('life').style.opacity = 0; gloom = 1; fight = null; if (!won) return fresh(A); A.over = true; A.orbs = []; A.marks = A.marks.filter(m => m.keep); A.foes = []; cellKey = ''; }
 // all hearts gone: the picture goes dark, the hero stands at the way in again and the boss is as before
 function lose(f) { const { A } = f; stop(false); A.msg = f.F.rest || 'You need a break, and it falls asleep again. Try once more!'; A.msgT = T + 6; pass = { t: 0, x: A.visit[0], y: A.visit[1], yaw: 4, name: '' }; }
@@ -3734,14 +3743,14 @@ function hitFoe(m, c, x, y, n) {
 function knockProps(reach, sx, sy) { if (!fight?.F.knock) return; for (const p of fight.A.props) { const dx = p.x - hero.x, dy = (p.y - hero.y) * SQ, d = Math.hypot(dx, dy); if (p.rad && d < reach + 14 && (d < 16 || (dx * sx + dy * sy) / d > .2)) fight.F.knock(fight, p); } }
 function wound(f, n) {
   if (f.m.safe) return; f.m.hp -= n; f.m.sting = .12; if (f.m.hp > 0) return;
-  const m = f.m; for (let i = 0; i < 5; i++) burst(m.x + (Math.random() - .5) * 30, m.y, 8 + i * 12, [MON.M[DUST[m.k.slice(0, -1)][0]], FLAME, WHITE][i % 3], 40, 90); shake(6); m.dead = 1e9; f.F.fell?.(f); stop(true);
+  const m = f.m; for (let i = 0; i < 5; i++) burst(m.x + (Math.random() - .5) * 30, m.y, 8 + i * 12, [dustOf(m.k), FLAME, WHITE][i % 3], 40, 90); shake(6); m.dead = 1e9; f.F.fell?.(f); stop(true);
 }
 function updateAreas(dt) {
   quake = Math.max(0, quake - dt * 9); sore -= dt; flash = Math.max(0, flash - dt * 1.6);
   if (kick.t > 0) { kick.t -= dt; const x = hero.x + kick.x * dt, y = hero.y + kick.y * dt; if (!blocked(x, hero.y)) hero.x = x; if (!blocked(hero.x, y)) hero.y = y; }
   for (const A of PLAYED()) {
     const far = Math.abs(A.x - hero.x) > 1500 || Math.abs(A.y - hero.y) > 1100; if (far) { if (A.m && fight?.A !== A) A.m = null; continue; } if (!A.m) { fresh(A); FIGHTS[A.play].warm?.(); }
-    const E = within(A, hero); if (!fight && !A.over && E < (A.start || .86)) begin(A); if (A.over && E > 1.5 && !FIGHTS[A.play].guard) fresh(A);
+    const E = within(A, hero); if (!fight && !A.over && (FIGHTS[A.play].near ? FIGHTS[A.play].near(A) : E < (A.start || .86))) begin(A); if (A.over && E > 1.5 && !FIGHTS[A.play].guard) fresh(A);
     for (const m of A.foes) if (m.sting > 0) m.sting -= dt; for (const l of [A.booms, A.lights]) for (let i = l.length; i--;) if ((l[i].t += dt) > l[i].l) l.splice(i, 1);
     for (let i = A.marks.length; i--;) { const m = A.marks[i]; m.t = (m.t || 0) + dt; if (m.l && m.t > m.l) A.marks.splice(i, 1); } FIGHTS[A.play].idle?.(A, dt);
   }
@@ -3753,7 +3762,8 @@ function updateAreas(dt) {
 }
 // ---------------------------------------------------------------- marks on the ground. Every point of the picture knows which spot of land it shows (wD)
 function ground(x0, y0, x1, y1, fn) {
-  const z = yOf(clamp((x0 + x1) / 2, 1, WW - 2), (y0 + y1) / 2), a = Math.max(0, Math.floor(x0 - camX)), b = Math.min(W - 1, Math.ceil(x1 - camX)), c = Math.max(0, Math.floor(y0 - z - camY - 8)), d = Math.min(H - 1, Math.ceil(y1 - z - camY + 8));
+  // on a slope the land under the mark is not equally high everywhere
+  const xm = clamp((x0 + x1) / 2, 1, WW - 2), ym = (y0 + y1) / 2, zs = [yOf(xm, ym), yOf(xm, y0), yOf(xm, y1), yOf(clamp(x0, 1, WW - 2), ym), yOf(clamp(x1, 1, WW - 2), ym)], zt = Math.max(zs[0], Math.min(zs[0] + 90, Math.max(...zs))), zb = Math.min(zs[0], Math.max(zs[0] - 90, Math.min(...zs))), a = Math.max(0, Math.floor(x0 - camX)), b = Math.min(W - 1, Math.ceil(x1 - camX)), c = Math.max(0, Math.floor(y0 - zt - camY - 8)), d = Math.min(H - 1, Math.ceil(y1 - zb - camY + 8));
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = j * W + i; if (wG[q] && wL[q] !== 3) fn(i + camX, wD[q], q); }
 }
 const glowing = (q, c, k, e = 4) => { fb[q] = tint(fb[q], c, k); emi[q] = e; };
@@ -4545,6 +4555,128 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
     lights(A) { if (A.over) return stoneLight(A); const f = fight?.A === A && fight.woke ? fight : null; if (!f) return [[A.x, A.y + 12, 70 + yOf(A.x + 100, A.y), 190, .1, .42, .36]]; const { m } = f; return [[m.x, m.y + 16, 60 + yOf(m.x, m.y), 190, ...GLOW9[m.c]], [hero.x, hero.y + 8, 20 + yOf(hero.x, hero.y), 80, ...GLOW9[f.c].map(v => v * .8)]]; },
   } });
 }
+// ================================================================ The Landslide on the Bell Curve Massif (an event of world 1, no boss)
+// Whoever wants to climb to Stoxel 13 has to get through five waves of monsters. They come out of the Stoxel and run down the mountain path.
+// A violet curtain closes the path. After every wave it moves up to the next stretch, after the fifth it is gone for good.
+// The four monsters that only live in this world bring their abilities along (the ideas are in regions.js):
+//   marmot: whistles, then all others are faster, until somebody hits it · cairn: throws its own stones and gets smaller with each
+//   ram: charges, and nobody knows how far · eagle: circles high up and dives at its shadow; only on the ground can it be hit
+// The area (things-peaks.js) brings trail (points of the path from the foot to the Stoxel) and gates (the places of the curtain, as numbers of points).
+{
+  const C9 = { hearts: 8, pause: 3.2, gap: .62, run: 235, hurry: 1.55, hurryFor: 3.2, whistle: 1.3, stoneR: 35, stoneWarn: 1.2, lane: 21, ramSpeed: 370, diveR: 38, diveWarn: 1.3, sit: 2 };
+  const VIO = R('#2a1048 #5a24a0 #9448f0 #c890ff #f4e4ff'), GOLD9 = R('#8c5c28 #dcb45c #f4dc94 #fffbe0');
+  // hits, speed when it is after the hero, size (cairns: one size for every stone they still have)
+  const KIND = { slime: [2, 52, 1], rat: [1, 72, 1], beetle: [3, 48, 1], spider: [2, 64, 1], bat: [2, 74, 1], marmot: [3, 78, 1.15], ram: [4, 50, 1.15], cairn: [5, 46, [.8, 1.05, 1.3]], great: [16, 32, [.8, 1.05, 1.3, 1.7, 2.1]], eagle: [4, 120, 1.15] };
+  const WAVES = [
+    ['slime', 'rat', 'slime', 'rat', 'rat', 'slime'],
+    ['beetle', 'marmot', 'rat', 'beetle', 'spider', 'marmot', 'spider', 'rat'],
+    ['spider', 'cairn', 'bat', 'beetle', 'cairn', 'bat', 'spider', 'cairn', 'beetle', 'bat'],
+    ['ram', 'bat', 'marmot', 'spider', 'ram', 'spider', 'rat', 'cairn', 'bat', 'ram', 'marmot'],
+    ['eagle', 'beetle', 'ram', 'eagle', 'cairn', 'spider', 'marmot', 'bat', 'rat', 'eagle', 'cairn', 'spider', 'great'],
+  ];
+  // how many may be on the mountain at the same time, and how many may charge, throw or dive at once
+  const CROWD = [4, 5, 5, 5, 5], SPECIAL = [1, 1, 1, 1, 1];
+  const TOLD = ['Something is coming down the mountain!', 'Marmots! Their whistle makes all the others faster. Hit them first', 'Cairns throw their own stones, and shrink with every throw', 'Rams! Nobody knows how far they will charge. Step aside, not back', 'Eagles dive at their shadow. Hit them while they sit. And the Great Cairn is coming down too!'];
+  const WORTH = k => KIND[k][0], ALL = WAVES.flat().reduce((n, k) => n + WORTH(k), 0), kindOf = k => (k === 'great' ? 'cairn' : k) + '0';
+  const { shadow } = GUARD9;
+  // the nearest point of the path: its number and how far away it is
+  const nearest = (A, p) => { let b = 0, d = 1e9; for (let i = 0; i < A.trail.length; i++) { const q = A.trail[i], e = (q[0] - p.x) ** 2 + (q[1] - p.y) ** 2; if (e < d) { d = e; b = i; } } return [b, Math.sqrt(d)]; };
+  const open9 = (x, y) => !solid(x, y) && !nearE(x, y, e => e.rad && Math.abs(e.x - x) < 45 && Math.hypot(x - e.x, (y - e.y) * 1.7) < e.rad);
+  // ---------------------------------------------------------------- the curtain
+  const across = (A, i) => { const a = A.trail[Math.max(0, i - 3)], b = A.trail[Math.min(A.trail.length - 1, i + 3)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+  function curtain(A, n) { A.gate = n; const i = A.gates[n]; A.props = i === undefined ? [] : [-26, -13, 0, 13, 26].map(k => { const [u, v] = across(A, i); return { x: A.trail[i][0] + u * k, y: A.trail[i][1] + v * k, rad: 15 }; }); }
+  const flash9 = (A, x, y, n = 20) => { for (let i = 0; i < 3; i++) burst(x, y, 8 + i * 14, VIO.slice(1), n, 80); };
+  // ---------------------------------------------------------------- the monsters
+  function send(f, name) {
+    const { A } = f, [hp, speed, size] = KIND[name], k = kindOf(name), L = MON.LIST[k.slice(0, -1)], many = Array.isArray(size), top = A.trail.length - 1, [x, y] = A.trail[top], side = (Math.random() - .5) * 26;
+    const m = { k, name, go: L[6], step: L[8], speed: speed * (.92 + Math.random() * .16), x: x + side, y: y + side * .4, side, a: 0, ph: Math.random() * 6, dead: 0, hits: hp, hp, sizes: many ? size : null, size: many ? size[size.length - 1] : size, stones: many ? size.length - 1 : 0, up: name === 'eagle' ? 10 : 0, area: A, at: top, run: 1, hold: 0, wait: 1 + Math.random() * 1.6, white: 200, still: 0 };
+    A.foes.push(m); cellKey = ''; flash9(A, m.x, m.y, 9); A.rings.push({ x, y, t: 0, l: .9, r: 90, c: VIO });
+  }
+  function bye(f, m) { const { A } = f; drop(A.foes, m); cellKey = ''; if (m.mark) drop(A.marks, m.mark); f.left -= WORTH(m.name); burst(m.x, m.y, 10 + (m.up || 0), dustOf(m.k), 34, 70); burst(m.x, m.y, 14 + (m.up || 0), VIO.slice(1), 20, 60); if (m.name === 'great') { shake(6); for (let i = 0; i < 4; i++) burst(m.x + (Math.random() - .5) * 40, m.y, 10 + i * 14, DUSTC, 20, 90); } }
+  // one step towards a point; along a wall it slides, and with nowhere to go it goes back to the path
+  function step(m, x, y, v, dt, free) { const g = Math.atan2(y - m.y, x - m.x), nx = m.x + Math.cos(g) * v * dt, ny = m.y + Math.sin(g) * v * .8 * dt, was = [m.x, m.y]; if (free || open9(nx, ny) || !open9(m.x, m.y)) /* free: on the path nothing is in the way */ { m.x = nx; m.y = ny; } else if (open9(nx, m.y)) m.x = nx; else if (open9(m.x, ny)) m.y = ny; m.a = Math.atan2(x - m.x, y - m.y); m.still = Math.hypot(m.x - was[0], m.y - was[1]) < v * dt * .25 ? m.still + dt : 0; m.ph += dt * m.step * (v > 150 ? 1.7 : 1); }
+  const clear9 = (a, b) => { const n = Math.ceil(Math.hypot(a.x - b.x, a.y - b.y) / 9); for (let i = 1; i < n; i++) if (!open9(lerp(a.x, b.x, i / n), lerp(a.y, b.y, i / n))) return false; return true; };
+  // Where the monster has to go to reach the hero: straight ahead if nothing is in the way, else along the path to the point next to the hero. far: how much of the path lies between them
+  function lead(f, m) { const { A } = f, i = m.at, gap = f.at[0] - i; if (farFrom(m, hero) < 240 && clear9(m, hero) || Math.abs(gap) < 3) return { x: hero.x, y: hero.y, far: 0 }; const way = gap > 0 ? 1 : -1, last = A.trail.length - 1, k = m.side * .4;
+    // the next point to walk to is kept until it is reached; the nearest one would jump from side to side in a sharp bend
+    if (m.goal === undefined || m.way !== way || Math.abs(m.goal - i) > 9) { m.goal = clamp(i + way * 3, 0, last); m.way = way; } while (m.goal > 0 && m.goal < last && Math.hypot(A.trail[m.goal][0] + k - m.x, A.trail[m.goal][1] + k * .5 - m.y) < 9) m.goal += way;
+    const q = A.trail[m.goal]; return { x: q[0] + k, y: q[1] + k * .5, far: Math.abs(gap) * 7 }; }
+  const bump = (f, m, r, back = 1) => { if (sore > 0 || farFrom(m, hero) > r) return; hurt(m.x, m.y, .8 * back); m.hold = 1.1; f.by ||= {}; f.by[m.name] = (f.by[m.name] || 0) + 1; };
+  function live9(f, m, dt) {
+    const { A } = f; if (m.white > 0) m.white = Math.max(0, m.white - dt * 260); if (m.busy) return; m.at = nearest(A, m)[0]; if (m.hold > 0) { m.hold -= dt; return; }
+    const to = lead(f, m), d = farFrom(m, hero), fast = f.hurry > 0 && m.name !== 'marmot' ? C9.hurry : 1;
+    if (m.still > 1.2) { const q = A.trail[m.at]; m.x += clamp(q[0] - m.x, -90 * dt, 90 * dt); m.y += clamp(q[1] - m.y, -90 * dt, 90 * dt); if (Math.hypot(q[0] - m.x, q[1] - m.y) < 4) { m.still = m.side = 0; m.goal = undefined; } return; }
+    if (m.name === 'eagle') return eagle(f, m, dt, d);
+    // down the mountain at a run, until the hero is near
+    if (m.run) { if (to.far > 150) return step(m, to.x, to.y, C9.run, dt, true); m.run = 0; }
+    m.wait -= dt * fast; const free = A.foes.filter(q => q.busy && !q.stars && q.name !== 'marmot').length < SPECIAL[f.wave];
+    if (m.name === 'marmot' && A.foes.some(q => q.name !== 'marmot')) { /* alone it has nobody to whistle for: then it comes itself */ if (m.wait <= 0 && !to.far && d < 330) { m.busy = 1; return task(whistle(f, m)); } const g = A.gates[A.gate], above = g !== undefined && m.at > g - 8 && f.at[0] <= g; /* never where nobody can reach it */ if (d < 130 && !above) { const p = ahead(m, aim(hero, m), 60); if (nearest(A, p)[0] < g - 8) return step(m, p.x, p.y, m.speed, dt); return turnTo(m, hero); } if (d > 210 || to.far || above) step(m, to.x, to.y, m.speed, dt, to.far > 0); else turnTo(m, hero); return; }
+    if (m.stones && !to.far && d < 260 && m.wait <= 0 && free) { m.busy = 1; return task(toss(f, m)); }
+    if (m.stones && d < 150 && !to.far) { turnTo(m, hero); return bump(f, m, 24 * m.size); }
+    if (m.name === 'ram' && !to.far && d < 210 && m.wait <= 0 && free) { m.busy = 1; return task(charge(f, m)); }
+    step(m, to.x, to.y, m.speed * fast * (m.name === 'ram' && d < 90 ? .4 : 1), dt, to.far > 0); bump(f, m, m.sizes ? 12 + m.size * 8 : 18);
+  }
+  // the marmot stands up and whistles; a hit stops it
+  const whistle = function* (f, m) { m.sing = .01; yield* during(C9.whistle, (k, dt) => { if (m.hp <= 0 || !m.sing) return; m.sing = Math.max(.01, k); turnTo(m, hero); if (Math.floor(k * 4) !== Math.floor((k - dt / C9.whistle) * 4)) f.A.rings.push({ x: m.x, y: m.y, t: 0, l: .6, r: 70, c: GOLD9 }); }); if (m.hp > 0 && m.sing) { f.hurry = C9.hurryFor; for (const q of f.A.foes) if (q !== m) burst(q.x, q.y, 20 + (q.up || 0), GOLD9, 6, 40); } m.sing = 0; m.busy = 0; m.wait = 5 + Math.random() * 2; };
+  // the cairn takes its topmost stone and throws it. The great one throws three at once
+  const toss = function* (f, m) { turnTo(m, hero); m.lift = .01; yield* during(.45, k => { m.lift = k; }); m.lift = 0; if (m.hp <= 0) return; m.stones--; m.size = m.sizes[m.stones]; cellKey = ''; const n = m.name === 'great' ? 3 : 1, a = Math.random() * TAU; for (let i = 0; i < n; i++) { const g = a + i * TAU / 3, r = i ? 78 : 0, q = i && f.at[1] < 44 && f.A.trail[f.at[0] + (i === 1 ? 15 : -15)]; /* on the path: before and behind the hero */ if (q) task(stoneAt(f, m, ...q)); else task(stoneAt(f, m, hero.x + Math.cos(g) * r, hero.y + Math.sin(g) * r / SQ)); } yield* wait(.9); m.busy = 0; m.wait = (m.name === 'great' ? 1.6 : 2.4) + Math.random(); };
+  const stoneAt = function* (f, m, x, y) { const { A } = f, p = { type: 'pie', x, y, r: C9.stoneR, k: 0 }, o = { x: m.x, y: m.y, up: 40 }, x0 = m.x, y0 = m.y, h = 26 + m.size * 22; A.marks.push(p); A.flying.push(o); yield* during(C9.stoneWarn, k => { p.k = k; o.x = lerp(x0, x, k); o.y = lerp(y0, y, k); o.up = h * (1 - k) + Math.sin(k * Math.PI) * 90; }); drop(A.marks, p); drop(A.flying, o); burst(x, y, 6, DUSTC, 26, 80); shake(2.5); if (farFrom(p, hero) < C9.stoneR) hurt(x, y, .9); };
+  // the ram scrapes the ground, then runs: the lane shows where, but not how far. Afterwards it needs a rest
+  const charge = function* (f, m) {
+    const { A } = f; let g = aim(m, hero); const l = m.mark = { type: 'lane', x: m.x, y: m.y, g, u0: 12, len: 90, w: C9.lane, dash: 1 }; A.marks.push(l); yield* during(.75, (k, dt) => { if (m.hp <= 0) return; let w = aim(m, hero) - g; w = Math.atan2(Math.sin(w), Math.cos(w)); g += clamp(w, -3 * dt, 3 * dt); l.g = g; l.x = m.x; l.y = m.y; l.len = 90 + 220 * k; m.a = Math.atan2(Math.cos(g), Math.sin(g) / SQ); m.ph += dt * 16; if (Math.random() < dt * 22) burst(m.x, m.y, 1, DUSTC, 2, 30); });
+    l.dash = 0; yield* wait(.6); drop(A.marks, l); m.mark = null; if (m.hp <= 0) return; const far = 130 + Math.random() * 240; let u = 0;
+    while (u < far && m.hp > 0) { const dt = yield, p = ahead(m, g, C9.ramSpeed * dt); if (!open9(p.x, p.y)) { shake(3); burst(m.x, m.y, 12, DUSTC, 18, 70); break; } m.x = p.x; m.y = p.y; u += C9.ramSpeed * dt; m.ph += dt * 24; if (Math.random() < dt * 40) burst(m.x, m.y, 2, DUSTC, 2, 40); if (farFrom(m, hero) < C9.lane + 1) hurt(m.x, m.y, 1.25); }
+    m.stars = 1; yield* wait(1.7); m.stars = 0; m.busy = 0; m.wait = 1.6 + Math.random() * 1.4;
+  };
+  // the eagle flies over land and rock alike
+  function eagle(f, m, dt, d) { m.up = Math.min(84, (m.up || 0) + dt * 90); m.turn = (m.turn ?? Math.random() * TAU) + dt * 1.5; m.wait -= dt; const x = hero.x + Math.cos(m.turn) * 105, y = hero.y + Math.sin(m.turn) * 72, far = Math.hypot(x - m.x, y - m.y), v = Math.min(far, (d > 260 ? 260 : 170) * dt); m.a = Math.atan2(x - m.x, y - m.y); if (far > 1) { m.x += (x - m.x) / far * v; m.y += (y - m.y) / far * v; } m.ph += dt * m.step * 1.4; if (m.wait <= 0 && d < 170 && m.up > 80 && f.A.foes.filter(q => q.busy && !q.stars && q.name !== 'marmot').length < SPECIAL[f.wave]) { m.busy = 1; task(dive(f, m)); } }
+  const dive = function* (f, m) { const { A } = f, p = m.mark = { type: 'pie', x: hero.x, y: hero.y, r: C9.diveR, k: 0 }, x0 = m.x, y0 = m.y; A.marks.push(p); yield* during(C9.diveWarn, (k, dt) => { const s = Math.max(0, (k - .55) / .45) ** 2; p.k = k; if (k < .35) { p.x += (hero.x - p.x) * Math.min(1, dt * 5); p.y += (hero.y - p.y) * Math.min(1, dt * 5); } m.x = lerp(x0, p.x, s); m.y = lerp(y0, p.y, s); m.up = lerp(84 + 14 * Math.min(1, k * 2.5), 0, s); m.a = Math.atan2(p.x - x0, p.y - y0); m.ph += dt * 20; }); drop(A.marks, p); m.mark = null; m.up = 0; burst(m.x, m.y, 4, DUSTC, 18, 70); shake(2); if (farFrom(p, hero) < C9.diveR) hurt(p.x, p.y, 1); m.stars = 1; yield* wait(C9.sit); m.stars = 0; m.busy = 0; m.wait = 2.2 + Math.random() * 2; };
+  // ---------------------------------------------------------------- the event itself
+  const climb = function* (f) {
+    const { A } = f; f.last = true; /* no finale of the usual kind */ f.left = ALL; f.hurry = 0; f.m.hits = ALL; f.m.hp = ALL;
+    for (const [n, list] of WAVES.entries()) {
+      f.wave = n; $('foe').textContent = `The Landslide, wave ${n + 1} of ${WAVES.length}`; GUARD9.tell(f, TOLD[n], 5.5); A.rings.push({ x: A.trail.at(-1)[0], y: A.trail.at(-1)[1], t: 0, l: 1.4, r: 170, c: VIO }); yield* during(n ? 1.2 : 1.6, k => { shake(k * 2); });
+      for (const k of list) { while (A.foes.length >= CROWD[n]) yield; send(f, k); yield* wait(k === 'great' ? 0 : C9.gap); }
+      while (A.foes.length) yield;
+      const [x, y] = A.trail[A.gates[n]]; flash9(A, x, y, 30); shake(4); if (f.hearts < C9.hearts) { f.hearts = Math.min(C9.hearts, f.hearts + 3); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } curtain(A, n + 1);
+      if (n < WAVES.length - 1) { GUARD9.tell(f, 'Wave ' + (n + 1) + ' is beaten. The curtain moves up the path', C9.pause); yield* wait(C9.pause); }
+    }
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .5; A.msg = 'The mountain is quiet again. The way up to Stoxel 13 is free!'; A.msgT = T + 8; for (const i of A.gates) flash9(A, ...A.trail[i], 12); stop(true); A.props = []; A.flying = [];
+  };
+  Object.assign(FIGHTS, { climb: {
+    hits: ALL, size: 1, hearts: C9.hearts, guard: 1, event: 1, rest: 'The monsters pushed you off the mountain. Catch your breath and try again!',
+    warm() { const l = new Set(); for (const k in KIND) for (const s of [KIND[k][2]].flat()) l.add(kindOf(k) + ',' + s); for (const q of l) { const [k, s] = q.split(','); for (let i = 0; i < 8; i++) for (let y = 0; y < 8; y++) askPose([k, y, i, 0, +s]); } },
+    props(A) { A.rings = []; A.flying = []; A.foot = Math.max(0, A.gates[0] - 14); curtain(A, 0); if (AWAKE.has(A.boss)) A.props = []; return A.props; },
+    // it begins when somebody sets foot on the path; nobody who comes down from above starts it
+    near(A) { const [i, d] = nearest(A, hero); return d < 40 && i > A.gates[0] * .3 && i < A.gates[0]; },
+    left() { return nearest(fight.A, hero)[1] > 400; },
+    main: climb,
+    always(f, dt) { if ((f.noteT -= dt) <= 0) f.note = ''; const { A } = f; f.at = nearest(A, hero); f.hurry -= dt; f.m.hp = Math.max(1, f.left);
+      for (const m of A.foes.slice()) { live9(f, m, dt); if (fight !== f) return; }
+      // they do not stand inside each other
+      for (const a of A.foes) for (const b of A.foes) if (a !== b && !a.busy && !(a.up > 9) && !(b.up > 9)) { const x = a.x - b.x, y = a.y - b.y, d = Math.hypot(x, y * SQ), r = 11 * (a.size + b.size); if (d < r && d > .1) { const k = (r - d) * dt * 5, nx = a.x + x / d * k, ny = a.y + y / d * k; if (open9(nx, ny)) { a.x = nx; a.y = ny; } } } },
+    struck(f, m, n) { if (m.up > 24) { burst(m.x, m.y, m.up, WHITE, 4, 30); return true; } m.hp -= n; m.sting = .12; burst(m.x + (hero.x - m.x) * .3, m.y + (hero.y - m.y) * .3, 16, WHITE, 12, 50); if (m.sing) { m.sing = 0; GUARD9.once(f, 'hush', 'You stopped its whistle!', 2.5); } if (m.hp <= 0) { bye(f, m); return true; } if (!m.busy && m.name !== 'great') { const p = ahead(m, aim(hero, m), m.name === 'cairn' ? 5 : 19); if (open9(p.x, p.y)) { m.x = p.x; m.y = p.y; } m.hold = Math.max(m.hold, .38); } return true; },
+    // the curtain stands open for somebody who is already above it
+    idle(A, dt) { for (let i = A.rings.length; i--;) if ((A.rings[i].t += dt) > A.rings[i].l) A.rings.splice(i, 1); if (!A.props.length) return; const [i, d] = nearest(A, hero), above = d < 60 && i > A.gates[A.gate] + 3 || hero.y < A.trail.at(-1)[1] - 30; for (const p of A.props) p.rad = above ? 0 : 15; },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; if (A.over || fight) return ''; const [i, d] = nearest(A, hero); return d < 90 && i < A.gates[0] ? 'A violet curtain closes the path. High above, Stoxel 13 rumbles' : ''; },
+    floor(A) { if (A.props.length) { const i = A.gates[A.gate], [u, v] = across(A, i), [x, y] = A.trail[i]; ground(x - 36, y - 36, x + 36, y + 36, (X, Y, q) => { const a = X - x, b = Y - y, w = Math.abs(a * u + b * v), l = Math.abs(a * v - b * u); if (w < 28 && l < 15) glowing(q, VIO[l < 3 ? 3 : 2], (1 - l / 15) * 200 | 0, 1); }); }
+      for (const o of A.rings) { const k = o.t / o.l, r = o.r * Math.sqrt(k); ground(o.x - r, o.y - r / SQ, o.x + r, o.y + r / SQ, (X, Y, q) => { const d = Math.hypot(X - o.x, (Y - o.y) * SQ); if (d < r && d > r - 3.5) glowing(q, o.c[3], 230 * (1 - k) | 0, 1); }); } },
+    draw(A, live) {
+      const f = fight?.A === A ? fight : null;
+      if (A.props.length) { const i = A.gates[A.gate], [u, v] = across(A, i), [x0, y0] = A.trail[i]; for (const s of [-8, 0, 8]) for (let k = -30; k <= 30; k++) { const x = x0 + u * k + v * s, y = y0 + v * k - u * s; /* three sheets, so that it can be seen from the side too */ if (Math.abs(x - camX - W / 2) > W / 2 + 4) continue; live.push({ y, f: () => { const X = Math.round(x - camX), Y = Math.round(y - yOf(x, y) - camY), h = 46 - Math.abs(k) * .3 + Math.sin(k * .5 + T * 2) * 4; for (let j = 0; j < h; j++) { const n = noise(k * .13 + 9 + s, j * .07 - T * 1.1) + (noise(k * .4, j * .2 - T * 2) - .5) * .4, e = j / h; if (n < (s ? .42 : .3) + e * .3 || (e > .6 && bay(X, Y - j) < (e - .6) * 2)) continue; px(X, Y - j, VIO[n > .72 ? 4 : n > .58 ? 3 : n > .46 ? 2 : 1], 1, 255); } } }); } }
+      for (const o of A.flying) { const s = own('climb stone', () => sprite(40, 40, 20, 24, [ball(0, 6, 0, [8, 6.5, 7.5], K.rock.slice(1), { tx: (x, y, z) => (noise(x * .25 + 3, y * .25 + z * .2) - .5) * .6 })], { yaw: .4, zoom: 1.4 })); if (o.up < 60) shadow(s, o.x, o.y); live.push({ y: o.y + 40, f: () => blit(s, o.x, o.y, 0, 245, Math.round(o.up)) }); }
+      if (!f) return;
+      for (const m of A.foes) {
+        const high = MON.LIST[m.k.slice(0, -1)][3] * m.size * .55 + (m.up || 0);
+        if (m.stars) live.push({ y: m.y + 30, f: () => { for (let i = 0; i < 3; i++) { const a = T * 5 + i * TAU / 3, X = Math.round(m.x + Math.cos(a) * 13 - camX), Y = Math.round(m.y - yOf(m.x, m.y) - camY - high + Math.sin(a) * 4); for (const [i9, j9] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) px(X + i9, Y + j9, FLAME[i9 || j9 ? 2 : 3], 1, 255); } } });
+        // the marmot's whistle: a golden bar over its head fills up
+        if (m.sing) live.push({ y: m.y + 30, f: () => { const X = Math.round(m.x - camX), Y = Math.round(m.y - yOf(m.x, m.y) - camY - high - 6); for (let i = -11; i <= 11; i++) for (let j = 0; j < 3; j++) px(X + i, Y + j, (i + 11) / 22 < m.sing ? GOLD9[j ? 1 : 2] : VIO[0], 1, 255); } });
+        if (f.hurry > 0 && m.name !== 'marmot' && Math.random() < .12) parts.push({ x: m.x + (Math.random() - .5) * 16, y: m.y, z: 4 + (m.up || 0) + Math.random() * 14, vx: 0, vy: 0, vz: 16, t: 0, l: .4, c: GOLD9 });
+      }
+    },
+    lights(A) { const l = [], [x, y] = A.trail.at(-1); if (A.props.length) { const q = A.trail[A.gates[A.gate]]; l.push([q[0], q[1], 24 + yOf(...q), 110, .5, .2, .9]); } if (fight?.A === A) { l.push([x, y, 40 + yOf(x, y), 190 + Math.sin(T * 5) * 20, .7, .25, 1.1]); for (const m of A.foes) if (m.white > 0) l.push([m.x, m.y, 14 + yOf(m.x, m.y), 60, .4, .15, .7]); } return l; },
+  } });
+}
 // ---------------------------------------------------------------- drawing one frame
 const cv = $('view'), cx = cv.getContext('2d'), lo = mk(W, H), lx = lo.getContext('2d'), img = lx.createImageData(W, H), fb = new Uint32Array(img.data.buffer), gl = mk(W, H), gx = gl.getContext('2d'), gimg = gx.createImageData(W, H), gb = new Uint32Array(gimg.data.buffer), sm = mk(W / 4, H / 4), sx = sm.getContext('2d');
 const lit = new Uint8Array(W * H), emi = new Uint8Array(W * H), dyn = new Uint8Array(W * H), wG = new Uint32Array(W * H), wD = new Uint16Array(W * H), wL = new Uint8Array(W * H), wS = new Uint8Array(W * H), LW = W >> 1, LH = H >> 1, lights = new Float32Array(LW * LH * 3), MOTE = K.vio.slice(1), GLOW = new Set([HC.mStox, HC.mSyla, HC.mTrix, MOTE]);
@@ -4563,8 +4695,8 @@ function draw() {
   camY = Math.round(clamp(hy0 - H / 2 - 28, topEdge(), bottomEdge())) + quakeY(); around(); const MV = mover();
   dyn.fill(0); sky(); const hf = Math.floor(hero.ph / TAU * STEPS[hero.mv]) % STEPS[hero.mv], A = hero.act, hc = A ? A.i + 1 : !main && hero.cast > 0 ? 1 : 0, hs = A ? pose(gearUp(), hero.yaw, 0, 0, hc) : pose(gearUp(), hero.yaw, hf, hero.mv, hc);
   castShadow(dyn, hs, hero.x, hy0, W, H, camX, camY); const live = [{ y: hero.y, f: () => sore > 0 && Math.sin(sore * 38) > .2 || blit(hs, hero.x, hero.y, 0, 245) }];
-  for (const m of mobs) if (m.dead <= 0 && Math.abs(m.x - camX - W / 2) < W / 2 + 70 && Math.abs(m.y - camY - H / 2) < H / 2 + 100) { const yw = (Math.round(m.a / TAU * 8) + 16) % 8, fr = Math.floor(m.ph / TAU * 8) & 7, s = pose(m.k, yw, fr, 0, m.size || 0); if (!m.away && !m.hide && !(m.up > 40)) castShadow(dyn, s, m.x, m.y - yOf(m.x, m.y), W, H, camX, camY); live.push({ y: m.y, f: () => m.area ? drawFoe(s, m) : blit(s, m.x, m.y, 0, 240) }); }
-  for (const c of here9) for (const e of c.e) if (!OFF9.has(e.off) && e.x > camX - 80 - FARSIDE && e.x < camX + W + 80 + FARSIDE && e.y > camY - 60 && e.y < camY + H + FARUP) live.push({ y: e.y, f: () => blit(e.s, e.x, e.y, e.sway ? Math.sin(T * .9 + e.ph) * e.sway : 0, 235, e.top ? -e.top : 0, e.z) });
+  for (const m of mobs) if (m.dead <= 0 && Math.abs(m.x - camX - W / 2) < W / 2 + 70 && Math.abs(m.y - camY - H / 2) < H / 2 + (m.area ? 260 : 100)) { const yw = (Math.round(m.a / TAU * 8) + 16) % 8, fr = Math.floor(m.ph / TAU * 8) & 7, s = pose(m.k, yw, fr, 0, m.size || 0); if (!m.away && !m.hide && !(m.up > 40)) castShadow(dyn, s, m.x, m.y - yOf(m.x, m.y), W, H, camX, camY); live.push({ y: m.y, f: () => m.area ? drawFoe(s, m) : blit(s, m.x, m.y, 0, 240) }); }
+  for (const c of here9) for (const e of c.e) if (!OFF9.has(e.off) && e.x > camX - 80 - FARSIDE && e.x < camX + W + 80 + FARSIDE && e.y > camY - 60 - FARLOW && e.y < camY + H + FARUP) live.push({ y: e.y, f: () => blit(e.s, e.x, e.y, e.sway ? Math.sin(T * .9 + e.ph) * e.sway : 0, 235, e.top ? -e.top : 0, e.z) });
   extras(live); drawStoxels(live); drawAreas(live); for (const f of FIRES) live.push({ y: f.y, f: () => drawFire(f) }); for (const s of shots) live.push({ y: s.y, f: () => { if (s.arrow) return blit(pose(...s.arrow), s.x, s.y, 0, 245, Math.round(s.h - 26)); const Y = s.y - yOf(s.x, s.y) - camY - s.h; disc(s.x - camX, Y, 4, s.c[1], 1); disc(s.x - camX, Y, 2.4, s.c[3], 1); } });
   live.sort((a, b) => a.y - b.y); const cs = Math.floor(T * 5), beat = Math.sin(T * 1.6) * .5 + .5;
   for (let cy = Math.floor(camY / CS); cy * CS < camY + H; cy++) for (let cx = Math.floor(camX / CS); cx * CS < camX + W; cx++) { const c = chunks.get(cy * HX + cx), a = Math.max(0, camX - cx * CS), b = Math.min(CS, camX + W - cx * CS), o = cx * CS + a - camX; for (let r = Math.max(0, camY - cy * CS); r < CS && cy * CS + r < camY + H; r++) { const t = (cy * CS + r - camY) * W + o, f = r * CS + a, n = r * CS + b; if (c) { wG.set(c.g.subarray(f, n), t); wD.set(c.d.subarray(f, n), t); wL.set(c.l.subarray(f, n), t); wS.set(c.sh.subarray(f, n), t); } else { wG.fill(K.sand[1], t, t + b - a); wD.fill(0, t, t + b - a); wL.fill(0, t, t + b - a); wS.fill(1, t, t + b - a); } } }
@@ -4637,7 +4769,7 @@ function finishMap(q, n) {
 }
 // What the map shows on top of the land: places, Stoxels, bosses, caves, and signs to the neighbouring worlds. SPOTS9 keeps them for the mouse: [x, y, reach, words, where to]
 const WORLD9 = { outpost: ["The Cartographers' Outpost", 0], peaks: ['Probability Peaks', 1], den: ['Distribution Den', 2], savanna: ['Sampling Savanna', 3], vortex: ['The Vortex of Possibilities', 4], rift: ['Regression Rift', 5], forest: ['Frequency Forest', 6], stocha: ['Stochapolis', 7], hinter: ['Hypothesis Hinterlands', 8], delta: ['Data Delta', 9], plains: ['Parameter Plains', 10], void: ['Null Hypothesis Void', 11], bay: ['Bayesian Bay', 12], plateau: ['Expectation Plateau', 13], nexus: ['The Nexus', 14] };
-const CAVE9 = { 'distribution-den.html': 'Cave to Distribution Den', 'vortex-of-possibilities.html': 'Cave to The Vortex of Possibilities', 'null-hypothesis-void.html': 'Gate to the Null Hypothesis Void', 'boss-caves.html': 'A small cave', 'index.html': 'Way back up' };
+const CAVE9 = { 'distribution-den.html': 'Gate to Distribution Den', 'vortex-of-possibilities.html': 'Cave to The Vortex of Possibilities', 'null-hypothesis-void.html': 'Gate to the Null Hypothesis Void', 'boss-caves.html': 'A small cave', 'index.html': 'Way back up' };
 const JOIN9 = typeof ZONES !== 'undefined', named = id => WORLD9[id] ? (WORLD9[id][1] ? WORLD9[id][1] + '  ' : '') + WORLD9[id][0] : ''; let SPOTS9 = [], hover = '';
 // the Stoxels a guardian still keeps asleep
 const asleep = (t, x, y) => AREAS.find(A => A.guard === t && !AWAKE.has(A.boss) && Math.hypot(A.x - x, A.y - y) < 700);
@@ -4654,7 +4786,7 @@ function openMap(on, n) {
     const told = [[HX9, HY9 - 4, 14, 14]], marks = [], free = (x, y, w) => x - w > 4 && x + w < 1096 && y > 14 && y < 706 && !told.some(t => Math.abs(t[0] - x) < t[2] + w && Math.abs(t[1] - y) < t[3] + 12);
     const mark = (x, y, r, words, draw) => { const [X, Y] = P(x, y); marks.push([X, Y - 4, draw]); told.push([X, Y - 4, r + 2, r]); SPOTS9.push([X, Y - 4, r + 6, words, [x, y]]); };
     for (const [t, x, y] of stones) { if (!inside(x, y)) continue; const guard = asleep(t, x, y), a = +t ? 'Stoxel ' + t : t === 'C' ? 'The Convergence Trial' : 'The Ascension Trial'; mark(x, y, 11, guard ? a + ', asleep. ' + MON.LIST[guard.boss.slice(0, -1)][0] + ' guards it' : a, (X, Y) => { g.beginPath(); g.arc(X, Y, 11, 0, TAU); g.fillStyle = guard ? '#66616e' : +t ? '#7a3cd8' : '#d8902a'; g.fill(); g.lineWidth = 2; g.strokeStyle = guard ? '#a8c468' : '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = '700 13px "Segoe UI", sans-serif'; g.fillText(t, X, Y + .5); }); }
-    for (const A of AREAS) { if (!inside(A.x, A.y)) continue; const beaten = AWAKE.has(A.boss), name = MON.LIST[A.boss.slice(0, -1)][0]; mark(A.x, A.y + (A.guard ? A.sign || 90 : 0), 12, beaten ? name + ' is beaten' : name + (A.guard ? ', guardian of Stoxel ' + A.guard : ', a boss'), (X, Y) => { g.beginPath(); for (const [a, b] of [[0, -13], [13, 0], [0, 13], [-13, 0]]) g.lineTo(X + a, Y + b); g.closePath(); g.fillStyle = beaten ? '#3c8c44' : '#c02c38'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffe0a0'; g.stroke(); g.fillStyle = '#fff'; g.font = '700 15px "Segoe UI", sans-serif'; g.fillText(beaten ? '\u2713' : '!', X, Y + .5); }); }
+    for (const A of AREAS) { if (!inside(A.x, A.y)) continue; const beaten = AWAKE.has(A.boss), name = nameOf(A); mark(A.x, A.y + (A.guard ? A.sign || 90 : 0), 12, A.task ? name + (beaten ? ' is over' : A.task) : beaten ? name + ' is beaten' : name + (A.guard ? ', guardian of Stoxel ' + A.guard : ', a boss'), (X, Y) => { g.beginPath(); for (const [a, b] of [[0, -13], [13, 0], [0, 13], [-13, 0]]) g.lineTo(X + a, Y + b); g.closePath(); g.fillStyle = beaten ? '#3c8c44' : '#c02c38'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#ffe0a0'; g.stroke(); g.fillStyle = '#fff'; g.font = '700 15px "Segoe UI", sans-serif'; g.fillText(beaten ? '\u2713' : '!', X, Y + .5); }); }
     for (const c of GATES) { if (!inside(c.x, c.y)) continue; mark(c.x, c.y, 10, CAVE9[c.page] || 'A cave', (X, Y) => { g.fillStyle = '#120c18'; g.strokeStyle = '#e0b070'; g.lineWidth = 2.5; g.beginPath(); g.arc(X, Y - 1, 8, Math.PI, 0); g.lineTo(X + 8, Y + 8); g.lineTo(X - 8, Y + 8); g.closePath(); g.fill(); g.stroke(); }); }
     if (JOIN9) { const z = ZONES[mapN]; g.font = '600 14px Georgia, serif'; for (const [e, t, x, y] of [['west', '\u25c0 ', 0, 360], ['east', ' \u25b6', 1100, 360], ['north', '\u25b2 ', 550, MY + 16], ['south', '\u25bc ', 550, MY + B.h - 16]]) { const o = z[e]; if (!o) continue; const s = e === 'east' ? WORLD9[o.id][0] + t : t + WORLD9[o.id][0], w = g.measureText(s).width / 2 + 9, X = clamp(x, w + 5, 1095 - w); let Y = y; for (const d of [0, 34, -34, 68, -68, 102, -102]) if (free(X, y + d, w)) { Y = y + d; break; } told.push([X, Y, w, 13]); marks.push([X, Y, () => { g.font = '600 14px Georgia, serif'; plaque(g, s, X, Y, { back: 'rgba(20,44,60,.9)', edge: '#6cb8d8', ink: '#dff4ff' }); }]); SPOTS9.push([X, Y, w, 'To ' + WORLD9[o.id][0] + ': click to open its map', null, o.n, 13]); } }
     // names look for a free spot near their place, so that no name covers a mark or another name
@@ -4679,7 +4811,7 @@ $('mapall').onclick = e => { openMap(true, mapN < 0 ? zoneHere() : -1); e.target
 $('mapb').onclick = e => { openMap(!onMap); e.target.blur(); }; $('full').onclick = e => { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen(); e.target.blur(); };
 for (const b of $('times').children) b.onclick = () => { target = b.dataset.time; for (const q of $('times').children) q.setAttribute('aria-pressed', q === b); b.blur(); };
 for (const [n, , , , x, y] of PLACES) { const b = document.createElement('button'); b.textContent = n; b.onclick = () => { goTo(x, y); b.blur(); }; $('go').append(b); }
-for (const A of AREAS) $('boss').append(new Option(MON.LIST[A.boss.slice(0, -1)][0], A.boss));
+for (const A of AREAS) $('boss').append(new Option(nameOf(A), A.boss));
 if (!AREAS.length) $('bosses').parentNode.style.display = 'none';
 // a beaten guardian that is picked here comes back for another fight
 $('visit').onclick = e => { const A9 = AREAS.find(A => A.boss === $('boss').value); if (!fight && AWAKE.delete(A9.boss)) { keepAwake(); A9.m = null; } goTo(...AREAS.find(A => A.boss === $('boss').value).visit); e.target.blur(); };

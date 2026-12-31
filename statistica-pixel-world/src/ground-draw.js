@@ -7,7 +7,7 @@ const chalkAt = (x, y) => { for (const c of chalkHere) { const i = x - c.x, j = 
 // Rows go up the screen, so high land from further south covers what is behind it.
 function drawChunk(cx, cy) {
   const X0 = cx * CS, R0 = cy * CS, R1 = R0 + CS, N = CS * CS, g = new Uint32Array(N), d = new Uint16Array(N), l = new Uint8Array(N), sh = new Uint8Array(N); if (R1 < TOP - 200) return { g, d, l, sh };
-  const ya = Math.max(TOP, R0 - 72), yb = R1 + tallest(X0, R0), sw = CS + 4, H = new Float32Array(sw * (yb - ya + 4)), M = new Uint16Array(H.length);
+  const ya = Math.max(TOP, R0 - 72 - (typeof sunk === 'function' ? sunk(X0, R0) : 0)), yb = R1 + tallest(X0, R0), sw = CS + 4, H = new Float32Array(sw * (yb - ya + 4)), M = new Uint16Array(H.length);
   for (let y = ya - 2; y < yb + 2; y++) for (let i = 0; i < sw; i++) { const q = (y - ya + 2) * sw + i; H[q] = heightAt(X0 - 2 + i, y); M[q] = heightAt.m; }
   // sunlight comes from the left and a little from behind
   const xs = X0 - 224, ys = ya - 74, w2 = 240, h2 = (yb - ys >> 1) + 1, L = new Float32Array(w2 * h2), dark = new Uint8Array(w2 * h2);

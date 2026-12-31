@@ -8,17 +8,19 @@ const farFrom = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * SQ), within = (A, 
 const AWAKE = new Set(); try { for (const k of JSON.parse(localStorage.getItem('statistica-guardians') || '[]')) AWAKE.add(k); } catch { /* no storage: only for this visit */ }
 function keepAwake() { try { localStorage.setItem('statistica-guardians', JSON.stringify([...AWAKE])); } catch { /* the same */ } }
 const OFF9 = new Set(); // things of the land that a fight has taken away for the moment (off: their name)
+// an event has no boss, only a name of its own (name, and task: what it does for the traveller)
+const nameOf = A => A.name || MON.LIST[A.boss.slice(0, -1)][0];
 let fight = null, quake = 0, sore = 0, gloom = 1, flash = 0; const kick = { x: 0, y: 0, t: 0 };
 const tint = (a, b, k) => { const n = 256 - k; return (255 << 24 | ((a >>> 16 & 255) * n + (b >>> 16 & 255) * k >> 8) << 16 | ((a >>> 8 & 255) * n + (b >>> 8 & 255) * k >> 8) << 8 | (a & 255) * n + (b & 255) * k >> 8) >>> 0; };
 // pictures for the fights are drawn once, when somebody first comes near
 const own = (k, make) => memo('area ' + k, () => { const s = make(); if (s.job) s.job.skip = true; s.px; return s; });
 // ---------------------------------------------------------------- setting up and resetting
 function fresh(A) {
-  const F = FIGHTS[A.play], k = A.boss, [, , , , , , go, , step] = MON.LIST[k.slice(0, -1)];
-  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = !!F.guard && AWAKE.has(k); if (A.over) A.foes = A.props = []; A.sky = 0; cellKey = '';
+  const F = FIGHTS[A.play], k = A.boss, [, , , , , , go, , step] = MON.LIST[k.slice(0, -1)] || [];
+  A.m = { k, go, speed: 0, step, x: A.x, y: A.y, hx: A.x, hy: A.y, a: 0, ph: 0, dead: 0, hits: F.hits, hp: F.hits, size: F.size, up: 0, area: A }; A.foes = F.event ? [] : [A.m]; A.props = F.props(A); A.marks = []; A.booms = []; A.lights = []; A.orbs = []; A.over = !!F.guard && AWAKE.has(k); if (A.over) A.foes = A.props = []; A.sky = 0; cellKey = '';
 }
 const PLAYED = () => AREAS.filter(A => !A.door), nearAreas = () => PLAYED().filter(A => A.m && Math.abs(A.x - hero.x) < 1500 && Math.abs(A.y - hero.y) < 1100), areaMobs = () => nearAreas().flatMap(A => A.foes);
-function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = MON.LIST[A.boss.slice(0, -1)][0]; }
+function begin(A) { fight = { A, m: A.m, F: FIGHTS[A.play], t: 0, out: 0, tasks: [], last: false, hearts: FIGHTS[A.play].hearts || 0 }; fight.main = fight.F.main(fight); $('life').style.opacity = 1; $('foe').textContent = nameOf(A); }
 function stop(won) { const A = fight.A; $('life').style.opacity = 0; gloom = 1; fight = null; if (!won) return fresh(A); A.over = true; A.orbs = []; A.marks = A.marks.filter(m => m.keep); A.foes = []; cellKey = ''; }
 // all hearts gone: the picture goes dark, the hero stands at the way in again and the boss is as before
 function lose(f) { const { A } = f; stop(false); A.msg = f.F.rest || 'You need a break, and it falls asleep again. Try once more!'; A.msgT = T + 6; pass = { t: 0, x: A.visit[0], y: A.visit[1], yaw: 4, name: '' }; }
@@ -42,14 +44,14 @@ function hitFoe(m, c, x, y, n) {
 function knockProps(reach, sx, sy) { if (!fight?.F.knock) return; for (const p of fight.A.props) { const dx = p.x - hero.x, dy = (p.y - hero.y) * SQ, d = Math.hypot(dx, dy); if (p.rad && d < reach + 14 && (d < 16 || (dx * sx + dy * sy) / d > .2)) fight.F.knock(fight, p); } }
 function wound(f, n) {
   if (f.m.safe) return; f.m.hp -= n; f.m.sting = .12; if (f.m.hp > 0) return;
-  const m = f.m; for (let i = 0; i < 5; i++) burst(m.x + (Math.random() - .5) * 30, m.y, 8 + i * 12, [MON.M[DUST[m.k.slice(0, -1)][0]], FLAME, WHITE][i % 3], 40, 90); shake(6); m.dead = 1e9; f.F.fell?.(f); stop(true);
+  const m = f.m; for (let i = 0; i < 5; i++) burst(m.x + (Math.random() - .5) * 30, m.y, 8 + i * 12, [dustOf(m.k), FLAME, WHITE][i % 3], 40, 90); shake(6); m.dead = 1e9; f.F.fell?.(f); stop(true);
 }
 function updateAreas(dt) {
   quake = Math.max(0, quake - dt * 9); sore -= dt; flash = Math.max(0, flash - dt * 1.6);
   if (kick.t > 0) { kick.t -= dt; const x = hero.x + kick.x * dt, y = hero.y + kick.y * dt; if (!blocked(x, hero.y)) hero.x = x; if (!blocked(hero.x, y)) hero.y = y; }
   for (const A of PLAYED()) {
     const far = Math.abs(A.x - hero.x) > 1500 || Math.abs(A.y - hero.y) > 1100; if (far) { if (A.m && fight?.A !== A) A.m = null; continue; } if (!A.m) { fresh(A); FIGHTS[A.play].warm?.(); }
-    const E = within(A, hero); if (!fight && !A.over && E < (A.start || .86)) begin(A); if (A.over && E > 1.5 && !FIGHTS[A.play].guard) fresh(A);
+    const E = within(A, hero); if (!fight && !A.over && (FIGHTS[A.play].near ? FIGHTS[A.play].near(A) : E < (A.start || .86))) begin(A); if (A.over && E > 1.5 && !FIGHTS[A.play].guard) fresh(A);
     for (const m of A.foes) if (m.sting > 0) m.sting -= dt; for (const l of [A.booms, A.lights]) for (let i = l.length; i--;) if ((l[i].t += dt) > l[i].l) l.splice(i, 1);
     for (let i = A.marks.length; i--;) { const m = A.marks[i]; m.t = (m.t || 0) + dt; if (m.l && m.t > m.l) A.marks.splice(i, 1); } FIGHTS[A.play].idle?.(A, dt);
   }
@@ -61,7 +63,8 @@ function updateAreas(dt) {
 }
 // ---------------------------------------------------------------- marks on the ground. Every point of the picture knows which spot of land it shows (wD)
 function ground(x0, y0, x1, y1, fn) {
-  const z = yOf(clamp((x0 + x1) / 2, 1, WW - 2), (y0 + y1) / 2), a = Math.max(0, Math.floor(x0 - camX)), b = Math.min(W - 1, Math.ceil(x1 - camX)), c = Math.max(0, Math.floor(y0 - z - camY - 8)), d = Math.min(H - 1, Math.ceil(y1 - z - camY + 8));
+  // on a slope the land under the mark is not equally high everywhere
+  const xm = clamp((x0 + x1) / 2, 1, WW - 2), ym = (y0 + y1) / 2, zs = [yOf(xm, ym), yOf(xm, y0), yOf(xm, y1), yOf(clamp(x0, 1, WW - 2), ym), yOf(clamp(x1, 1, WW - 2), ym)], zt = Math.max(zs[0], Math.min(zs[0] + 90, Math.max(...zs))), zb = Math.min(zs[0], Math.max(zs[0] - 90, Math.min(...zs))), a = Math.max(0, Math.floor(x0 - camX)), b = Math.min(W - 1, Math.ceil(x1 - camX)), c = Math.max(0, Math.floor(y0 - zt - camY - 8)), d = Math.min(H - 1, Math.ceil(y1 - zb - camY + 8));
   for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) { const q = j * W + i; if (wG[q] && wL[q] !== 3) fn(i + camX, wD[q], q); }
 }
 const glowing = (q, c, k, e = 4) => { fb[q] = tint(fb[q], c, k); emi[q] = e; };

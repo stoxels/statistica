@@ -1,7 +1,7 @@
 // ================================================================ The World of Statistica: what stands and lives in all zones together
 // Every zone (things-NAME.js) furnishes itself in its own frame, ZT; here its things are moved to their place in the large land.
 const all = f => ZT.flatMap(z => f(z)), moved = z => ([x, y, ...r]) => [x + z.ox, y + z.oy, ...r];
-const AREAS = all(z => z.AREAS.map(a => ({ ...a, x: a.x + z.ox, y: a.y + z.oy, visit: moved(z)(a.visit) }))), LOOK = all(z => z.LOOK.map(moved(z))).map(q => q[2] === 7000 ? [q[0], 700, 7000, 300, 640, 1] : q), START = moved(ZT[0])(ZT[0].START), SKY = ZT[0].SKY;
+const AREAS = all(z => z.AREAS.map(a => ({ ...a, x: a.x + z.ox, y: a.y + z.oy, visit: moved(z)(a.visit), ...(a.trail && { trail: a.trail.map(moved(z)) }) }))), LOOK = all(z => z.LOOK.map(moved(z))).map(q => q[2] === 7000 ? [q[0], 700, 7000, 300, 640, 1] : q), START = moved(ZT[0])(ZT[0].START), SKY = ZT[0].SKY;
 const FIRES = all(z => z.FIRES.map(f => ({ ...f, x: f.x + z.ox, y: f.y + z.oy }))), GATES = all(z => z.GATES.map(g => ({ ...g, x: g.x + z.ox, y: g.y + z.oy, arrive: moved(z)(g.arrive) })));
 // doors of houses: the spot in front of the house, and the spot inside behind the door
 const DOORS = all(z => z.DOORS.map(d => ({ ...d, x: d.x + z.ox, y: d.y + z.oy, ix: d.ix + z.ox, iy: d.iy + z.oy })));
@@ -69,7 +69,9 @@ const drawStoxels = () => {}, drawChalk = () => {};
 // moving water: where the whole picture lies in the middle of one zone, that zone is asked directly, which is much faster
 const mover = () => { const a = middle(camX, camY), b = a && middle(camX + W, camY + H + 330); return a && a === b ? { f: a.L.moving, x: a.ox, y: a.oy } : { f: moving, x: 0, y: 0 }; };
 // a zone with a high mountain wants things looked for further away (REACH), and the view tilted down at its cliffs (BELOW)
-const BELOW = all(z => z.BELOW.map(moved(z))), REACH = () => { for (const z of ZT) if (z.REACH && camX + W > z.ox - 200 && camX < z.ox + ZW + 200 && camY > z.oy - 500 && camY < z.oy + 4000) return [clamp(z.oy + 1720 - camY - H, z.REACH[0], 1250), z.REACH[1]]; return [330, 0]; };
+const BELOW = all(z => z.BELOW.map(moved(z))), REACH = () => { for (const z of ZT) if (z.REACH && camX + W > z.ox - 200 && camX < z.ox + ZW + 200 && camY > z.oy - 500 && camY < z.oy + 4000) return [clamp(z.oy + 1720 - camY - H, z.REACH[0], 1250), z.REACH[1], lowHere()]; return [330, 0, lowHere()]; };
+// how much further north things are looked for, because the land here lies deep (sunk in joined-land.js)
+const lowHere = () => Math.max(sunk(camX, camY), sunk(camX + W / 2, camY), sunk(camX + W, camY), sunk(camX + W / 2, camY + H));
 // ---------------------------------------------------------------- the camera at the ends of the land
 // There is sea on all sides (coast.js); openSky: 0 where the land goes on to the north
 const leftEdge = () => -MX, rightEdge = () => WW + MX - W, bottomEdge = () => indoors(hero.y) ? 1e9 : WH - H - 34;
