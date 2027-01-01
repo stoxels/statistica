@@ -28,7 +28,7 @@ const dish = [box(0, 1.5, 0, 6, 2, 6, K.slate, { rd: .6 }), limb(V(0, 0, 0), V(0
 // ---------------------------------------------------------------- animals, monsters, bosses, plants
 // The Puddle and The Dancer are the two trial bosses of this world in the game
 // The Lodestone is the guardian of Stoxel 10. bare: nothing from outside grows here
-// SCRAP9, what sticks in the ground: kind, angle, distance. Free are the ways in (west, south-east) and the way to the cave (south)
+// SCRAP9, what sticks in the ground: kind, angle, distance. Free are the ways in (west, south-east) and the south
 // scraps: where every piece lies, measured from the middle; the fight (fights-lodestone.js) tears them out
 const SCRAP9 = [['sword', -2.86, 1.1], ['shield', -2.62, 1.2], ['pike', -2.42, 1.12], ['chain', -2.2, 1.22], ['sword', -1.98, 1.1], ['sword', -1.14, 1.12], ['chain', -.86, 1.2], ['pike', -.62, 1.14], ['wheel', -.4, 1.24], ['sword', -.2, 1.12], ['shield', .02, 1.2], ['pike', .2, 1.12], ['wheel', .98, 1.2], ['sword', 1.16, 1.1], ['chain', 1.98, 1.24], ['sword', 2.14, 1.1], ['shield', 2.32, 1.22], ['pike', 2.5, 1.12], ['wheel', 2.72, 1.24]];
 const AREAS = [{ boss: 'boss_lodestone0', guard: '10', play: 'lodestone', start: .8, bare: 1.1, scraps: SCRAP9.map(([, t, E]) => [Math.round(Math.cos(t) * E * MAGNET9.a), Math.round(Math.sin(t) * E * MAGNET9.b)]), ...MAGNET9, visit: [1950, 3445] }];
@@ -88,7 +88,6 @@ function furnish() {
   for (let i = 0; i < 5; i++) SPR['col' + i] = sprite(34, 46, 17, 38, colonist(i), { yaw: i * .9 - 1.6, zoom: 1.25 });
   SPR.crate = sprite(38, 36, 19, 27, crate, { zoom: 1.25 }); SPR.sign = sprite(40, 40, 16, 34, signP, { yaw: -.2 }); SPR.cart = sprite(92, 56, 40, 40, cart, { yaw: .4, zoom: 1.4 }); SPR.bones = sprite(66, 44, 30, 30, bones5, { yaw: .4, zoom: 1.3 }); SPR.scope = sprite(50, 54, 22, 42, scope5, { yaw: .5, zoom: 1.45 }); SPR.barrel = sprite(26, 32, 13, 23, barrel5, { zoom: 1.2 }); SPR.dish = sprite(54, 72, 27, 60, dish, { yaw: .6, zoom: 1.4 }); SPR.mast = mast();
   gateway(GATE.x, GATE.y, R('#4c7a4a #88c070 #e0f4b8'), [140, .32, .5, .25], 1);
-  gateway(EXIT6.x, EXIT6.y, R('#3c1a6c #7838c8 #c890ff'), [140, .4, .2, .7], 1);
   // the two landmarks in the east
   { const s = 1.3; SPR.spire = sprite(270, 280, 135, 236, [...spire5(s, QUARTZ), ...chips(4, 12, 14.5, 8.5, QUARTZ)], { yaw: .3, pitch: .22, zoom: 4, floor: true }); SPR.obel = sprite(270, 330, 118, 284, [...obel5(s), ...chips(9, 12, 13, 8, GLASS)], { yaw: .15, pitch: .22, zoom: 4, floor: true }); add('spire', SPIRE.x, SPIRE.y, 40); for (const [i, j, q] of [[-46, 4, 28], [46, 4, 28], [-24, 18, 26], [24, 18, 26]]) blocker(SPIRE.x + i, SPIRE.y + j, q); add('obel', STONE5.x, STONE5.y, 40); for (const [i, j, q] of [[-44, 6, 24], [46, 6, 24], [14, 22, 24]]) blocker(STONE5.x + i, STONE5.y + j, q);
     home(SPIRE.x, SPIRE.y).l.push([SPIRE.x, SPIRE.y + 20, 90, 230, .3, .28, .34]); home(STONE5.x, STONE5.y).l.push([STONE5.x, STONE5.y + 30, 60, 200, .26, .1, .5]); SPR.shard = sprite(100, 100, 50, 82, spire5(1.05, QUARTZ), { yaw: .8, zoom: 1.4, floor: true }); for (const [x, y] of [[5560, 3590], [5830, 3650]]) add('shard', x, y, 15); }
@@ -130,4 +129,4 @@ function extras(live) {
   FITS.forEach(([x, y], n) => { if (Math.abs(x - camX - W / 2) > 420 || Math.abs(y - 150 - camY - H / 2) > 260) return; const l = 3 + Math.sin(T * 1.7 + n * 2) * 3; if (l > 1) live.push({ y, f: () => { const X = x - camX, Y = y - 150 - camY; for (let q = -l | 0; q <= l; q++) { px(X + q, Y, K.blue[Math.abs(q) < 2 ? 3 : 2], 1, 255); px(X, Y + q, K.blue[Math.abs(q) < 2 ? 3 : 2], 1, 255); } } }); });
 }
 const FIRES = [{ x: CAMP.x, y: CAMP.y, up: 0, k: 1, c: K.fire, ring: true, l: [190, 1, .58, .22] }, { x: COLONY5.x, y: COLONY5.y, up: 0, k: 1, c: K.fire, ring: true, l: [190, 1, .58, .22] }];
-const GATES = [{ x: GATE.x, y: GATE.y + 20, r: 17, page: 'vortex-of-possibilities.html', key: 'rift', arrive: [GATE.x + 10, GATE.y + 78], say: 'Back to the turning stars...' }, { x: EXIT6.x, y: EXIT6.y + 20, r: 17, page: 'index.html', key: 'grove', arrive: [EXIT6.x - 10, EXIT6.y + 78], say: 'Into the dark woods...' }];
+const GATES = [{ x: GATE.x, y: GATE.y + 20, r: 17, page: 'vortex-of-possibilities.html', key: 'rift', arrive: [GATE.x + 10, GATE.y + 78], say: 'Back to the turning stars...' }];
