@@ -37,7 +37,7 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   const O = { yaw: .785, pitch: .5, zoom: 1.45 };
   SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) { SPR[k] = snug(SPR[k]); SPR[k].front = 26; }
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
-  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; }
+  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; if (put.asleep.A) { SPR.lvAz = snug(sprite(112, 96, 56, 60, dulled(stepsP, GREYZ), { ...O, zoom: 1.4 })); SPR.starz = snug(sprite(76, 100, 38, 50, dulled(starP, GREYZ), { yaw: .2, pitch: .22, zoom: 2.5 })); SPR.lvAz.front = 26; } }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
   sxSeed = spinner(16, k => [104, 118, 52, 92, [...seedP, ...looseP(k / 16)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
@@ -64,8 +64,8 @@ function drawStoxels(live) {
   for (const s of PUZZLES) {
     const z = yOf(s.x, s.y), X = s.x - camX, Y = Math.round(s.y - z - camY); if (X < -90 || X > W + 90 || Y < -70 || Y > H + 250) continue; const q = s.x * .013;
     const dot = (a, b, c, l = 255) => { if (a >= 0 && b >= 0 && a < W && b < H && !(wD[b * W + a] > s.y + 9)) px(a, b, c, 1, l); };
-    const up9 = s.dull && AWAKE.has(s.by); if (up9) { s.rise = Math.min(1, (s.rise ?? 0) + .012); s.up = 34 + 28 * s.rise; live.push({ y: s.y + .5, f: () => blit(SPR.lvS, s.x, s.y, 0, 240, 0, z) }); } else if (s.dull) s.rise = 0; // its guardian is beaten: it rises and shines like the others
-    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => blit(SPR.knotz, s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
+    const up9 = s.dull && AWAKE.has(s.by); if (up9) { s.rise = Math.min(1, (s.rise ?? 0) + .012); s.up = 34 + 28 * s.rise; live.push({ y: s.y + .5, f: () => blit(SPR['lv' + s.k], s.x, s.y, 0, 240, 0, z) }); } else if (s.dull) s.rise = 0; // its guardian is beaten: it rises and shines like the others
+    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => s.k === 'A' ? blit(SPR.starz, s.x, s.y, 0, 245, 44, z) : blit(SPR.knotz, s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
       const up = Math.round(s.up) + Math.round(Math.sin(T * 1.6 + q) * 3), cy = Y - up; blit(sxKnot(T * 4 + q, true), s.x, s.y, 0, 235, up, z);
       // lightning crackles around the tangle, small splinters drift beside it
       const g = Math.floor(T * 9 + q * 7); for (let i = 0; i < 4; i++) { if (ih(g, i + 2) < .3) continue; let a = ih(g, i * 3) * TAU, r = 34 + ih(g, i + 9) * 6, u = X + Math.cos(a) * r, v = cy + Math.sin(a) * r; for (let k = 1; k < 5; k++) { const a2 = a + k * .17, r2 = r + (ih(g + k, i * 5) - .4) * 11, u2 = X + Math.cos(a2) * r2, v2 = cy + Math.sin(a2) * r2; for (let t = 0; t <= 6; t++) { const A = Math.round(lerp(u, u2, t / 6)), B = Math.round(lerp(v, v2, t / 6)); dot(A, B, SX.bolt[k & 1 ? 2 : 1]); if (k < 3) dot(A + 1, B, SX.bolt[0]); } u = u2; v = v2; } }

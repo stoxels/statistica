@@ -15,9 +15,11 @@ const GUARD9 = (() => {
   const shown = s => s && (!s.job || s.job.done), shadow = (s, x, y) => shown(s) && castShadow(dyn, s, x, y - yOf(x, y), W, H, camX, camY);
   // stars that turn above a dizzy head, h over the ground at x, y
   const starsAt = (live, x0, y0, h) => { for (let i = 0; i < 4; i++) { const a = T * 4 + i * TAU / 4, x = x0 + Math.cos(a) * 34; live.push({ y: y0 + 50, f: () => { const X = Math.round(x - camX), Y = Math.round(y0 - yOf(x0, y0) - camY - h + Math.sin(a) * 10); for (let k = -4; k <= 4; k++) for (const [u, v] of [[k, 0], [0, k]]) px(X + u, Y + v, FLAME[Math.abs(k) < 2 ? 3 : 2], 1, 255); disc(X, Y, 1.8, FLAME[3], 1); } }); } };
+  // what it guards, in words: a Stoxel, or the Ascension Trial
+  const wards = A => A.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + A.guard, Upper = s => s[0].toUpperCase() + s.slice(1);
   // beaten for good: kept in this browser, and the Stoxel wakes up
-  const beaten = A => { AWAKE.add(A.boss); keepAwake(); A.won = T; A.marks = []; A.msg = MON.LIST[A.boss.slice(0, -1)][0] + ' is beaten. Behind it, Stoxel ' + A.guard + ' wakes up!'; A.msgT = T + 7; const s = stoneOf(A); flash = .6; for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, K.vio.slice(1), 22, 90); };
-  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? 'Stoxel ' + A.guard + ' is awake. Level ' + A.guard + ' would start here' : ''; };
+  const beaten = A => { AWAKE.add(A.boss); keepAwake(); A.won = T; A.marks = []; A.msg = MON.LIST[A.boss.slice(0, -1)][0] + ' is beaten. Behind it, ' + wards(A) + ' wakes up!'; A.msgT = T + 7; const s = stoneOf(A); flash = .6; for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, K.vio.slice(1), 22, 90); };
+  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? Upper(wards(A)) + ' is awake. ' + (A.guard === 'A' ? 'It' : 'Level ' + A.guard) + ' would start here' : ''; };
   const stoneLight = A => { const s = stoneOf(A), k = Math.min(1, (T - (A.won ?? -9)) / 2); return [[s.x, s.y + 14, 48 + yOf(s.x, s.y), 130, .62 * k, .16 * k, .46 * k], [s.x, s.y + 6, 12 + yOf(s.x, s.y), 74, .06 * k, .4 * k, .38 * k]]; };
   return { half, tell, once, rough, blotch, stoneOf, shown, shadow, starsAt, beaten, sayAfter, stoneLight };
 })();

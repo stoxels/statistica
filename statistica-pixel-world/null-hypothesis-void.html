@@ -3387,7 +3387,7 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   const O = { yaw: .785, pitch: .5, zoom: 1.45 };
   SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) { SPR[k] = snug(SPR[k]); SPR[k].front = 26; }
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
-  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; }
+  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; if (put.asleep.A) { SPR.lvAz = snug(sprite(112, 96, 56, 60, dulled(stepsP, GREYZ), { ...O, zoom: 1.4 })); SPR.starz = snug(sprite(76, 100, 38, 50, dulled(starP, GREYZ), { yaw: .2, pitch: .22, zoom: 2.5 })); SPR.lvAz.front = 26; } }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
   sxSeed = spinner(16, k => [104, 118, 52, 92, [...seedP, ...looseP(k / 16)], { yaw: .3, pitch: .32, zoom: 2 }]);
   sxGyro = spinner(12, k => [104, 118, 52, 92, [...treeP, ...gyroP(k / 12)], { yaw: .3, pitch: .32, zoom: 2 }]);
@@ -3414,8 +3414,8 @@ function drawStoxels(live) {
   for (const s of PUZZLES) {
     const z = yOf(s.x, s.y), X = s.x - camX, Y = Math.round(s.y - z - camY); if (X < -90 || X > W + 90 || Y < -70 || Y > H + 250) continue; const q = s.x * .013;
     const dot = (a, b, c, l = 255) => { if (a >= 0 && b >= 0 && a < W && b < H && !(wD[b * W + a] > s.y + 9)) px(a, b, c, 1, l); };
-    const up9 = s.dull && AWAKE.has(s.by); if (up9) { s.rise = Math.min(1, (s.rise ?? 0) + .012); s.up = 34 + 28 * s.rise; live.push({ y: s.y + .5, f: () => blit(SPR.lvS, s.x, s.y, 0, 240, 0, z) }); } else if (s.dull) s.rise = 0; // its guardian is beaten: it rises and shines like the others
-    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => blit(SPR.knotz, s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
+    const up9 = s.dull && AWAKE.has(s.by); if (up9) { s.rise = Math.min(1, (s.rise ?? 0) + .012); s.up = 34 + 28 * s.rise; live.push({ y: s.y + .5, f: () => blit(SPR['lv' + s.k], s.x, s.y, 0, 240, 0, z) }); } else if (s.dull) s.rise = 0; // its guardian is beaten: it rises and shines like the others
+    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => s.k === 'A' ? blit(SPR.starz, s.x, s.y, 0, 245, 44, z) : blit(SPR.knotz, s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
       const up = Math.round(s.up) + Math.round(Math.sin(T * 1.6 + q) * 3), cy = Y - up; blit(sxKnot(T * 4 + q, true), s.x, s.y, 0, 235, up, z);
       // lightning crackles around the tangle, small splinters drift beside it
       const g = Math.floor(T * 9 + q * 7); for (let i = 0; i < 4; i++) { if (ih(g, i + 2) < .3) continue; let a = ih(g, i * 3) * TAU, r = 34 + ih(g, i + 9) * 6, u = X + Math.cos(a) * r, v = cy + Math.sin(a) * r; for (let k = 1; k < 5; k++) { const a2 = a + k * .17, r2 = r + (ih(g + k, i * 5) - .4) * 11, u2 = X + Math.cos(a2) * r2, v2 = cy + Math.sin(a2) * r2; for (let t = 0; t <= 6; t++) { const A = Math.round(lerp(u, u2, t / 6)), B = Math.round(lerp(v, v2, t / 6)); dot(A, B, SX.bolt[k & 1 ? 2 : 1]); if (k < 3) dot(A + 1, B, SX.bolt[0]); } u = u2; v = v2; } }
@@ -3996,9 +3996,11 @@ const GUARD9 = (() => {
   const shown = s => s && (!s.job || s.job.done), shadow = (s, x, y) => shown(s) && castShadow(dyn, s, x, y - yOf(x, y), W, H, camX, camY);
   // stars that turn above a dizzy head, h over the ground at x, y
   const starsAt = (live, x0, y0, h) => { for (let i = 0; i < 4; i++) { const a = T * 4 + i * TAU / 4, x = x0 + Math.cos(a) * 34; live.push({ y: y0 + 50, f: () => { const X = Math.round(x - camX), Y = Math.round(y0 - yOf(x0, y0) - camY - h + Math.sin(a) * 10); for (let k = -4; k <= 4; k++) for (const [u, v] of [[k, 0], [0, k]]) px(X + u, Y + v, FLAME[Math.abs(k) < 2 ? 3 : 2], 1, 255); disc(X, Y, 1.8, FLAME[3], 1); } }); } };
+  // what it guards, in words: a Stoxel, or the Ascension Trial
+  const wards = A => A.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + A.guard, Upper = s => s[0].toUpperCase() + s.slice(1);
   // beaten for good: kept in this browser, and the Stoxel wakes up
-  const beaten = A => { AWAKE.add(A.boss); keepAwake(); A.won = T; A.marks = []; A.msg = MON.LIST[A.boss.slice(0, -1)][0] + ' is beaten. Behind it, Stoxel ' + A.guard + ' wakes up!'; A.msgT = T + 7; const s = stoneOf(A); flash = .6; for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, K.vio.slice(1), 22, 90); };
-  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? 'Stoxel ' + A.guard + ' is awake. Level ' + A.guard + ' would start here' : ''; };
+  const beaten = A => { AWAKE.add(A.boss); keepAwake(); A.won = T; A.marks = []; A.msg = MON.LIST[A.boss.slice(0, -1)][0] + ' is beaten. Behind it, ' + wards(A) + ' wakes up!'; A.msgT = T + 7; const s = stoneOf(A); flash = .6; for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, K.vio.slice(1), 22, 90); };
+  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? Upper(wards(A)) + ' is awake. ' + (A.guard === 'A' ? 'It' : 'Level ' + A.guard) + ' would start here' : ''; };
   const stoneLight = A => { const s = stoneOf(A), k = Math.min(1, (T - (A.won ?? -9)) / 2); return [[s.x, s.y + 14, 48 + yOf(s.x, s.y), 130, .62 * k, .16 * k, .46 * k], [s.x, s.y + 6, 12 + yOf(s.x, s.y), 74, .06 * k, .4 * k, .38 * k]]; };
   return { half, tell, once, rough, blotch, stoneOf, shown, shadow, starsAt, beaten, sayAfter, stoneLight };
 })();
@@ -4498,6 +4500,116 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
     lights(A) { if (A.over) return stoneLight(A); const f = fight?.A === A && fight.woke ? fight : null; if (!f) return [[A.x, A.y + 12, 70 + yOf(A.x + 100, A.y), 190, .1, .42, .36]]; const { m } = f; return [[m.x, m.y + 16, 60 + yOf(m.x, m.y), 190, ...GLOW9[m.c]], [hero.x, hero.y + 8, 20 + yOf(hero.x, hero.y), 80, ...GLOW9[f.c].map(v => v * .8)]]; },
   } });
 }
+// ================================================================ The Wormhole beside The Outlier's Eye (guardian of the Ascension Trial of world 3)
+// Two holes are open in the floor: whoever steps into one falls out of the other. A hungry eye, the wisp, follows the hero and never gives up, but it cannot
+// go through holes. Jump while it is close behind, and it loses the trail and bites the next best thing: its own master. That makes The Wormhole dizzy,
+// it takes double damage, and the hero gets a heart back. The Wormhole also dives and comes up under the hero, and spits stars into one hole that fly out
+// of both. From half life on the whirl beside the place takes part: it pulls everything in, rocks included. In the end rings of light close in and roll
+// out, without any gap. The only way past them is through the holes.
+// Different from the original (js/combat/bosses/boss-wormhole.js): the two holes and the wisp come from there; new are that the wisp bites its master, the
+// stars, the dive, the pull of the whirl and the rings. The scrambled clues are left out, because there is no puzzle here.
+{
+  const E9 = { hits: 110, hearts: 6, size: 2.2, walk: 38, holeR: 21, hopPause: .9, tail: 150, wispV: 104, wispGrow: 5, wispMost: 168, wispR: 19, first: 2.4, next: 4.5, bite: 6, dizzy: 4.4, near: 92, nearFor: 1.7, gulpR: 112, diveR: 60, diveWarn: 1.3, starWarn: 1.05, starV: 118, rays: 9,
+    tideFor: 5.2, pull: 62, rockV: 215, rockR: 19, rockGap: .62, rim: 1.27, waves: [[-1, 92], [1, 92], [-1, 104], [1, 104], [-1, 116]], wave0: 430, inner: 88, outer: 256, slack: 15 };
+  const KIND = 'boss_wormhole0', HOLE9 = [R('#06101e #123a6a #2c80d8 #7cc8ff #e4f6ff'), R('#1c0c06 #6a2c0c #d8701c #ffb858 #fff0d0')], HLIGHT = [[.14, .4, .8], [.8, .4, .12]], VIOW = R('#1a0a38 #4a1c98 #8c4cf0 #cca0ff #fff6ff'), GREENW = R('#1c7a30 #58e070 #d8ffd0'), BODY9 = R('#1c2448 #303c70 #5060a8 #8c9cd8');
+  const { half, tell, once, stoneOf, shadow, shown, starsAt, beaten, sayAfter, stoneLight } = GUARD9;
+  // where the two holes may open, measured from the middle of the place
+  const PAIRS = [[[-215, 22], [232, -14]], [[-176, -52], [196, 72]], [[-150, 86], [246, 6]], [[-60, 104], [120, -84]]];
+  const pic = n => SPR['savanna ' + n], bedOf = A => ({ x: A.x + A.bed[0], y: A.y + A.bed[1] }), eyeOf = A => ({ x: A.x + A.eye[0], y: A.y + A.eye[1] }), rimE = (A, p) => Math.hypot((p.x - A.x - A.eye[0]) / A.eye[2], (p.y - A.y - A.eye[1]) / A.eye[3]);
+  const look = m => { m.a = clamp(Math.atan2(hero.x - m.x, Math.abs(hero.y - m.y) + 40), -.8, .8); };
+  const heart = f => { if (f.hearts < E9.hearts) { f.hearts++; burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } };
+  const harm = (f, n) => wound(f, f.last ? n : Math.min(n, f.m.hp - 1)); // the last bit of life is kept for the finale
+  const open9 = f => f.open >= 1, keepOut = (f, p) => within(f.A, p) < .72 && farFrom(p, f.stone) > 96 && f.holes.every(h => farFrom(p, h) > 66) && rimE(f.A, p) > 1.5;
+  // ---------------------------------------------------------------- the two holes
+  function* holesTo(f, l, s = .5) { if (f.open > 0) yield* during(s * .6, k => { f.open = Math.min(f.open, 1 - k); }); f.open = 0; f.holes = l.map(([x, y]) => ({ x: f.A.x + x, y: f.A.y + y })); f.ready = 0; yield* during(s, k => { f.open = k; }); f.open = 1; for (const [i, h] of f.holes.entries()) burst(h.x, h.y, 4, HOLE9[i].slice(2), 16, 70); }
+  // the wisp is close enough to be fooled
+  const trailing = f => f.wisp?.st === 'hunt' && farFrom(f.wisp, hero) < E9.tail;
+  function hop(f) {
+    if (!open9(f)) return; const d = f.holes.map(h => farFrom(h, hero)); if (!f.ready) { if (f.hopT <= 0 && Math.min(...d) > E9.holeR + 5) f.ready = 1; return; }
+    const i = d.findIndex(v => v < E9.holeR); if (i < 0) return; const to = f.holes[1 - i], fooled = trailing(f); burst(hero.x, hero.y, 10, HOLE9[i].slice(1), 22, 80); hero.x = to.x; hero.y = to.y; burst(to.x, to.y, 10, HOLE9[1 - i].slice(1), 26, 90); f.ready = 0; f.hopT = E9.hopPause; f.grace = .35; f.hops++; flash = Math.max(flash, .12); f.A.lights.push({ x: to.x, y: to.y, r: 200, t: 0, l: .5, c: HLIGHT[1 - i].map(v => v * 1.8) });
+    if (fooled) { f.wisp.st = 'lost'; f.wisp.t = 0; } else if (f.wisp?.st === 'hunt') once(f, 'far', 'The wisp was too far behind to be fooled. Let it come close, then jump', 4.5);
+  }
+  // ---------------------------------------------------------------- the wisp: it hunts the hero; fooled, it flies to its master and bites
+  function wisp9(f, dt) {
+    const { m } = f, w = f.wisp; if (!w) { if (!f.calm && !f.dizzy && (f.wispT -= dt) <= 0 && !m.safe) { f.wisp = { x: m.x, y: m.y + 20, st: 'hunt', t: 0, hold: .9 }; burst(m.x, m.y, 60, VIOW.slice(2), 20, 70); once(f, 'wisp', 'A hungry eye hunts you. It never gives up, but it cannot go through holes. Let it come close, then jump into one!', 7); } return; }
+    w.t += dt; if (Math.random() < dt * 30) parts.push({ x: w.x + (Math.random() - .5) * 10, y: w.y, z: 20 + Math.random() * 10, vx: 0, vy: 0, vz: 10, t: 0, l: .5, c: w.st === 'lost' ? GREENW : VIOW.slice(1, 4) });
+    if (w.st === 'hunt') { if ((w.hold -= dt) > 0) return; Object.assign(w, ahead(w, aim(w, hero), Math.min(farFrom(w, hero), Math.min(E9.wispMost, E9.wispV + w.t * E9.wispGrow) * dt))); if (farFrom(w, hero) < E9.wispR) { hurt(w.x, w.y, .7); burst(w.x, w.y, 20, VIOW.slice(1), 26, 90); f.wisp = null; f.wispT = E9.next; } return; }
+    if (w.t < .7 || m.hide || m.up > 30) return; Object.assign(w, ahead(w, aim(w, m), 340 * dt)); if (farFrom(w, m) < 34) { f.wisp = null; f.wispT = E9.next; bitten(f); }
+  }
+  // whatever it was doing, it stops
+  function bitten(f) { const { m, A } = f; f.main = function* () { if (f.open < 1) yield* during(.3, k => { f.open = Math.max(f.open, k); }); f.open = 1; yield* dizzy(f, E9.dizzy); }(); f.tasks.length = 0; A.marks = []; f.tide = 0; f.rays = null; f.lanes = []; m.safe = 0; m.hide = 0; m.up = 0; shake(8); flash = .25; for (let i = 0; i < 4; i++) burst(m.x, m.y, 20 + i * 22, i & 1 ? VIOW.slice(1) : BODY9, 18, 110); A.lights.push({ x: m.x, y: m.y, r: 300, t: 0, l: .6, c: [.9, .5, 1.5] }); heart(f); once(f, 'bite', 'Its own wisp bit it! It is dizzy, now strike, everything hurts twice as much', 4.5); harm(f, E9.bite); }
+  const dizzy = function* (f, s) { f.dizzy = s; f.close = 0; yield* during(s, k => { f.dizzy = s * (1 - k) + .01; }); f.dizzy = 0; };
+  // ---------------------------------------------------------------- slowly after the hero; whoever stays close for long is pulled down into its coils
+  const crawl = function* (f, s) { const { m, A } = f; let t = 0; while (t < s) { const dt = yield; t += dt; look(m); m.ph += dt * 4; const p = ahead(m, aim(m, hero), E9.walk * dt); if (farFrom(m, hero) > 74 && (keepOut(f, p) || !keepOut(f, m) && farFrom(p, A) < farFrom(m, A))) { m.x = p.x; m.y = p.y; }
+    f.close = farFrom(m, hero) < E9.near ? f.close + dt : Math.max(0, f.close - dt); if (f.close < E9.nearFor) continue; const k = { type: 'pie', x: m.x, y: m.y, r: E9.gulpR, k: 0 }; A.marks.push(k); once(f, 'gulp', 'It is about to snap its coils shut! Get out of the circle', 3); yield* during(1, q => { k.k = q; m.ph += .25; }); drop(A.marks, k); f.close = 0; shake(6); burst(m.x, m.y, 6, VIOW.slice(1), 34, 120); if (farFrom(m, hero) < E9.gulpR) hurt(m.x, m.y, 1.2); } };
+  // ---------------------------------------------------------------- it sinks into the floor and comes up where the hero was
+  const dive = function* (f, n) { const { m, A } = f; once(f, 'dive', 'It dives into the floor! Leave the circle before it comes up', 4); m.safe = 1; shake(3); yield* during(.5, k => { f.sunk = k; burst(m.x + (Math.random() - .5) * 60, m.y, 2, VIOW.slice(1), 2, 40); }); m.hide = 1;
+    for (let i = 0; i < n; i++) { const p = { x: hero.x, y: hero.y }, e = within(A, p); if (e > .8) { p.x = A.x + (p.x - A.x) * .8 / e; p.y = A.y + (p.y - A.y) * .8 / e; } const k = { type: 'pie', ...p, r: E9.diveR, k: 0 }; A.marks.push(k); yield* during(i ? E9.diveWarn * .85 : E9.diveWarn, q => { k.k = q; if (q > .7) shake(2); }); drop(A.marks, k); Object.assign(m, p); m.hide = 0; look(m); shake(6); burst(m.x, m.y, 4, VIOW.slice(1), 36, 130); burst(m.x, m.y, 4, DUSTC, 20, 90); if (farFrom(m, hero) < E9.diveR + 6) hurt(m.x, m.y, 1.2); yield* during(.22, q => { f.sunk = 1 - q; }); f.sunk = 0; if (i < n - 1) { yield* wait(.25); yield* during(.3, q => { f.sunk = q; }); m.hide = 1; } }
+    m.safe = 0; f.sunk = 0; yield* wait(1); if (farFrom(m, f.stone) < 90 || f.holes.some(h => farFrom(h, m) < 60)) yield* aside(f); };
+  // not on top of a hole or the trial
+  const aside = function* (f) { const { m, A } = f, x = m.x, y = m.y; let best = { x: A.x, y: A.y }, d = 1e9; for (let i = 0; i < 80; i++) { const g = i * 2.4, p = ahead(m, g, 20 + i * 3); if (keepOut(f, p) && farFrom(p, m) < d) { d = farFrom(p, m); best = p; } } yield* during(.7, k => { m.ph += .2; m.x = lerp(x, best.x, smooth01(0, 1, k)); m.y = lerp(y, best.y, smooth01(0, 1, k)); }); };
+  // ---------------------------------------------------------------- stars: spat into one hole, they fly out of both
+  const stars9 = function* (f, n) { const { m, A } = f; once(f, 'stars', 'It spits stars into a hole, and they fly out of both! Stand between the lines', 4.5); const g0 = Math.random() * TAU; look(m);
+    for (let i = 0; i < n; i++) { f.rays = f.holes.flatMap(h => Array.from({ length: E9.rays }, (_, k) => ({ x: h.x, y: h.y, g: g0 + (k + i * .5) / E9.rays * TAU }))); yield* during(E9.starWarn, () => {}); for (const r of f.rays) f.stars.push({ ...ahead(r, r.g, 24), g: r.g, t: 0 }); f.rays = null; shake(2); for (const [j, h] of f.holes.entries()) burst(h.x, h.y, 8, HOLE9[j].slice(2), 14, 90); yield* wait(.55); } };
+  function flying(f, dt) { for (let i = f.stars.length; i--;) { const s = f.stars[i]; s.t += dt; Object.assign(s, ahead(s, s.g, E9.starV * dt)); if (farFrom(s, hero) < 14 && !f.grace) { hurt(s.x, s.y, .7); f.stars.splice(i, 1); } else if (within(f.A, s) > 1.12 || s.t > 7 || rimE(f.A, s) < 1.1) f.stars.splice(i, 1); } }
+  // ---------------------------------------------------------------- the whirl wakes up: it pulls everything in, and rocks roll past
+  const tide = function* (f) { const { A } = f, e = eyeOf(A); once(f, 'tide', 'The Eye pulls everything in! Run against it, and watch the rocks', 5); f.tide = .01; yield* during(.8, k => { f.tide = k; shake(k * 2); }); let t = 0, next = 0; while (t < E9.tideFor) { const dt = yield; t += dt; if ((next -= dt) > 0 || t > E9.tideFor - 1) continue; next = E9.rockGap; const aimed = f.lanes.length % 2 === 0, x = aimed ? hero.x : A.x + (Math.random() - .5) * 560, s = { x: clamp(x, A.x - 290, A.x + 290), y: A.y + A.b * 1.02 }; s.y = A.y + A.b * 1.04 * Math.sqrt(Math.max(.1, 1 - ((s.x - A.x) / A.a) ** 2)); const g = aim(s, { x: lerp(s.x, e.x, .35), y: e.y }); f.lanes.push({ ...s, g, t: -.95, i: f.lanes.length, hit: 0, sx: s.x, sy: s.y }); } yield* during(.6, k => { f.tide = 1 - k; }); f.tide = 0; };
+  function rolling(f, dt) { const { A } = f; f.lanes = f.lanes.filter(r => { r.t += dt; if (r.t < 0) return true; Object.assign(r, ahead(r, r.g, E9.rockV * dt)); if (!r.hit && !f.grace && farFrom(r, hero) < E9.rockR + 5) { r.hit = 1; hurt(r.x, r.y + 14, .8); } return rimE(A, r) > .75 && r.y > A.y + A.eye[1] - 20; });
+    if (f.tide) { const e = eyeOf(A), g = aim(hero, e), u = E9.pull * f.tide * dt, x = hero.x + Math.cos(g) * u, y = hero.y + Math.sin(g) * u / SQ; if (!blocked(x, hero.y)) hero.x = x; if (!blocked(hero.x, y)) hero.y = y; if (rimE(A, hero) < E9.rim) { hurt(e.x, e.y, 1.5); if (!kick.t) { kick.x = 0; kick.y = 260; kick.t = .24; } } } }
+  // ---------------------------------------------------------------- the finale: rings without a gap
+  const rings9 = function* (f) { const { m, A } = f; f.calm = 1; f.tasks.length = 0; A.marks = []; f.stars = []; f.lanes = []; f.tide = 0; f.rays = null; f.wisp = null; f.dizzy = 0; m.safe = 1; m.hide = 0; f.sunk = 0; m.up = 0; const x = m.x, y = m.y; f.stars.length = 0; tell(f, 'It bends the whole place around itself! Its rings have no gap. Jump through a hole to get past them', 7);
+    yield* during(1.2, k => { m.ph += .2; m.x = lerp(x, A.x, k); m.y = lerp(y, A.y, k); gloom = lerp(1, .6, k); shake(k * 3); });
+    for (const [i, [way, v]] of E9.waves.entries()) { const s = i & 1 ? -1 : 1; yield* holesTo(f, [[-s * E9.inner, 10], [s * E9.outer, i % 3 * 10 - 10]], .45); if (i === 0) yield* wait(1); tell(f, way < 0 ? 'A ring closes in! Wait at the hole in the middle, and jump as soon as it shines green' : 'A ring rolls out! Wait at the hole outside, and jump as soon as it shines green', 3.4);
+      // time to get to the right hole
+      const o = f.ring = { way, r: way < 0 ? E9.wave0 : 40, k: 0, hit: 0 }; yield* during(way < 0 ? 1 : 1.9, k => { o.k = k; }); o.k = 1; shake(4); while (way < 0 ? o.r > 30 : o.r < E9.wave0) { const dt = yield; o.r += way * v * (way > 0 ? .8 : 1) * dt; if (!o.hit && !f.grace && Math.abs(farFrom(m, hero) - o.r) < 9) { o.hit = 1; hurt(m.x, m.y, way > 0 ? .9 : -.5); } } f.ring = null; yield* wait(.35); }
+    gloom = 1; m.safe = 0; f.calm = 0; f.done9 = 1; f.wispT = 9; shake(7); flash = .3; tell(f, 'It is worn out. Finish it!', 4.5); yield* dizzy(f, 7); yield* holesTo(f, PAIRS[0]); };
+  // is it a good moment to jump into hole i? Then the ring is between the two holes, and the hero on its dangerous side
+  const good = (f, i) => { const o = f.ring; if (!o || o.k < 1 || !open9(f)) return false; const d = farFrom(f.holes[i], f.m), e = farFrom(f.holes[1 - i], f.m); return o.way < 0 ? d < e && o.r < e - E9.slack && o.r > d + 4 : d > e && o.r > e + E9.slack && o.r < d - 4; };
+  const wake = function* (f) { const { m, A } = f; f.stone = stoneOf(A); tell(f, 'The Wormhole opens one eye after the other...', 2.2); yield* during(1.6, k => { f.wake = k; shake(k * 3); }); f.woke = 1; A.props = []; Object.assign(m, bedOf(A)); m.away = false; cellKey = ''; shake(7); flash = .2; burst(m.x, m.y, 10, VIOW.slice(1), 40, 120); f.wispT = E9.first; tell(f, 'It tears two holes into the floor. Step into one, and you fall out of the other', 5); yield* holesTo(f, PAIRS[0], .8); };
+  // ---------------------------------------------------------------- pictures
+  // a hole in the floor: k = how far open; ok: jump now
+  function hole9(h, i, k, ok) { const r = (E9.holeR + 10) * k, C = HOLE9[i]; if (r < 2) return; ground(h.x - r - 12, h.y - (r + 12) / SQ, h.x + r + 12, h.y + (r + 12) / SQ, (X, Y, q) => { const a = X - h.x, b = (Y - h.y) * SQ, d = Math.hypot(a, b); if (d > r) { if (ok && d < r + 10 && d > r + 3) glowing(q, GREENW[Math.sin(T * 14) > 0 ? 1 : 0], 255, 1); return; } if (d > r - 3.5) return glowing(q, ok ? GREENW[1] : C[3], 250, 1); const v = Math.sin(Math.atan2(b, a) * 3 + d * .32 - T * 6) * .5 + d / r; glowing(q, C[v > 1.1 ? 3 : v > .72 ? 2 : v > .35 ? 1 : 0], 245, d > r * .4 ? 1 : 4); }); }
+  const ringOn = (p, r, th, c, k) => ground(p.x - r, p.y - r / SQ, p.x + r, p.y + r / SQ, (X, Y, q) => { const a = X - p.x, b = (Y - p.y) * SQ, d = a * a + b * b; if (d < r * r && d > (r - th) * (r - th)) glowing(q, c, k, 1); });
+  const dash = (x, y, g, len, w, c, v, k, u0 = 0) => { const cs = Math.cos(g), sn = Math.sin(g), X1 = x + cs * len, Y1 = y + sn * len / SQ; ground(Math.min(x, X1) - w - 1, Math.min(y, Y1) - w - 1, Math.max(x, X1) + w + 1, Math.max(y, Y1) + w + 1, (X, Y, q) => { const a = X - x, b = (Y - y) * SQ, u = a * cs + b * sn; if (u < u0 || u > len || Math.abs(b * cs - a * sn) > w) return; if (((u - T * v) % 18 + 18) % 18 < 11) glowing(q, c, k, 1); }); };
+  function eyeball(w) { const bob = 24 + Math.sin(T * 6) * 3, X = w.x - camX, Y = w.y - yOf(w.x, w.y) - camY - bob, lost = w.st === 'lost', C = lost ? GREENW : VIOW.slice(1, 4), g = lost ? T * 11 : Math.atan2(hero.y - w.y, hero.x - w.x); for (let i = 0; i < 6; i++) { const a = T * 5 + i; disc(X - Math.cos(g) * (5 + i * 2.4) + Math.sin(a) * 2, Y - Math.sin(g) * (3 + i * 1.6) - i * 1.6, 8 - i * 1.15, C[i > 3 ? 0 : 1], 1); } disc(X, Y, 9.5, C[1], 1); disc(X, Y, 7.4, VIOW[4], 1); disc(X + Math.cos(g) * 3, Y + Math.sin(g) * 2.4, 3.8, lost ? GREENW[0] : RED[2], 1); disc(X + Math.cos(g) * 3.6, Y + Math.sin(g) * 2.8, 1.7, VIOW[0], 1); }
+  // it sinks: only the part above the floor is drawn
+  function sinking(s, m, k) { const z = yOf(m.x, m.y), X0 = Math.round(m.x) - s.ax - camX, down = Math.round(k * s.ay), Y0 = Math.round(m.y - z) - s.ay - camY + down; for (let j = 0; j < s.h; j++) { const b = Y0 + j; if (b < 0 || b >= H || b > m.y - z - camY + 14) continue; for (let i = 0; i < s.w; i++) { const c = s.px[j * s.w + i], a = X0 + i; if (c && a >= 0 && a < W) px(a, b, c, s.em[j * s.w + i], 240); } } }
+  const doze = (live, A) => { const b = bedOf(A), s = pic('curl' + (Math.floor(T * .7) & 3)); if (!shown(s)) return; const f = fight?.A === A ? fight : null; shadow(s, b.x, b.y); live.push({ y: b.y + 30, f: () => blit(s, b.x + (f ? quakeX() : 0), b.y + 30, 0, 245, 30, yOf(b.x, b.y)) }); };
+  Object.assign(FIGHTS, { wormhole: {
+    hits: E9.hits, size: E9.size, hearts: E9.hearts, guard: 1, rest: 'You fall through a hole and land outside. Take a break and try once more!',
+    near: A => farFrom(bedOf(A), hero) < 104,
+    warm() { for (let y = 0; y < 8; y++) for (let i = 0; i < 8; i++) askPose([KIND, y, i, 0, E9.size]); },
+    props(A) { A.m.away = true; const b = bedOf(A); return [[0, 0, 32], [-36, 4, 24], [36, 4, 24]].map(([x, y, rad]) => ({ x: b.x + x, y: b.y + y, rad, wake: A })); },
+    main: function* (f) { if (!f.woke) { Object.assign(f, { holes: [], open: 0, hopT: 0, hops: 0, ready: 0, grace: 0, stars: [], lanes: [], tide: 0, wisp: null, wispT: E9.first, close: 0, sunk: 0, dizzy: 0, round: 0, pair: 0 }); yield* wake(f); } f.m.safe = 0; const late = half(f);
+      if (f.done9) { yield* crawl(f, 2); yield* dive(f, 1); yield* crawl(f, 2); yield* dizzy(f, 4); return; }
+      // one step at a time: after a bite it goes on with the next one, so that everybody gets to see all of them
+      const step = f.round++ % (late ? 4 : 3); yield* crawl(f, f.round === 1 ? 5.5 : 2.4);
+      if (step === 0) yield* stars9(f, late ? 3 : 2); else if (step === 1) { yield* dive(f, late ? 3 : 2); if (late) yield* stars9(f, 2); } else if (step === 2 && late) yield* tide(f); else yield* holesTo(f, PAIRS[++f.pair % PAIRS.length]); if (!keepOut(f, f.m)) yield* aside(f); },
+    finale: rings9,
+    always(f, dt) { if ((f.noteT -= dt) <= 0) f.note = ''; if (!f.woke) return; f.hopT = Math.max(0, f.hopT - dt); f.grace = Math.max(0, f.grace - dt); hop(f); wisp9(f, dt); if (fight !== f) return; flying(f, dt); rolling(f, dt); },
+    struck(f, m, n) { const x = m.x + (hero.x - m.x) * .4, y = m.y + (hero.y - m.y) * .4; if (!f.woke || m.safe) { burst(x, y, 24, WHITE, 6, 50); return true; } burst(x, y, 26, f.dizzy ? VIOW.slice(2) : BODY9, 12, 50); harm(f, f.dizzy ? n * 2 : n); return true; },
+    fell(f) { const { m } = f; for (let i = 0; i < 6; i++) burst(m.x, m.y, 10 + i * 20, i & 1 ? VIOW.slice(1) : BODY9, 26, 130); beaten(f.A); },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; if (A.over) return sayAfter(A); return farFrom(bedOf(A), hero) < 210 ? 'The Wormhole lies curled up beside the Eye and snores. Come closer and it wakes up' : ''; },
+    floor(A) {
+      const f = fight?.A === A && fight.woke ? fight : null; if (!f) return; const near9 = trailing(f);
+      if (f.rays) for (const r of f.rays) dash(r.x, r.y, r.g, 260, 1.5, VIOW[3], 60, 190, 30);
+      for (const l of f.lanes) if (l.t < 0) dash(l.sx, l.sy, l.g, 360, 2.4, RED[2], 120, 190);
+      if (f.tide) { const e = eyeOf(A); for (let i = 0; i < 9; i++) { const u = (T * .55 + i / 9) % 1, g = .25 + ih(i, 4) * 2.3, p = ahead(e, g, lerp(430, 190, u)); if (within(A, p) < 1.05) dash(p.x, p.y, aim(p, e), 46, 1.3, VIOW[3], 150, 150 * f.tide); } }
+      for (const [i, h] of f.holes.entries()) hole9(h, i, f.open, good(f, i) || near9 && open9(f) && f.ready);
+      const o = f.ring; if (o) { const r = o.r; if (o.k < 1) ringOn(f.m, r, 3, VIOW[3], Math.sin(T * 20) > 0 ? 220 : 90); else { ringOn(f.m, r + 7, 14, VIOW[2], 235); ringOn(f.m, r + 2, 4, VIOW[4], 255); } }
+      if (f.wisp?.st === 'hunt') ringOn(f.wisp, 15, 3, near9 ? GREENW[1] : RED[2], 200);
+    },
+    draw(A, live) {
+      const f = fight?.A === A ? fight : null, m = A.m; if (A.over) return; if (!f?.woke) { doze(live, A); if (!f && Math.random() < .03) { const b = bedOf(A); parts.push({ x: b.x + 6, y: b.y + 10, z: 78, vx: 5, vy: 0, vz: 26, t: 0, l: 1.8, c: VIOW.slice(1) }); } return; }
+      if (f.sunk > 0 && !m.hide) { const s = pose(KIND, (Math.round(m.a / TAU * 8) + 16) % 8, 0, 0, E9.size); m.away = true; live.push({ y: m.y, f: () => sinking(s, m, f.sunk) }); } else m.away = false;
+      if (f.dizzy > 0) starsAt(live, m.x, m.y - 30, 92);
+      if (f.wisp) live.push({ y: f.wisp.y + 4, f: () => eyeball(f.wisp) });
+      for (const s of f.stars) live.push({ y: s.y, f: () => { const X = Math.round(s.x - camX), Y = Math.round(s.y - yOf(s.x, s.y) - camY - 13), n = Math.floor(s.t * 10) & 1 ? 7 : 5; for (let k = -n; k <= n; k++) for (const [a, b] of [[k, 0], [0, k]]) px(X + a, Y + b, VIOW[Math.abs(k) < 3 ? 4 : 3], 1, 255); disc(X, Y, 3, VIOW[4], 1); } });
+      for (const l of f.lanes) if (l.t >= 0) { const s = pic('rock' + l.i % 6); if (shown(s)) { shadow(s, l.x, l.y); live.push({ y: l.y, f: () => stamp(s, l.x, l.y, 4 + Math.abs(Math.sin(l.t * 9 + l.i)) * 15, 1.5) }); } }
+    },
+    lights(A) { if (A.over) return stoneLight(A); const f = fight?.A === A && fight.woke ? fight : null, b = bedOf(A); if (!f) return [[b.x, b.y + 20, 50 + yOf(b.x, b.y), 200, .3, .22, .6]]; const { m } = f, l = [[m.x, m.y + 16, 50 + yOf(m.x, m.y), 190, .42, .26, .7]]; for (const [i, h] of f.holes.entries()) l.push([h.x, h.y, 16 + yOf(h.x, h.y), 130 * f.open + 1, ...HLIGHT[i]]); if (f.wisp) l.push([f.wisp.x, f.wisp.y, 24 + yOf(f.wisp.x, f.wisp.y), 90, .7, .3, .5]); if (f.ring) for (let i = 0; i < 6; i++) { const p = ahead(m, i / 6 * TAU, f.ring.r); if (within(A, p) < 1.2) l.push([p.x, p.y, 14 + yOf(p.x, p.y), 130, .5, .24, .9]); } return l; },
+  } });
+}
 // ================================================================ The Landslide on the Bell Curve Massif (an event of world 1, no boss)
 // Whoever wants to climb to Stoxel 13 has to get through five waves of monsters. They come out of the Stoxel and run down the mountain path.
 // A violet curtain closes the path. After every wave it moves up to the next stretch, after the fifth it is gone for good.
@@ -4740,11 +4852,14 @@ const cv = $('view'), cx = cv.getContext('2d'), lo = mk(W, H), lx = lo.getContex
 const lit = new Uint8Array(W * H), emi = new Uint8Array(W * H), dyn = new Uint8Array(W * H), wG = new Uint32Array(W * H), wD = new Uint16Array(W * H), wL = new Uint8Array(W * H), wS = new Uint8Array(W * H), LW = W >> 1, LH = H >> 1, lights = new Float32Array(LW * LH * 3), MOTE = K.vio.slice(1), GLOW = new Set([HC.mStox, HC.mSyla, HC.mTrix, MOTE]);
 let mood = structuredClone(TIME.dusk), target = 'dusk';
 const px = (x, y, c, e, l) => { if (x >= 0 && y >= 0 && x < W && y < H) { const q = y * W + x; fb[q] = c; emi[q] = e; lit[q] = l; } };
+// where the first and the last coloured point of each row are, so that the empty rest of a wide picture costs nothing
+function spans(s) { const { w, h, px: P } = s, sp = new Int16Array(h * 2); for (let j = 0; j < h; j++) { let a = 0, b = w - 1; while (a < w && !P[j * w + a]) a++; while (b >= a && !P[j * w + b]) b--; sp[j * 2] = a; sp[j * 2 + 1] = b; } s.spOf = P; return s.sp = sp; }
 // Draw a picture standing at world point x, y; land in front of it hides it
 function blit(s, x, y, sway, light, up = 0, z = yOf(x, y)) {
   if (s.job && !s.job.done && askPic(s.job)) return;
   const X0 = Math.round(x) - s.ax - camX, sy = Math.round(y - z), Y0 = sy - up - s.ay - camY, near = y + 9 + (s.front || 0); /* front: how much further forward a wide thing reaches on the ground */ if (X0 > W || Y0 > H || X0 + s.w < 0 || Y0 + s.h < 0) return;
-  for (let j = 0; j < s.h; j++) { const yy = Y0 + j; if (yy < 0 || yy >= H) continue; const t = (s.ay - j) / s.h, off = sway ? Math.round(sway * t * t * 2) : 0, row = yy * W; for (let i = 0; i < s.w; i++) { const c = s.px[j * s.w + i], X = X0 + i + off; if (c && X >= 0 && X < W && !(wD[row + X] > near)) px(X, yy, c, s.em[j * s.w + i], light); } }
+  const P = s.px, sp = s.spOf === P ? s.sp : spans(s);
+  for (let j = 0; j < s.h; j++) { const yy = Y0 + j; if (yy < 0 || yy >= H) continue; const t = (s.ay - j) / s.h, off = sway ? Math.round(sway * t * t * 2) : 0, row = yy * W; const d = X0 + off, o = j * s.w, e = Math.min(sp[j * 2 + 1], W - 1 - d); for (let i = Math.max(sp[j * 2], -d); i <= e; i++) { const c = P[o + i], q = row + d + i; if (c && !(wD[q] > near)) { fb[q] = c; emi[q] = s.em[o + i]; lit[q] = light; } } }
 }
 function disc(x, y, r, c, e) { for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) if (i * i + j * j <= r * r) px(Math.round(x + i), Math.round(y + j), c, e, 255); }
 function draw() {
@@ -4888,7 +5003,7 @@ const SIGN9 = {
   place(g, X, Y, m, w, k) { g.beginPath(); g.arc(X, Y, 5 * k, 0, TAU); g.fillStyle = '#fbeecb'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = '#1c1024'; g.stroke(); } };
 function wordsOf(w, m) {
   if (m.k === 'place') return m.t; if (m.k === 'relay') return LINKED.has(m.t) ? 'Entangler, linked with you' : 'Entangler, still asleep'; if (m.k === 'gate') return CAVE9[m.t] || 'A cave'; if (m.k === 'stone') { const A = keeper(w, m), n = +m.t ? 'Stoxel ' + m.t : m.t === 'C' ? 'The Convergence Trial' : 'The Ascension Trial'; return A ? `${n}, asleep. ${A.t} guards it` : n; }
-  return AWAKE.has(m.boss) ? m.t + (m.task ? ' is over' : ' is beaten') : m.t + (m.task || (m.guard ? ', guardian of Stoxel ' + m.guard : ', a boss'));
+  return AWAKE.has(m.boss) ? m.t + (m.task ? ' is over' : ' is beaten') : m.t + (m.task || (m.guard ? ', guardian of ' + (m.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + m.guard) : ', a boss'));
 }
 function arrow(g, X, Y, k) { g.save(); g.translate(X, Y); g.rotate(Math.PI - hero.yaw / 8 * TAU); g.scale(k, k); g.fillStyle = '#fff'; g.strokeStyle = '#e01c48'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); for (const [a, b] of [[0, -13], [10, 10], [0, 4], [-10, 10]]) g.lineTo(a, b); g.closePath(); g.stroke(); g.fill(); g.restore(); }
 function plaque(g, t, x, y, o = {}) { const w = g.measureText(t).width / 2 + 10, h = o.h || 14; g.fillStyle = o.back || 'rgba(24,16,34,.88)'; g.strokeStyle = o.edge || '#8a6c4c'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x - w, y - h, w * 2, h * 2, 6); g.fill(); g.stroke(); g.fillStyle = o.ink || '#fbeecb'; g.fillText(t, x, y + 1); }

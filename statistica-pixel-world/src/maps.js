@@ -70,7 +70,7 @@ const SIGN9 = {
   place(g, X, Y, m, w, k) { g.beginPath(); g.arc(X, Y, 5 * k, 0, TAU); g.fillStyle = '#fbeecb'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = '#1c1024'; g.stroke(); } };
 function wordsOf(w, m) {
   if (m.k === 'place') return m.t; if (m.k === 'relay') return LINKED.has(m.t) ? 'Entangler, linked with you' : 'Entangler, still asleep'; if (m.k === 'gate') return CAVE9[m.t] || 'A cave'; if (m.k === 'stone') { const A = keeper(w, m), n = +m.t ? 'Stoxel ' + m.t : m.t === 'C' ? 'The Convergence Trial' : 'The Ascension Trial'; return A ? `${n}, asleep. ${A.t} guards it` : n; }
-  return AWAKE.has(m.boss) ? m.t + (m.task ? ' is over' : ' is beaten') : m.t + (m.task || (m.guard ? ', guardian of Stoxel ' + m.guard : ', a boss'));
+  return AWAKE.has(m.boss) ? m.t + (m.task ? ' is over' : ' is beaten') : m.t + (m.task || (m.guard ? ', guardian of ' + (m.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + m.guard) : ', a boss'));
 }
 function arrow(g, X, Y, k) { g.save(); g.translate(X, Y); g.rotate(Math.PI - hero.yaw / 8 * TAU); g.scale(k, k); g.fillStyle = '#fff'; g.strokeStyle = '#e01c48'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); for (const [a, b] of [[0, -13], [10, 10], [0, 4], [-10, 10]]) g.lineTo(a, b); g.closePath(); g.stroke(); g.fill(); g.restore(); }
 function plaque(g, t, x, y, o = {}) { const w = g.measureText(t).width / 2 + 10, h = o.h || 14; g.fillStyle = o.back || 'rgba(24,16,34,.88)'; g.strokeStyle = o.edge || '#8a6c4c'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x - w, y - h, w * 2, h * 2, 6); g.fill(); g.stroke(); g.fillStyle = o.ink || '#fbeecb'; g.fillText(t, x, y + 1); }

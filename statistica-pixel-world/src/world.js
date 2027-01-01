@@ -165,11 +165,14 @@ const cv = $('view'), cx = cv.getContext('2d'), lo = mk(W, H), lx = lo.getContex
 const lit = new Uint8Array(W * H), emi = new Uint8Array(W * H), dyn = new Uint8Array(W * H), wG = new Uint32Array(W * H), wD = new Uint16Array(W * H), wL = new Uint8Array(W * H), wS = new Uint8Array(W * H), LW = W >> 1, LH = H >> 1, lights = new Float32Array(LW * LH * 3), MOTE = K.vio.slice(1), GLOW = new Set([HC.mStox, HC.mSyla, HC.mTrix, MOTE]);
 let mood = structuredClone(TIME.dusk), target = 'dusk';
 const px = (x, y, c, e, l) => { if (x >= 0 && y >= 0 && x < W && y < H) { const q = y * W + x; fb[q] = c; emi[q] = e; lit[q] = l; } };
+// where the first and the last coloured point of each row are, so that the empty rest of a wide picture costs nothing
+function spans(s) { const { w, h, px: P } = s, sp = new Int16Array(h * 2); for (let j = 0; j < h; j++) { let a = 0, b = w - 1; while (a < w && !P[j * w + a]) a++; while (b >= a && !P[j * w + b]) b--; sp[j * 2] = a; sp[j * 2 + 1] = b; } s.spOf = P; return s.sp = sp; }
 // Draw a picture standing at world point x, y; land in front of it hides it
 function blit(s, x, y, sway, light, up = 0, z = yOf(x, y)) {
   if (s.job && !s.job.done && askPic(s.job)) return;
   const X0 = Math.round(x) - s.ax - camX, sy = Math.round(y - z), Y0 = sy - up - s.ay - camY, near = y + 9 + (s.front || 0); /* front: how much further forward a wide thing reaches on the ground */ if (X0 > W || Y0 > H || X0 + s.w < 0 || Y0 + s.h < 0) return;
-  for (let j = 0; j < s.h; j++) { const yy = Y0 + j; if (yy < 0 || yy >= H) continue; const t = (s.ay - j) / s.h, off = sway ? Math.round(sway * t * t * 2) : 0, row = yy * W; for (let i = 0; i < s.w; i++) { const c = s.px[j * s.w + i], X = X0 + i + off; if (c && X >= 0 && X < W && !(wD[row + X] > near)) px(X, yy, c, s.em[j * s.w + i], light); } }
+  const P = s.px, sp = s.spOf === P ? s.sp : spans(s);
+  for (let j = 0; j < s.h; j++) { const yy = Y0 + j; if (yy < 0 || yy >= H) continue; const t = (s.ay - j) / s.h, off = sway ? Math.round(sway * t * t * 2) : 0, row = yy * W; const d = X0 + off, o = j * s.w, e = Math.min(sp[j * 2 + 1], W - 1 - d); for (let i = Math.max(sp[j * 2], -d); i <= e; i++) { const c = P[o + i], q = row + d + i; if (c && !(wD[q] > near)) { fb[q] = c; emi[q] = s.em[o + i]; lit[q] = light; } } }
 }
 function disc(x, y, r, c, e) { for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) if (i * i + j * j <= r * r) px(Math.round(x + i), Math.round(y + j), c, e, 255); }
 function draw() {
