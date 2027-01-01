@@ -427,7 +427,8 @@ const tallest = () => 215, MOVES = new Set();
 const barred = m => m === 1;
 function solid(x, y) { if (x < 18 || x > WW - 18 || y < 1072 || y > WH - 40) return true; const h = yOf(x, y); if (heightAt.m === 1) return true; for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (Math.abs(yOf(x + a, y + b) - h) > 7) return true; return false; }
 // ================================================================ Shared by all worlds: turning the land into pictures
-const yOf = (x, y) => heightAt(Math.round(x), Math.round(y));
+// HOVER: a kind of land that is walked on although nothing is drawn there ({ m, h }: its number and how high one stands)
+const yOf = (x, y) => { const h = heightAt(Math.round(x), Math.round(y)); return typeof HOVER === 'undefined' || heightAt.m !== HOVER.m ? h : HOVER.h; };
 let out = { c: 0, e: 0 }; // paint() says here whether a spot glows
 let chalkHere = NONE;
 const chalkAt = (x, y) => { for (const c of chalkHere) { const i = x - c.x, j = y - c.y; if (i >= 0 && j >= 0 && i < c.w && j < c.h && c.b[j * c.w + i]) return true; } return false; };

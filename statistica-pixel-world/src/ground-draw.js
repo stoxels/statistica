@@ -1,5 +1,6 @@
 // ================================================================ Shared by all worlds: turning the land into pictures
-const yOf = (x, y) => heightAt(Math.round(x), Math.round(y));
+// HOVER: a kind of land that is walked on although nothing is drawn there ({ m, h }: its number and how high one stands)
+const yOf = (x, y) => { const h = heightAt(Math.round(x), Math.round(y)); return typeof HOVER === 'undefined' || heightAt.m !== HOVER.m ? h : HOVER.h; };
 let out = { c: 0, e: 0 }; // paint() says here whether a spot glows
 let chalkHere = NONE;
 const chalkAt = (x, y) => { for (const c of chalkHere) { const i = x - c.x, j = y - c.y; if (i >= 0 && j >= 0 && i < c.w && j < c.h && c.b[j * c.w + i]) return true; } return false; };
