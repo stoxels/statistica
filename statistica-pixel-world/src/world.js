@@ -141,12 +141,19 @@ function passOn(dt) {
   hero.mv = 0; if (!pass.gone) { veil = Math.min(1, veil + dt * 7); if (veil < 1) return; hero.x = pass.x; hero.y = pass.y; hero.yaw = pass.yaw; shots.length = parts.length = 0; pass.gone = 1; here = pass.name; $('name').textContent = here; $('name').style.opacity = here ? 1 : 0; nameT = here ? 3 : 0; return; }
   pass.gone++; pass.t += dt; if (pass.gone > 4 && !stats.miss || pass.t > 5) pass = null;
 }
+// Leaping: a world lists its glowing plates in LEAPS ({ x, y, to: [x, y] }). Whoever steps on one flies in a high arc to the other end. up: how far over the ground
+let leap9 = null, leapt9 = false, push9 = 0;
+function leaping(dt, dx) {
+  if (typeof LEAPS === 'undefined') return; if (!leap9) { const p = LEAPS.find(p => Math.hypot(p.x - hero.x, (p.y - hero.y) * 1.3) < 13); if (!p) leapt9 = false; else if (leapt9 && (push9 = dx * (p.to[0] - p.x) > 0 ? push9 + dt : 0) < .3) return; /* just landed here: walking on towards the other end leaps again */ else if (leapt9 || hero.mv) { push9 = 0; leap9 = { t: 0, x: hero.x, y: hero.y, z: yOf(hero.x, hero.y), X: p.to[0], Y: p.to[1], Z: yOf(...p.to) }; hero.act = null; burst(p.x, p.y, 4, K.vio.slice(1), 26, 80); } if (!leap9) return; }
+  const l = leap9, k = l.t = Math.min(1, l.t + dt / .95), bow = Math.sin(k * Math.PI); hero.x = lerp(l.x, l.X, k); hero.y = lerp(l.y, l.Y, k) + bow * 66; /* a little towards us, so that the rock does not cover the hero */ hero.yaw = l.X > l.x ? 2 : 6; hero.ph += dt * 5; hero.mv = 2; l.up = lerp(l.z, l.Z, k) + bow * 74 - yOf(hero.x, hero.y); if (Math.random() < dt * 50) parts.push({ x: hero.x, y: hero.y, z: Math.max(0, l.up), vx: 0, vy: 0, vz: 4, t: 0, l: .5, c: K.vio.slice(1) });
+  if (k >= 1) { leap9 = null; leapt9 = true; hero.x = l.X; hero.y = l.Y; burst(l.X, l.Y, 3, K.vio.slice(1), 22, 70); }
+}
 function update(dt) {
   if (pass) { T += dt; return passOn(dt); } veil = Math.max(0, veil - dt * 5); updateRelays(dt);
-  T += dt; hero.cast -= dt; const k = (...a) => a.some(q => keys.has(q)) ? 1 : 0; let dx = k('d', 'arrowright') - k('a', 'arrowleft'), dy = k('s', 'arrowdown') - k('w', 'arrowup'); const l = Math.hypot(dx, dy), A = hero.act; if (keys.has(' ')) attack();
+  T += dt; hero.cast -= dt; const k = (...a) => a.some(q => keys.has(q)) ? 1 : 0; let dx = k('d', 'arrowright') - k('a', 'arrowleft'), dy = k('s', 'arrowdown') - k('w', 'arrowup'); if (leap9) dx = dy = 0; const l = Math.hypot(dx, dy), A = hero.act; if (keys.has(' ') && !leap9) attack();
   if (A) { A.t += dt * 1000; let q = A.t, i = 0; while (i < 6 && q > A.a.ms[i]) q -= A.a.ms[i++]; A.i = Math.min(i, 5); if (i >= A.a.hit && !A.done) { A.done = true; strike(A); } if (i > 5) hero.act = null; }
   hero.mv = 0; if (l) { dx /= l; dy /= l; if (!A) hero.yaw = (Math.round(Math.atan2(dx, dy) / TAU * 8) + 8) % 8; const sp = (A ? 80 : 200) * (fight?.F.slow?.(fight) ?? 1), nx = hero.x + dx * sp * dt, ny = hero.y + dy * sp * .8 * dt, stuck = blocked(hero.x, hero.y); const step = Math.floor(hero.ph / Math.PI - .5); hero.ph += dt * (A ? 11 : 13); hero.mv = A ? 1 : 2; if (stuck || !blocked(nx, hero.y)) hero.x = clamp(nx, 18 - MX, WW + MX - 18); if (stuck || !blocked(hero.x, ny)) hero.y = clamp(ny, 1062, inHouse() ? 1e9 : WH - 40); if (!A && Math.floor(hero.ph / Math.PI - .5) !== step) for (let i = 0; i < 2; i++) parts.push({ x: hero.x - dx * 4 + (Math.random() - .5) * 7, y: hero.y - dy * 3, z: 1, vx: -dx * (14 + i * 14), vy: -dy * 10, vz: 12 + i * 5, t: 0, l: .34, c: K.sand.slice(3, 6) }); }
-  knock();
+  leaping(dt, dx); knock();
   // walking into a gate leads to the neighbouring world, with the same hero and weapons
   for (const g of GATES) if (Math.hypot(hero.x - g.x, hero.y - g.y) < g.r) {
     // a cave with both ends in this land needs no new page
@@ -176,11 +183,11 @@ function blit(s, x, y, sway, light, up = 0, z = yOf(x, y)) {
 }
 function disc(x, y, r, c, e) { for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) if (i * i + j * j <= r * r) px(Math.round(x + i), Math.round(y + j), c, e, 255); }
 function draw() {
-  const hy0 = hero.y - yOf(hero.x, hero.y); camX = Math.round(clamp(hero.x - W / 2, leftEdge(), rightEdge())) + quakeX(); 
+  const lift = leap9 ? Math.round(leap9.up || 0) : 0, hy0 = hero.y - yOf(hero.x, hero.y) - lift; camX = Math.round(clamp(hero.x - W / 2, leftEdge(), rightEdge())) + quakeX(); 
   // the hero always stands in the middle (28 = half the height of a hero, whose y is at the feet)
   camY = Math.round(clamp(hy0 - H / 2 - 28, topEdge(), bottomEdge())) + quakeY(); around(); const MV = mover();
   dyn.fill(0); sky(); const hf = Math.floor(hero.ph / TAU * STEPS[hero.mv]) % STEPS[hero.mv], A = hero.act, hc = A ? A.i + 1 : !main && hero.cast > 0 ? 1 : 0, hs = A ? pose(gearUp(), hero.yaw, 0, 0, hc) : pose(gearUp(), hero.yaw, hf, hero.mv, hc);
-  castShadow(dyn, hs, hero.x, hy0, W, H, camX, camY); const live = [{ y: hero.y, f: () => sore > 0 && Math.sin(sore * 38) > .2 || blit(hs, hero.x, hero.y, 0, 245) }];
+  castShadow(dyn, hs, hero.x, hy0, W, H, camX, camY); const live = [{ y: hero.y, f: () => sore > 0 && Math.sin(sore * 38) > .2 || blit(hs, hero.x, hero.y, 0, 245, lift) }];
   for (const m of mobs) if (m.dead <= 0 && Math.abs(m.x - camX - W / 2) < W / 2 + 70 && Math.abs(m.y - camY - H / 2) < H / 2 + (m.area ? 260 : 100)) { const yw = (Math.round(m.a / TAU * 8) + 16) % 8, fr = Math.floor(m.ph / TAU * 8) & 7, s = pose(m.k, yw, fr, 0, m.size || 0); if (!m.away && !m.hide && !(m.up > 40)) castShadow(dyn, s, m.x, m.y - yOf(m.x, m.y), W, H, camX, camY); live.push({ y: m.y, f: () => m.area ? drawFoe(s, m) : blit(s, m.x, m.y, 0, 240) }); }
   for (const c of here9) for (const e of c.e) if (!OFF9.has(e.off) && e.x > camX - 80 - FARSIDE && e.x < camX + W + 80 + FARSIDE && e.y > camY - 60 - FARLOW && e.y < camY + H + FARUP) live.push({ y: e.y, f: () => blit(e.s, e.x, e.y, e.sway ? Math.sin(T * .9 + e.ph) * e.sway : 0, 235, e.top ? -e.top : 0, e.z) });
   extras(live); drawStoxels(live); drawAreas(live); drawRelays(live); for (const f of FIRES) live.push({ y: f.y, f: () => drawFire(f) }); for (const s of shots) live.push({ y: s.y, f: () => { if (s.arrow) return blit(pose(...s.arrow), s.x, s.y, 0, 245, Math.round(s.h - 26)); const Y = s.y - yOf(s.x, s.y) - camY - s.h; disc(s.x - camX, Y, 4, s.c[1], 1); disc(s.x - camX, Y, 2.4, s.c[3], 1); } });

@@ -12,6 +12,12 @@ const K = {
 const CAMP = { x: 1130, y: 1500 }, GATE = { x: 860, y: 1330 }, GATE3 = { x: 5560, y: 1206 }, NID = { x: 3300, y: 1250 }, POND = { x: 3320, y: 2240, a: 330, b: 165 }, CONT = { x: 4560, y: 1930, a: 330, b: 212 }, LEAP = { x: 5115, y: 1300 }, PLATE = [5880, 1640, 330, 120, 78, 0, 1], TOMB = { x: 5720, y: 3000 }, VATS = [[4230, 3440, 138], [4750, 3440, 138]], HUM = { x: 2000, y: 3960 };
 // SUMMIT: the flat top of the Skewed Slopes (and its height) · ISLE: the island in Poisson's Pond, with a jetty to the south shore · DECK: the wooden platform between the two vats, with stairs in front (y2 = their foot)
 const SUMMIT = { x: 330, y: 2480, h: 204 }, ISLE = { x: 3320, y: 2240, a: 98, b: 64, w: 21, y1: 2442 }, DECK = { x: 4490, y0: 3372, y1: 3495, y2: 3642, h: 112, w: 152, s: 36 };
+// RINGS: the floor of The Hundred Candles (a, b: one ring; three of them) · BELLS: the row of bells in front of the Nidus · HALVES: the avenue of columns, each half as high as the one before (y0: the tallest pair)
+// SPIRE: the needle of Leptokurtic Leap (a, b: its flat top; h: how high), and its heavy tails (from, to: where a tail ends and where it breaks off, counted from the middle; up: how high it gets) · DAWN: the gate to world 3
+const RINGS = { x: 3300, y: 1895, a: 84, b: 50 }, BELLS = { x: 3300, y: 1668, gap: 62, h: 150, s: 105 }, HALVES = { x: 5425, y0: 1906, gap: 62, n: 6, h: 168, w: 92, y1: 1812, y2: 2246, side: 64 };
+const SPIRE = { x: 5115, y: 1290, a: 82, b: 56, h: 262, from: 335, to: 122, up: 92, w: 27 }, DAWN = { x: 5560, y: 1196, w: 96, h: 176 };
+// where things and rocks of the cave make room for these places
+const tidy = (x, y) => Math.abs(x - 3300) < 290 && y > 1610 && y < 2078 || Math.abs(x - HALVES.x) < 130 && y > 1790 && y < 2270 || Math.abs(x - SPIRE.x) < 345 && Math.abs(y - SPIRE.y) < 110 || Math.abs(x - DAWN.x) < 125 && y < 1330;
 // name, centre, size, arrival point
 const PLACES = [
   ['The Tunnel', 960, 1450, 330, 900, 1500], ['The Normal Nidus', 3300, 1330, 520, 3300, 1500], ['The Discrete Quarter', 2080, 1760, 620, 2090, 2180], ["Poisson's Pond", 3320, 2240, 440, 3300, 2470], ['The Continuous Quarter', 4560, 1930, 470, 4560, 2230],
@@ -20,7 +26,7 @@ const PLACES = [
 const ROAD = lines([curve([[860, 1420, 24], [1130, 1620, 26], [1340, 1900, 26], [1430, 2170, 28], [1800, 2200, 30], [2300, 2200, 30], [2760, 2130, 28], [2990, 1880, 28], [3170, 1680, 34], [3300, 1560, 44]]), curve([[3300, 1560, 44], [3480, 1690, 32], [3720, 1800, 28], [4000, 1930, 26], [4270, 1930, 22]]), curve([[2760, 2130, 26], [2900, 2380, 26], [3180, 2530, 28], [3300, 2700, 26], [3050, 2880, 24], [2900, 3000, 20]])]);
 // new: after the court of the Mausoleum was enlarged the path runs further south. The rocks are strewn along the old path, so that they stay where they are
 const trails = now => lines([
-  ...now ? [[[5720, 3492, 17], [5722, 3440, 17], [5720, 3400, 18]], [[1130, 2740, 15], [960, 2660, 15], [770, 2620, 15], [560, 2550, 15], [430, 2500, 16], [340, 2482, 18]], [[3320, 2434, 14], [3312, 2490, 14], [3280, 2532, 15]], [[4480, 3730, 17], [4488, 3690, 17], [4490, 3640, 18]]] : [],
+  ...now ? [[[5720, 3492, 17], [5722, 3440, 17], [5720, 3400, 18]], [[1130, 2740, 15], [960, 2660, 15], [770, 2620, 15], [560, 2550, 15], [430, 2500, 16], [340, 2482, 18]], [[3320, 2434, 14], [3312, 2490, 14], [3280, 2532, 15]], [[4480, 3730, 17], [4488, 3690, 17], [4490, 3640, 18]], [[3300, 1752, 16], [3300, 1690, 16], [3300, 1600, 18]], [[3005, 1862, 14], [3060, 1890, 14]], [[5110, 1460, 15], [4930, 1420, 14], [4800, 1350, 14], [4776, 1294, 16]], [[5110, 1460, 15], [5310, 1420, 15], [5470, 1350, 16], [5556, 1262, 22]], [[5452, 1294, 15], [5500, 1320, 15]], [[5380, 2270, 15], [5425, 2240, 16]], [[5425, 1830, 16], [5400, 1720, 16]]] : [],
   [[1430, 2170, 18], [1230, 2450, 17], [1130, 2740, 16], [1230, 3080, 16], [1650, 3330, 17], [2010, 3530, 15]], [[1650, 3330, 15], [1560, 3700, 15], [1850, 4000, 16], [2300, 4180, 16], [2900, 4240, 16], [3500, 4190, 16], [3950, 3990, 16], [4480, 3730, 18], [4950, 3790, 17], [5400, 3580, 16], now ? [5720, 3492, 17] : [5720, 3290, 18]],
   [[3180, 2530, 18], [3600, 2540, 16], [4050, 2440, 16], [4560, 2300, 17], [4560, 2160, 16]], [[4560, 2300, 15], [5000, 2370, 15], [5380, 2270, 15], [5440, 1960, 15], [5400, 1720, 16]], [[5380, 2270, 15], [5650, 2500, 15], [6130, 2620, 15], [6200, 3080, 15], ...now ? [[6180, 3360, 15], [5985, 3484, 15], [5720, 3492, 16]] : [[6060, 3380, 15], [5720, 3290, 16]]],
   [[4870, 1930, 14], [5080, 1800, 14], [5150, 1600, 15], [5110, 1460, 15]], [[5150, 1600, 13], [5290, 1690, 13], [5400, 1720, 14]], [[3300, 2700, 16], [3720, 2960, 15], [3960, 3330, 15], [4040, 3650, 15], [4480, 3730, 17]], [[3720, 1800, 14], [4060, 1600, 13], [4500, 1520, 13], [4900, 1500, 13], [5110, 1460, 14]],
@@ -41,7 +47,7 @@ function edge(x, y) {
   if (Math.abs(e) < 420) e += (noise(x * .0034 + 11, y * .0034 + 60) - .5) * 260 + (noise(x * .013, y * .013 + 30) - .5) * 80 + (noise(x * .05, y * .05) - .5) * 18;
   // room for the tunnel mouth and for the great buildings along the north wall
   const g = Math.hypot(x - GATE.x, (y - 1465) * 1.15) - 150; if (g < 200) { e = Math.min(e, g + (noise(x * .04, y * .04) - .5) * 24); if (y < 1360) e = Math.max(e, 1332 - y + (noise(x * .03, 2) - .5) * 26 * smooth01(40, 110, Math.abs(x - GATE.x)) - Math.max(0, Math.abs(x - GATE.x) - 70) * .9); }
-  if (doors > 1 && y < 1520 && Math.abs(x - GATE3.x) < 420) { const q = Math.hypot(x - GATE3.x, (y - 1330) * 1.15) - 140; e = Math.min(e, q + (noise(x * .04, y * .04) - .5) * 24); if (y < 1240) e = Math.max(e, GATE3.y + 2 - y + (noise(x * .03, 2) - .5) * 26 * smooth01(40, 110, Math.abs(x - GATE3.x)) - Math.max(0, Math.abs(x - GATE3.x) - 70) * .9); }
+  if (doors > 1 && y < 1520 && Math.abs(x - GATE3.x) < 420) { const q = Math.hypot(x - GATE3.x, (y - 1330) * 1.15) - 140; e = Math.min(e, q + (noise(x * .04, y * .04) - .5) * 24); if (y < 1240) e = Math.max(e, GATE3.y - 28 - y + (noise(x * .03, 2) - .5) * 26 * smooth01(100, 150, Math.abs(x - GATE3.x)) - Math.max(0, Math.abs(x - GATE3.x) - 104) * .9); }
   if (y < 1420 && y > 900) for (const [cx, w] of [[3300, 460], [5115, 210]]) if (Math.abs(x - cx) < w + 420) e = Math.min(e, Math.max((Math.abs(x - cx) - w) * .8 + (noise(x * .02, y * .02) - .5) * 60, 1105 - y + (noise(x * .03, 7) - .5) * 40)); return e;
 }
 // how strongly the violet corruption shows here: centre, reach, strength
@@ -61,9 +67,11 @@ for (const [x, y, h, ruin] of [[1330, 1430, 40, 0], [1250, 2290, 44, 1], [1560, 
 // The Moments Mausoleum: a fortress with a tomb in its yard
 { const { x, y } = TOMB; for (const q of [-1, 1]) { part('box', 'tomb', x + q * 205, y + COURT.s, { w: 132, d: 12, h: 42, bat: 1 }); part('box', 'tomb', x + q * 330, y + (COURT.s - 200) / 2, { w: 12, d: (COURT.s + 200) / 2, h: 48, bat: 1 }); part('box', 'tomb', x + q * 330, y + COURT.s - 4, { w: 34, d: 28, h: 84, bat: 1 }); part('box', 'tomb', x + q * 330, y - 196, { w: 34, d: 28, h: 108, bat: 1 }); part('box', 'tomb', x + q * 74, y + COURT.s, { w: 20, d: 19, h: 66, bat: 1 }); part('box', 'tomb', x + q * 150, y - 78, { w: 48, d: 52, h: 46, par: 4 }); } part('box', 'tomb', x, y - 198, { w: 330, d: 12, h: 62, bat: 1 }); part('gable', 'tomb', x, y - 66, { w: 104, d: 76, h: 62, g: .56, tomb: 1 }); part('box', 'tomb', x, y - 196, { w: 28, d: 22, h: 122, bat: 1 }); }
 VATS.forEach(([x, y, r], n) => { part('vat', 'vat', x, y, { r, h: 132, n }); part('cyl', 'vat', x, y, { r: r + 11, h: 13, n }); });
+// the gate to world 3: a wall with a great arch, and behind it the sun rises over the savanna
+part('box', 'sun', DAWN.x, DAWN.y, { w: DAWN.w, d: 15, h: DAWN.h });
 const partBox = p => { const w = p.w ?? (p.r ?? p.a + 40), d = p.d ?? (p.r ?? p.b + 40); return [p.x - w - 14, p.y - d - 14, p.x + w + 14, p.y + d + 14]; }, BUILT = index(PARTS, partBox);
 const FLATR = 1.45; // round buildings are seen at an angle, so their footprint is an oval
-const STYLE = { house: 4, nid: 12, warm: 19, tomb: 15, vat: 13 };
+const STYLE = { house: 4, nid: 12, warm: 19, tomb: 15, vat: 13, sun: 15 };
 // the highest building part above a point: height, and in built.p which one
 function built(x, y) {
   let h = 0; built.p = null; built.wet = 0;
@@ -109,12 +117,14 @@ function maze(x, y) {
 const RAMP = [[5420, 1705, 5640, 1690, 34]];
 const QUIET = [[960, 1450, 300, 380], [3300, 1330, 520, 640], [3320, 2240, 380, 470], [4560, 1930, 400, 480], [5115, 1330, 240, 330], [5880, 1640, 380, 470], [5720, 3000, 420, 520], [4490, 3470, 470, 560], [2900, 3560, 900, 980], [1780, 1760, 480, 560], [2380, 1760, 480, 560], [2000, 3960, 130, 200], ...PARTS.filter(p => p.s === 'house').map(p => [p.x, p.y, 70, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
 const hill = (x, y) => { const t = (x - 130) / 1150; return t < 0 ? 0 : 175 * t / .16 * Math.exp(1 - t / .16) * smooth01(1880, 2180, y) * smooth01(3120, 2800, y); };
-const calm = (x, y) => { let k = Math.min(smooth01(16, 120, lineD(ROAD, x, y)), smooth01(14, 100, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(16, 80, lineD(RIVER, x, y)), smooth01(-60, -150, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); if (doors > 1) k = Math.min(k, smooth01(130, 230, Math.hypot(x - GATE3.x, (y - 1290) * 1.2)), smooth01(1, 1.35, Math.max(Math.abs(x - COURT.x) / 400, Math.abs(y - 3230) / 290))); return k * smooth01(14, 3, hill(x, y)); };
+const EVEN = [[3300, 1830, 300, 240], [HALVES.x, 2030, 130, 245], [SPIRE.x, SPIRE.y, 360, 110], [DAWN.x, 1290, 130, 90]]; // no steps of rock here
+const calm = (x, y) => { let k = Math.min(smooth01(16, 120, lineD(ROAD, x, y)), smooth01(14, 100, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(16, 80, lineD(RIVER, x, y)), smooth01(-60, -150, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); if (doors > 1) k = Math.min(k, smooth01(130, 230, Math.hypot(x - GATE3.x, (y - 1290) * 1.2)), smooth01(1, 1.35, Math.max(Math.abs(x - COURT.x) / 400, Math.abs(y - 3230) / 290)), ...EVEN.map(([a, b, c, d]) => smooth01(1, 1.9, ((x - a) / c) ** 4 + ((y - b) / d) ** 4 > 20 ? 9 : Math.sqrt(Math.sqrt(((x - a) / c) ** 4 + ((y - b) / d) ** 4)) + (noise(x * .012 + 4, y * .014) - .5) * .5))); return k * smooth01(14, 3, hill(x, y)); };
 // pillars and lumps of rock strewn over the floor, never on a path
 const CRAG = (() => { const r = rng(5151), o = []; for (let t = 0; t < 1600 && o.length < 96; t++) { const x = 200 + r() * 6200, y = 1250 + r() * 3050, w = 18 + r() * r() * 62; if (calm(x, y) < .95 || hill(x, y) > 5 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 24 && r() < .8)) continue; o.push([x, y, w, w * (.5 + r() * .3), 30 + w * (.6 + r() * 1), (r() - .5) * .3, 0]); } return o; })();
 doors = 2; TRAIL = trails(1); for (let i = CRAG.length; i--;) if (Math.abs(CRAG[i][0] - COURT.x) < 440 + CRAG[i][2] && Math.abs(CRAG[i][1] - 3320) < 200 + CRAG[i][3]) CRAG.splice(i, 1);
+for (let i = CRAG.length; i--;) { const [x, y, w, d] = CRAG[i]; if (EVEN.some(q => Math.abs(x - q[0]) < q[2] * .9 + w + 14 && Math.abs(y - q[1]) < q[3] * .9 + d + 14)) CRAG.splice(i, 1); }
 const MESA = index([PLATE, ...CRAG], c => [c[0] - c[2] - 70, c[1] - c[3] - 80, c[0] + c[2] + 70, c[1] + c[3] + 80]);
-const FLAT = [[3300, 1470, 470, 170, 14], [4560, 1930, 400, 270, 12], [5720, 3105, 390, 375, 12], [2090, 1720, 760, 440, 12], [4490, 3470, 480, 230, 12], [3320, 2240, 440, 230, 14], [2900, 3560, 950, 640, 12]];
+const FLAT = [[3300, 1470, 470, 170, 14], [4560, 1930, 400, 270, 12], [5720, 3105, 390, 375, 12], [2090, 1720, 760, 440, 12], [4490, 3470, 480, 230, 12], [3320, 2240, 440, 230, 14], [2900, 3560, 950, 640, 12], [3300, 1850, 320, 250, 14], [HALVES.x, 2030, 150, 270, 12], [SPIRE.x, SPIRE.y + 20, 390, 130, 12], [DAWN.x, 1290, 150, 110, 12]];
 const holeE = (x, y, a, b, r) => Math.hypot(x - a, (y - b) * 1.5) / r + (noise(x * .06, y * .08) - .5) * .5;
 function rawHeight(x, y) {
   const e = edge(x, y); let m = 0, h = 8 + fbm(x * .004, y * .006) * 18;
@@ -125,8 +135,6 @@ function rawHeight(x, y) {
   // The Skewed Slopes: a hill with the outline of a skewed distribution, steep in the west and with a long tail to the east
   const sl = hill(x, y); if (sl > 1) { const v = y + x * .35, g = 1 - Math.abs(noise(v * .011 + 3, x * .0016) * 2 - 1), g2 = 1 - Math.abs(noise(v * .034 + 60, x * .004) * 2 - 1); h += sl * (.86 + g * .2 + g2 * .07); if (sl > 7 + noise(x * .02, y * .02) * 16 + bay(x, y) * 3) m = 16; }
   if (sl > 1) { const k = smooth01(118, 62, Math.hypot(x - SUMMIT.x, (y - SUMMIT.y) * 1.3)); if (k > 0) h = lerp(h, SUMMIT.h, k); } // room for a Stoxel on the top
-  // Leptokurtic Leap: a very narrow, very high peak
-  const lp = Math.hypot(x - LEAP.x - (noise(y * .05, 3) - .5) * 6, (y - LEAP.y) * 1.25); if (lp < 190) { const a = Math.atan2(y - LEAP.y, x - LEAP.x), rg = noise(a * 2.6 + 20, lp * .02) * noise(a * 6 + 50, 3), g = 190 * Math.exp(-((lp / 20) ** 1.4)) + 62 * Math.exp(-lp / 34) * (.7 + rg * 1.1); if (g > 3) { h += g; if (g > 9) m = 17; } }
   for (const c of at(MESA, x, y)) {
     const dx = Math.abs(x - c[0]) - c[2] + (noise(x * .05, y * .05 + 20) - .5) * 26, dy = Math.abs(y - c[1] + (x - c[0]) * -.05) - c[3] + (noise(x * .07 + 9, 3) - .5) * 20, d = c[6] ? (Math.hypot(Math.max(0, dx + 90), Math.max(0, dy + 60) * 1.5) - 90) : (Math.hypot(dx + c[2], (dy + c[3]) * c[2] / c[3]) - c[2]) * .8;
     if (d < 40) { const top = c[4] + (x - c[0]) * c[5] + (noise(x * .03, y * .05) - .5) * (c[6] ? 5 : 12) + (c[6] ? 0 : Math.max(0, 1 + d / c[2]) * -10 + Math.min(-d, 14) * .8), talus = 22 * Math.exp(-Math.max(d, 0) / 11); if (d < 0) { h = Math.max(h, 10 + top * smooth01(1, c[6] ? -4 : -9, d)); m = 3; } else if (talus > 3) { h += talus * (.6 + noise(x * .12, y * .12)); if (talus > 9) m = 3; } }
@@ -142,7 +150,16 @@ function rawHeight(x, y) {
   const bh = built(x, y); if (bh > 4) { h = 12 + bh; m = built.wet ? 14 : STYLE[built.p.s]; }
   // the platform between the vats and its stairs
   if (bh < 5 && y > DECK.y0 && y < DECK.y2) { const q = Math.abs(x - DECK.x); if (y < DECK.y1 ? q < DECK.w : q < DECK.s) { h = 12 + (y < DECK.y1 ? DECK.h : DECK.h * Math.ceil((DECK.y2 - y) / (DECK.y2 - DECK.y1) * 28) / 28); m = 22; } }
+  // The Hundred Candles: three rings, each a small step lower than the one outside
+  { const E = Math.hypot((x - RINGS.x) / RINGS.a, (y - RINGS.y) / RINGS.b); if (E < 3) { h = E < 1 ? 5 : E < 2 ? 9 : 13; m = 24; } }
+  if (Math.abs(x - HALVES.x) < HALVES.w && y > HALVES.y1 && y < HALVES.y2) { h = 13; m = 24; }
+  if (bh < 5 && Math.abs(x - DAWN.x) < 78 && y > DAWN.y && y < 1246) { h = y < 1228 ? 22 : y < 1237 ? 18 : 14; m = 24; }
   const cd = lineD(CHASM, x, y); if (cd < 14 && bh < 5) { const c = cd + (noise(x * .045, y * .06) - .5) * 24; if (c < 0) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 6) { h = Math.min(h, 14) - 74 * smooth01(0, -5, c) * smooth01(6, 9, b); m = 11; } } }
+  // Leptokurtic Leap: two long tails that rise towards a needle and break off in front of it, and the needle itself, very high and narrow
+  { const X = Math.abs(x - SPIRE.x), Y = y - SPIRE.y; if (X < SPIRE.from + 20 && Math.abs(Y) < 190) {
+    const rag = (noise(x * .06, y * .06) - .5) * 9, d = (Math.hypot(X / SPIRE.a, Y / SPIRE.b) - 1) * SPIRE.b * 1.15 + (noise(x * .09 + 5, y * .09) - .5) * 7;
+    if (X > SPIRE.to && X < SPIRE.from && Math.abs(Y) < SPIRE.w + 30) { const t = (X - SPIRE.to) / 105, top = 12 + SPIRE.up * (Math.exp(-t) - Math.exp(-(SPIRE.from - SPIRE.to) / 105)) * 1.14, q = Math.max(Math.abs(Y) + rag - SPIRE.w, 0), e = SPIRE.to + 3 + Math.abs(rag) > X ? 1 : 0; if (q <= 0 && !e) { h = top; m = 23; } else if (top > 15) { const g = (top - 12) * Math.exp(-(q + e * 8) / 5) + 9 * Math.exp(-q / 12); if (g > 3) { h = Math.max(h, 12 + g); m = 17; } } }
+    if (d < 0) { h = SPIRE.h; m = 25; } else { const g = (SPIRE.h - 12) * (.82 * Math.exp(-d / 5) + .18 * Math.exp(-d / 17)); if (g > 3 && h < 12 + g) { h = 12 + g; m = 17; } } } }
   rawHeight.m = m; return h;
 }
 for (const r of RAMP) { r[5] = rawHeight(r[0], r[1]); r[6] = rawHeight(r[2], r[3]); }
@@ -187,7 +204,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
     if (!face) { const p = plates(x + noise(x * .07, y * .07) * 12, y * 1.4, 26); return pick(K.tan, p < 1.2 ? .3 : .64 + (plates.id - .5) * .18 + (li - .72) * .6 + (noise(x * .3, y * .4) - .5) * .16); }
     if (seam(x, up, 2) < .01 && rot(x, y) > .25) { out.e = 2; return K.vio[2]; } return pick(K.slate, .56 + (noise(x * .2, up * .03) - .5) * .5 + (h - up < 3 ? .3 : 0) - (up < 18 ? .2 : 0));
   }
-  if (m === 17) { const u = x - LEAP.x + Math.sin(up * .045) * 5, b = noise(u * .07 + 9, up * .016), c = noise(u * .07 + 9.35, up * .016), sm = seam(x, up, 1.3); if (sm < .011) { out.e = 2; return K.vio[sm < .005 ? 3 : 1]; } if (up > 176 + noise(x * .2, 4) * 26) return light(K.brew, clamp(Math.floor(1.6 - u * .5 + noise(x * .3, up * .08) * 2), 1, 6)); return pick(K.rock, .5 + (c - b) * 1.9 - clamp(u, -30, 30) * .007 + (noise(x * .25, up * .14) - .5) * .28 + (noise(x * .05, up * .2) - .5) * .16); }
+  if (m === 17) { const u = x - LEAP.x + Math.sin(up * .045) * 5, b = noise(u * .07 + 9, up * .016), c = noise(u * .07 + 9.35, up * .016), sm = seam(x, up, 1.3); if (sm < .011) { out.e = 2; return K.vio[sm < .005 ? 3 : 1]; } if (up > SPIRE.h - 26 - noise(x * .2, 4) * 34) return pick(K.nid, .6 + (c - b) * 1.9 - clamp(u, -60, 60) * .004); return pick(K.rock, .5 + (c - b) * 1.9 - clamp(u, -30, 30) * .007 + (noise(x * .25, up * .14) - .5) * .28 + (noise(x * .05, up * .2) - .5) * .16); }
   if (m === 16) {
     // layers of stone that follow the height, tilted by the wind
     if (chalkAt(x, y)) return K.clay[5]; if (lineD(TRAIL, x, y) < 0) return pick(K.trail, .55 + (li - .72) * .8);
@@ -201,6 +218,14 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
     if (!face || isle && up > h - 3) { if (q > rim - 4) return pick(K.oak, .78 + nail); if (step) { const d = ((DECK.y2 - y) / (DECK.y2 - DECK.y1) * 28) % 1; return pick(K.oak, h - up > .9 ? .26 + nail : d < .3 ? .76 + nail : .54 + nail); } const a = isle ? y : x, c = Math.floor(a / 9); return pick(K.oak, ((a % 9) + 9) % 9 < 1.2 ? .14 : .5 + (ih(c, 3) - .5) * .22 + nail); }
     if (step) return pick(K.oak, .34 + nail);
     if (h - up < 7) return pick(K.oak, .74 + nail); const w = ((x - DECK.x + 608) % 38) - 19; if (Math.abs(w) < 4.5) return pick(K.oak, .5 - w * .04 + nail); const br = Math.abs(Math.abs(w) - (up % 50) * .76); if (br < 2.2) return pick(K.oak, .34 + nail); return pick(K.oak, .05 + nail * .4); // posts with struts, dark behind them
+  }
+  // the tails of the Leap are ridges of worn crystal; the needle has a flat top with glowing seams
+  if (m === 23 || m === 25) { if (face) m = 17; else { const p = plates(x + noise(x * .07, y * .07) * 10, y * 1.4, m === 25 ? 24 : 18), sm = seam(x, y, 1.1), X = Math.abs(x - SPIRE.x); if (m === 23 && Math.abs(y - SPIRE.y) < 15) return pick(K.trail, p < 1.2 ? .4 : .66 + (plates.id - .5) * .2); if (sm < .012) { out.e = 2; return K.vio[sm < .005 ? 3 : 2]; } return pick(K.nid, p < 1.3 ? .26 : .6 + (plates.id - .5) * .26 + (li - .72) * .4); } }
+  if (m === 24) {
+    const fine = (noise(x * .35, y * .5) - .5) * .14; if (face) return pick(K.nid, .36 + fine);
+    if (y < 1300) { const p = plates(x, y * 1.4, 20); return pick(K.warm, p < 1.3 ? .4 : .7 + (plates.id - .5) * .16 + fine); }
+    if (x < 4000) { const E = Math.hypot((x - RINGS.x) / RINGS.a, (y - RINGS.y) / RINGS.b), k = Math.floor(E), f = E - k, a = Math.atan2((y - RINGS.y) / RINGS.b, (x - RINGS.x) / RINGS.a), n = 12 + k * 12, g = Math.abs((((a + 7) * n / TAU) % 1) - .5); if (k > 0 && f < .045 || k === 2 && f > .965) { out.e = 2; return K.lamp[k === 1 ? 2 : 1]; } return pick(K.nid, g > .5 - .022 / (E + .2) || Math.abs(f - .5) < .012 ? .2 : .66 - k * .1 + (ih(Math.floor((a + 7) * n / TAU), k * 2 + (f > .5 ? 1 : 0)) - .5) * .16 + fine); }
+    const X = Math.abs(x - HALVES.x), p = plates(x, y * 1.4, 19); if (X > HALVES.w - 5 || y > HALVES.y2 - 5 || y < HALVES.y1 + 5) return pick(K.brick, .78 + fine); return pick(X < 34 ? K.brick : K.slate, p < 1.3 ? .22 : .56 + (plates.id - .5) * .22 + fine);
   }
   if (m === 10 && !face) return pick(K.trail, .58 + (li - .72) * .5 + (fbm(x * .05, y * .07) - .5) * .4 + (noise(x * .3, y * .4) - .5) * .12);
   if (m === 3 || m === 10) {
@@ -224,14 +249,17 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
     if (m === 7 && w < 16 && plates(x, y * 1.4, 15) > 1.4 && plates.id > .62) return pick(K.clay, .36 + fine); // single stones are missing beside it
   }
   if (m === 7) { const p = plates(x, y * 1.4, 15); return pick(K.brick, p < 1.4 ? .18 : .5 + (plates.id - .5) * .3 + fine); }
-  if (lineD(TRAIL, x, y) + wear * .5 < 0) return pick(K.trail, .58 + (li - .72) * .8 + (n - .5) * .4 + fine);
+  { const e = lineD(TRAIL, x, y) + wear * .5; if (e < 2 && e > -2.5) return pick(K.trail, .26 + (li - .72) * .8 + (n - .5) * .3 + fine); } // a darker worn rim, so that trails can be seen on ground of the same colour
+  if (lineD(TRAIL, x, y) + wear * .5 < 0) return pick(K.trail, .66 + (li - .72) * .8 + (n - .5) * .4 + fine);
   // the ground around the humming stone vibrates in rings
   { const r = Math.hypot(x - HUM.x, (y - HUM.y) * 1.7); if (r < 104 && r > 26 && r % 17 < 1.8 && noise(x * .05, y * .05) > .3) { out.e = 2; return K.vio[r < 60 ? 3 : 2]; } }
+  { const d = Math.hypot((x - DAWN.x) * .8, (y - 1240) * 1.15) / 190 + (noise(x * .04, y * .05) - .5) * .9 + bay(x, y) * .1; if (d < .8) return pick(K.warm, s + .1 + (noise(x * .5, y * .2) - .5) * .2); } // sand of the savanna that the wind blew in
   if (chalkAt(x, y)) return G[G === K.ash ? 6 : 5];
   { const w = lineD(RIVER, x, y); if (w < 40) { s -= .1; if (noise(x * .05, y * .07) * .7 + noise(x * .22, y * .3) * .3 + bay(x, y) * .12 > .5 + Math.max(0, w) * .008) return pick(K.moss, s + .06 + (noise(x * .5, y * .6) - .5) * .5); } }
   if (noise(x * .009 + 7, y * .012 + 3) > .44 && slope < 4 && e < .95) return pick(G, s - .3);
   if (bad > .3) s -= (bad - .3) * .34; s -= smooth01(-190, 0, edge(x, y)) * .22; return pick(G, s + (id - .5) * .09);
 }
+const SUNC = R('#2a1210 #5a2a18 #8a4420 #c86a24 #e88c30 #f8b048 #ffd070 #fff4c0');
 // walls, roofs and domes; up and h count from the foot of the building
 function paintBuilt(x, y, row, face, up, h, dx, dy, li, pick, light) {
   built(x, y); let p = built.p; if (!p) return pick(K.brick, .4); const X = x - p.x, Y = y - p.y, fine = (noise(x * .3, row * .35) - .5) * .16, st = p.s, C0 = st === 'nid' ? K.nid : st === 'warm' ? K.warm : st === 'house' ? K.brick : K.slate;
@@ -244,6 +272,16 @@ function paintBuilt(x, y, row, face, up, h, dx, dy, li, pick, light) {
     if (p.crack) { const c = Math.abs(X - 14 + (noise(d * .06, 4) - .5) * 44); if (Y > 0 && c < 3.4 * (1 - d / p.r * .6)) return light(K.brew, c < 1.4 ? 4 : 1); if (d < p.hole + 16) v += .3 * (1 - (d - p.hole) / 16); }
     if (p.ribs) { const t = ((a / TAU * p.ribs) % 1 + 1) % 1, w = Math.abs(t - .5) * TAU / p.ribs * d; if (w < 1.3) return pick(C0, v + .22); if (w < 2.6) return pick(C0, v - .2); } else if (Math.floor(z * 9) !== Math.floor((z + .02) * 9)) v -= .1;
     if (st === 'warm' && noise(x * .06, y * .06 + z * 3) > .68) v -= .14; return pick(C0, v);
+  }
+  if (st === 'sun') {
+    if (!face) return pick(K.warm, .7 + fine); const top = 92, out1 = (u, v, w, hh) => v < hh ? w - Math.abs(u) : w - Math.hypot(u, (v - hh) * .92), e = out1(X, up - 8, 54, top);
+    // the other side: a low sun, a flat tree, dark hills and high grass
+    if (e > 0 && up > 8) { const v = up - 8, sun = Math.hypot(X + 16, v - 50), hillH = 30 + Math.sin(X * .06 + 1) * 5, gr = 9 + noise(X * .5, 3) * 13, tx = X - 24, leaf = Math.abs(tx - 1) < 25 - Math.max(0, v - 74) * 1.7 - Math.max(0, 74 - v) * 5 && v > 69 && v < 86 - Math.abs(tx) * .2, trunk = v < 74 && Math.abs(tx + (v - 30) * .05) < 2 || v > 52 && v < 73 && Math.abs(Math.abs(tx) - (v - 52) * .6) < 1.5;
+      if (v < gr) return light(SUNC, v < gr - 5 ? 0 : 1); if (leaf || trunk && v > 12) return light(SUNC, 0); if (sun < 19) return light(SUNC, 7); if (v < hillH) return light(SUNC, v > hillH - 2 ? 3 : 2); return light(SUNC, clamp(Math.floor(6.7 - sun * .036 + bay(x, row) * .9), 3, 6)); }
+    if (e > -11) { const k = Math.floor(up < top + 8 ? up / 15 : Math.atan2(up - top - 8, X) * 5 + 40), line = up < top + 8 ? up % 15 < 1.2 : Math.abs((Math.atan2(up - top - 8, X) * 5 + 40) % 1) < .09; return pick(K.warm, (e > -2 ? .95 : line ? .3 : .78 + (ih(k, 5) - .5) * .16) + fine); }
+    // a frieze of small suns over the arch
+    if (up > h - 20 && up < h - 5) { const u = ((X + 192) % 24) - 12, r = Math.hypot(u, up - h + 12.5); if (r < 3.4) return light(K.lamp, 2); if (r < 6.5 && Math.abs(Math.atan2(up - h + 12.5, u) * 8 / TAU % 1) < .3) return K.warm[6]; }
+    return pick(K.warm, (up > h - 4 || Math.abs(up - h + 22) < 1.5 ? .8 : .46) + bricks(22, 13) * .8 + fine - (up < 8 ? .12 : 0) - Math.max(0, Math.abs(X) - 80) * .006);
   }
   if (!face) { // flat tops and roofs
     if (p.t === 'gable') { const k = Math.abs(X); return pick(C0, (X < 0 ? .62 : .38) + (k < 2 ? .2 : 0) + (Math.floor(k * 1.2 + (Math.floor(y / 7) & 1) * 3) % 6 < 1 ? -.14 : 0) + (((y % 7) + 7) % 7 < 1 ? -.12 : 0) + fine); }
@@ -278,7 +316,7 @@ function paintBuilt(x, y, row, face, up, h, dx, dy, li, pick, light) {
 function tallest(X0, R0) { const X = X0 + 128; return R0 < 1300 ? 430 : R0 < 1420 && Math.abs(X - 3300) < 600 ? 300 : X < 1500 && R0 < 3200 ? 240 : Math.abs(X - 4490) < 620 && R0 < 3600 && R0 > 3000 ? 190 : Math.abs(X - 5720) < 520 ? 180 : X < 500 || X > 6000 ? 240 : 165; }
 const MOVES = new Set([9, 14]); // water and the glowing brew
 // ---------------------------------------------------------------- where you can walk
-const CLIMB = [0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0];
+const CLIMB = [0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0];
 function solid(x, y) {
   if (x < 18 || x > WW - 18 || y < 1062 || y > WH - 40) return true; const h = yOf(x, y), m = heightAt.m; if (CLIMB[m]) return true;
   return Math.max(Math.abs(yOf(x + 3, y) - h), Math.abs(yOf(x - 3, y) - h), Math.abs(yOf(x, y + 3) - h), Math.abs(yOf(x, y - 3) - h)) > 5;
