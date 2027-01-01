@@ -17,7 +17,9 @@ const fallen = [box(0, 5, 0, 17, 5, 5, K.nid, { tilt: .06, rot: .3, rd: 1.4, p: 
 // ---------------------------------------------------------------- monsters, bosses, rocks and trees
 // which boss lives where; The Barrage and Sirus are the two trial bosses of this world in the game
 // bosses do not wander: each gets an area of its own (areas.js, fights.js). door: the Centipede only sleeps so far, its fight comes later
-const AREAS = [{ boss: 'boss_centipede0', guard: '6', play: 'centipede', x: COURT.x, y: COURT.y, a: COURT.a, b: COURT.b, start: .95, visit: [5720, 3455] }]; // the guardian of this world (areas.js, fights-centipede.js)
+// the eight bowls stand around the Stoxel in the hall of the maze (a, b: how far from it); the event in the maze is in fights-maze.js
+const BOWLS = { a: 104, b: 78 };
+const AREAS = [{ boss: 'maze_den0', guard: '3', play: 'maze', name: 'The Lost Lights', task: ', an event: find eight lights in the maze', x: 2900, y: 3560, a: 860, b: 570, sign: -40, visit: [2900, 2960] }, { boss: 'boss_centipede0', guard: '6', play: 'centipede', x: COURT.x, y: COURT.y, a: COURT.a, b: COURT.b, start: .95, visit: [5720, 3455] }]; // the guardian of this world (areas.js, fights-centipede.js)
 // who lives around which place: centre, reach, kinds. Everywhere else the distance to the tunnel decides
 const HOMES = [[3320, 2240, 520, ['frog', 'crab', 'slime', 'crocodile', 'snake']], [4560, 1930, 560, ['bee', 'ladybug', 'moth', 'owl', 'unicorn']], [5720, 3000, 620, ['ghost', 'zombie', 'skull', 'vampire', 'skull_lord']], [2900, 3560, 880, ['spider', 'bat', 'crystal', 'eye', 'golem']], [4490, 3470, 560, ['slime', 'brain', 'starspawn', 'alien']], [3300, 1450, 600, ['wizard', 'demon', 'genie', 'oni']], [2080, 1760, 700, ['rat', 'bat', 'beetle', 'golem', 'ghost']], [700, 2480, 620, ['scorpion', 'snake', 'golem', 'rhino']], [5115, 1400, 420, ['crystal', 'golem_iron', 'meteor', 'eye']]];
 function cell(cx, cy) {
@@ -58,7 +60,7 @@ function court9() {
   // the same body for the fight: rings in four sizes and eight directions (front and back look the same), heads with open eyes in two sizes and sixteen directions
   for (let c = 0; c < 4; c++) for (let y = 0; y < 8; y++) for (let st = 0; st < 2; st++) SPR['cr' + c + y + st] = snug(sprite(116, 96, 58, 66, ring9([7, 9, 11, 13][c], 1 + c + st * 1.2), { yaw: y / 16 * TAU, pitch: .4, zoom: 2.1 }));
   const open9 = MON.LIST.boss_centipede[1](4.71).slice(40); for (let y = 0; y < 16; y++) for (const [k, z] of [['ch', 2.1], ['cy', 1.55]]) SPR[k + y] = snug(sprite(190, 170, 95, 100, open9, { yaw: y / 16 * TAU, pitch: .4, zoom: z }));
-  Object.assign(AREAS[0], { path: BODY9, holes: HOLES9 });
+  Object.assign(AREAS[1], { path: BODY9, holes: HOLES9 });
   for (let i = 0; i < 4; i++) SPR['moment' + i] = snug(sprite(80, 90, 40, 70, tomb9(i, 10, 30, MOMENT9[i]), { yaw: .12 - i * .08, zoom: 1.7 })); for (let i = 0; i < 3; i++) SPR['oldgrave' + i] = snug(sprite(70, 70, 35, 52, tomb9(i + 5, 7, 20), { yaw: [.35, -.3, .1][i], zoom: 1.6 }));
   [['The first moment: the mean. It tells where the middle lies', 5562], ['The second moment: the variance. It tells how far the values lie from the middle', 5632], ['The third moment: the skewness. It tells which side has the longer tail', 5808], ['The fourth moment: the kurtosis. It tells how heavy the tails are. The earth in front of it is fresh', 5878]].forEach(([say, x], i) => { add('moment' + i, x, 3042, 15, { say }); lamp(x, 3052, 16, 60, .3, .12, .5); });
   for (const [i, x, y] of [[0, 5424, 3180], [1, 5428, 3345], [2, 5560, 3376], [0, 5836, 3380], [1, 6012, 3180], [2, 6016, 3240], [1, 5424, 3052], [0, 6014, 3048]]) add('oldgrave' + i, x, y, 11);
@@ -67,9 +69,43 @@ function court9() {
   add('sign', 5640, 3462, 5, { say: 'The Moments Mausoleum. Four graves, four moments. Scratched in below: it came out of the ground, do not wake it' });
   lamp(5738, 3240, 16, 170, .3, .12, .42); lamp(COURT.x, 3400, 20, 120, .26, .12, .34); for (const q of [-1, 1]) lamp(COURT.x + q * 74, 3440, 40, 110, .5, .28, .09);
 }
+// ---------------------------------------------------------------- the pond, the vats and the hall of the maze
+const WOODS9 = { p: (x, y) => Math.abs(y - 4) < .9 || Math.abs(y - 11) < .9 ? K.slate.slice(2, 6) : null }, keg = [limb(V(0, 3, 0), V(0, 11, 0), 5.2, 5.2, K.oak, WOODS9)], kegs = [-6, 6].map(x => limb(V(x, 5, -7), V(x, 5, 7), 5, 5, K.oak, { p: (a, b, z) => Math.abs(Math.abs(z) - 4) < .9 ? K.slate.slice(2, 6) : null })).concat(limb(V(0, 14, -7), V(0, 14, 7), 5, 5, K.oak, { p: (a, b, z) => Math.abs(Math.abs(z) - 4) < .9 ? K.slate.slice(2, 6) : null }));
+// the tap of a vat with a tub under it: the brew runs out in one stream
+const tapP = [limb(V(0, 24, -12), V(0, 24, 2), 2.6, 2.6, K.gold.slice(0, 1).concat(K.clay.slice(3)), {}), limb(V(0, 24, 2), V(0, 20, 4), 2.4, 2, K.clay.slice(2)), limb(V(-5, 29, -1), V(5, 29, -1), 1, 1, K.slate.slice(2)), limb(V(0, 25, -1), V(0, 29, -1), 1, 1, K.slate.slice(2)), limb(V(0, 8, 4), V(0, 19, 4), 1.1, .9, K.brew.slice(3), { e: 1 }), cone(0, 8, 11, 13, 1, K.oak, { c: [0, 0, 4], p: (x, y, z, nx, ny) => ny > .6 && Math.hypot(x, z - 4) < 10.5 ? { glow: K.brew.slice(2, 5) } : Math.abs(y - 4) < 1 ? K.slate.slice(2, 6) : null })].filter(Boolean);
+const bowlP = [box(0, 4, 0, 5, 4, 5, K.slate, { rd: 1, tip: .8 }), cone(7, 12, 5, 8, 1, K.tan, { tx: (x, y, z) => (noise(x * .4, z * .4 + y) - .5) * .4 })];
+const postP = [limb(V(0, 0, 0), V(0, 13, 0), 1.9, 1.7, K.oak), ball(0, 14, 0, 2.3, K.oak)];
+function works9() {
+  SPR.keg = snug(sprite(34, 40, 17, 30, keg, { zoom: 1.35 })); SPR.kegs = snug(sprite(56, 56, 28, 40, kegs, { yaw: .5, zoom: 1.35 })); SPR.tap = snug(sprite(60, 72, 30, 52, tapP, { zoom: 1.55 })); SPR.bowl = snug(sprite(34, 38, 17, 28, bowlP, { zoom: 1.35 })); SPR.post = snug(sprite(16, 34, 8, 28, postP, { zoom: 1.3 })); for (let i = 0; i < 3; i++) SPR['gate' + i] = snug(sprite(60, 74, 30, 60, cluster(1.15 + i * .12, i + 30), { yaw: i * 1.3 }));
+  // the vats: a tap in front of each, kegs for the brew, posts and lanterns on the platform
+  for (const [x, y, r] of VATS) { add('tap', x, y + r / FLATR + 16, 17); lamp(x, y + r / FLATR + 24, 12, 90, .4, .16, .66); }
+  for (const [k, x, y, q] of [['kegs', 4140, 3592, 18], ['keg', 4184, 3604, 9], ['keg', 4296, 3590, 9], ['kegs', 4842, 3590, 18], ['keg', 4690, 3598, 9], ['keg', 4804, 3606, 9], ['keg', 4400, 3600, 9], ['crate', 4580, 3600, 11], ['keg', 4606, 3612, 9]]) add(k, x, y, q);
+  for (const q of [-1, 1]) { add('lamp', DECK.x + q * 46, DECK.y2 + 4, 6); lamp(DECK.x + q * 46, DECK.y2 + 6, 24, 120, .62, .38, .13); for (const y of [DECK.y0 + 8, DECK.y1 - 5]) add('post', DECK.x + q * (y < DECK.y1 - 9 ? 86 : 60), y, 4); add('lamp', DECK.x + q * 74, DECK.y0 + 12, 6); lamp(DECK.x + q * 74, DECK.y0 + 16, 24, 110, .55, .34, .12); }
+  add('sign', DECK.x - 74, DECK.y2 + 26, 5, { say: 'The Variance Vats. Both have the same middle. On the left everything stays close to it, on the right it is scattered up to the rim. Do not drink' });
+  // the pond: posts along the jetty, a lantern at its end
+  for (const y of [2312, 2352, 2392, 2430]) for (const q of [-1, 1]) add('post', ISLE.x + q * (ISLE.w - 2), y, 3); for (const q of [-1, 1]) add('lamp', ISLE.x + q * 34, 2450, 6), lamp(ISLE.x + q * 34, 2452, 24, 100, .55, .34, .12);
+  add('sign', ISLE.x - 62, 2462, 5, { say: 'Poisson\'s Pond. Nobody knows when the next fish jumps. But on average it is always about eight in a minute' });
+  // the hall of the maze: eight bowls that wait for their lights
+  const [, x, y] = BAKED.stones.find(s => s[0] === '3'); for (let n = 0; n < 8; n++) { const g = (n + .5) / 8 * TAU; add('bowl', x + Math.cos(g) * BOWLS.a, y + Math.sin(g) * BOWLS.b, 9); } lamp(x, y + 10, 40, 210, .2, .15, .3);
+}
+// what floats on the brew, counted from the middle of the vat: close together in the left one, far apart in the right one
+const FLOATS = [.13, .42].map((s, n) => { const r = rng(61 + n), o = []; while (o.length < 30) { const g = Math.sqrt(-2 * Math.log(1 - r())), a = r() * TAU, x = Math.cos(a) * g * s, y = Math.sin(a) * g * s; if (Math.hypot(x, y) < .8) o.push([x, y, r() * 6]); } return o; }), BALLC = R('#8a4a10 #f0a830 #ffe080');
+function vats9(live) {
+  for (const [n, [x, y, r]] of VATS.entries()) { if (Math.abs(x - camX - W / 2) > W / 2 + r || Math.abs(y - 140 - camY - H / 2) > H / 2 + r) continue; const up = 138;
+    live.push({ y: DECK.y1 - 2, f: () => { const X0 = x - camX, Y0 = y - camY - up; for (let k = 0; k < 40; k++) for (let i = -1; i <= 1; i++) px(Math.round(X0 + i), Math.round(Y0 - k), k > 36 ? BALLC[2] : K.gold[i > 0 ? 0 : 1], 0, 255);
+      for (const [a, b, p] of FLOATS[n]) { const w = n ? 5 : 1.5, X = X0 + a * r + Math.sin(T * (n ? 1.3 : .7) + p) * w, Y = Y0 + b * r / FLATR + Math.cos(T * (n ? 1.1 : .8) + p * 2) * w * .6; disc(X, Y + 1, 3, K.brew[0], 0); disc(X, Y, 2.8, BALLC[0], 1); disc(X, Y - .4, 2.1, BALLC[1], 1); disc(X - .6, Y - 1, .9, BALLC[2], 1); } } }); }
+}
+// fish jump out of the pond at random, about eight in a minute
+const FISH = []; let fishT = 0;
+function pond9(live) {
+  const dt = clamp(T - fishT, 0, .1); fishT = T; if (Math.abs(POND.x - camX - W / 2) > W / 2 + 340 || Math.abs(POND.y - camY - H / 2) > H / 2 + 180) return;
+  if (Math.random() < dt * 8 / 60) { const g = Math.random() * TAU, x = POND.x + Math.cos(g) * POND.a * .68, y = POND.y + Math.sin(g) * POND.b * .74; if (Math.abs(x - ISLE.x) > 50) { FISH.push({ x, y, t: 0, d: Math.random() < .5 ? -1 : 1 }); burst(x, y, 2, K.pool.slice(3), 12, 40); } }
+  for (const s of FISH.slice()) { s.t += dt; const k = s.t / .95; if (k > 1) { FISH.splice(FISH.indexOf(s), 1); burst(s.x + s.d * 46, s.y, 2, K.pool.slice(3), 16, 45); continue; }
+    live.push({ y: s.y + 6, f: () => { const X = s.x + s.d * 46 * k - camX, Y = s.y - 4 - camY - Math.sin(k * Math.PI) * 34, g = Math.atan2(-Math.cos(k * Math.PI) * 107, s.d * 46); for (let i = -9; i <= 8; i++) { const w = i < -5 ? (-5 - i) * .9 + .6 : 3.2 * Math.sqrt(Math.max(0, 1 - (i / 8.5) ** 2)); for (let j = -Math.ceil(w); j <= w; j++) if (Math.abs(j) <= w) px(Math.round(X + Math.cos(g) * i - Math.sin(g) * j), Math.round(Y + Math.sin(g) * i + Math.cos(g) * j), i === 5 && j === -1 ? K.pool[0] : K.pool[j > 0 ? 6 : 4], 0, 255); } } }); }
+}
 // breathing runs through the body like a slow wave; now and then some legs twitch
 function sleeps9(live) {
-  if (AREAS[0].gone9 || AWAKE.has(AREAS[0].boss) || Math.abs(COURT.x - camX - W / 2) > W / 2 + 400 || Math.abs(COURT.y - camY - H / 2) > H / 2 + 330) return; const n = BODY9.length, twitch = (T * 9 % 70) - 4;
+  if (AREAS[1].gone9 || AWAKE.has(AREAS[1].boss) || Math.abs(COURT.x - camX - W / 2) > W / 2 + 400 || Math.abs(COURT.y - camY - H / 2) > H / 2 + 330) return; const n = BODY9.length, twitch = (T * 9 % 70) - 4;
   const show = (s, x, y, front, up) => { if (!s || s.job && !s.job.done) return; castShadow(dyn, s, x, y - yOf(x, y), W, H, camX, camY); live.push({ y: y + front, f: () => blit(s, x, y, 0, 242, up) }); };
   BODY9.forEach((b, i) => show(SPR[b.k[Math.abs(i - twitch) < 1.6 ? 1 : 0]], b.x, b.y, 0, Math.round(Math.sin(T * 1.3 - i * .35) * 1.2) - (i ? 0 : 8))); const e = BODY9[n - 1]; show(SPR.centH, e.x, e.y, Math.max(1, Math.cos(e.a) * 34), Math.round(Math.sin(T * 1.3 - n * .35) * 1.2));
 }
@@ -95,9 +131,10 @@ function furnish() {
   add('hum', HUM.x, HUM.y, 18, { say: 'The stone that hums. The reunion of the three classmates would happen here' }); lamp(HUM.x, HUM.y, 30, 170, .55, .22, .9);
   for (const [x, y] of [[3080, 1590], [3560, 1560], [3500, 1640]]) add('fall', x, y, 18); for (const [x, y] of [[5540, 2330], [2560, 4010], [1420, 3560]]) { add('tent1', x, y, 36); add('crate', x + 50, y + 34, 11); add('cart', x - 70, y + 50, 20); }
   const sign = (x, y, say) => add('sign', x, y, 5, { say });
-  sign(5490, 1290, 'The tunnel leads up to world 3: Sampling Savanna'); sign(5190, 1440, 'East: the tunnel to world 3'); sign(930, 1400, 'Back to world 1: Probability Peaks'); sign(1390, 2100, 'East: The Discrete Quarter and Poisson\'s Pond. South-west: The Skewed Slopes'); sign(2950, 2050, 'North: The Normal Nidus. South: The Chi-Squared Caverns'); sign(3560, 1780, 'East: The Continuous Quarter. West: Poisson\'s Pond'); sign(5190, 1560, 'North: Leptokurtic Leap. East: the ramp up to the Platykurtic Plate'); sign(5440, 2320, 'South-east: The Moments Mausoleum'); sign(4420, 3790, 'North: The Variance Vats. Do not drink'); sign(2850, 2930, 'The Chi-Squared Caverns. There is more than one way through'); sign(1180, 2790, 'West: The Skewed Slopes');
+  sign(5490, 1290, 'The tunnel leads up to world 3: Sampling Savanna'); sign(5190, 1440, 'East: the tunnel to world 3'); sign(930, 1400, 'Back to world 1: Probability Peaks'); sign(1390, 2100, 'East: The Discrete Quarter and Poisson\'s Pond. South-west: The Skewed Slopes'); sign(2950, 2050, 'North: The Normal Nidus. South: The Chi-Squared Caverns'); sign(3560, 1780, 'East: The Continuous Quarter. West: Poisson\'s Pond'); sign(5190, 1560, 'North: Leptokurtic Leap. East: the ramp up to the Platykurtic Plate'); sign(5440, 2320, 'South-east: The Moments Mausoleum'); sign(4420, 3790, 'North: The Variance Vats. East: The Moments Mausoleum'); sign(2850, 2930, 'The Chi-Squared Caverns. There is more than one way through. Eight lights should burn in the middle, but all of them are lost'); sign(1180, 2790, 'West: The Skewed Slopes. A long gentle climb from this side, and steep down behind the top');
   court9();
-  placeStoxels({ by: { 6: 'boss_centipede0' }, asleep: { 6: 'Stoxel 6 is grey and covered in venom. It will not wake up as long as the guardian sleeps in front of it' } }); // the numbers follow the shortest round for somebody who comes through the tunnel from world 1
+  works9();
+  placeStoxels({ by: { 3: 'maze_den0', 6: 'boss_centipede0' }, covers: { 3: K.tan.slice(2, 5) }, asleep: { 3: 'Stoxel 3 is asleep, and the eight bowls around it are dark', 6: 'Stoxel 6 is grey and covered in venom. It will not wake up as long as the guardian sleeps in front of it' } }); // the numbers follow the shortest round for somebody who comes through the tunnel from world 1
 }
 // ---------------------------------------------------------------- light and moving extras
 const TIME = {
@@ -106,6 +143,6 @@ const TIME = {
 const START = [940, 1480], SKY = Array(8).fill(K.black), skyB = new Uint32Array((W >> 1) * (H >> 1)).fill(K.black), sky = () => {}; // there is no sky down here
 const LOOK = [[NID.x, 1330, 640, 60, 420, 1], [LEAP.x, LEAP.y + 40, 380, 60, 300, 1], [TOMB.x, 3040, 330, 30, 170, 1], [4490, 3560, 460, 40, 260, 1], [900, 1330, 700, 60, 260, .45], [2100, 1300, 900, 60, 220, .4]];
 // bubbles over the vats
-function extras(live) { sleeps9(live); for (const [x, y, r] of VATS) if (Math.abs(x - camX - W / 2) < 620 && Math.abs(y - camY - H / 2) < 520 && Math.random() < .25) { const a = Math.random() * TAU, d = Math.random() * r * .8; parts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .65, z: 2, vx: 0, vy: 0, vz: 14 + Math.random() * 16, t: 0, l: 2, c: MOTE }); } }
+function extras(live) { sleeps9(live); vats9(live); pond9(live); for (const [x, y, r] of VATS) if (Math.abs(x - camX - W / 2) < 620 && Math.abs(y - camY - H / 2) < 520 && Math.random() < .25) { const a = Math.random() * TAU, d = Math.random() * r * .8; parts.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .65, z: 2, vx: 0, vy: 0, vz: 14 + Math.random() * 16, t: 0, l: 2, c: MOTE }); } }
 const FIRES = [{ x: CAMP.x, y: CAMP.y, up: 0, k: 1, c: K.blue, ring: true }, { x: NID.x, y: NID.y + 8, up: -8, k: 4.2, tall: 1, c: [K.vio[1], K.vio[2], K.vio[3], K.vio[4]], l: [400, .6, .26, 1] }];
 const GATES = [{ x: 860, y: 1364, r: 17, page: 'index.html', key: 'west', arrive: [880, 1420], say: 'Up into the light...' }, { x: GATE3.x, y: GATE3.y + 34, r: 17, page: 'index.html', key: 'east', arrive: [GATE3.x + 10, GATE3.y + 90], say: 'Out into the golden grass...' }];

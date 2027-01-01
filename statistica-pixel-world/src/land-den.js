@@ -6,10 +6,12 @@ const K = {
   brick: R('#19131c #33282e #554544 #7a655b #a08872 #c6ae90'), vio: R('#2c0c58 #5a20b0 #9448f0 #c88cff #f0dcff'), hole: R('#07040e #120a20 #24123e #3c1a6c #6a2cb4 #a45cf4 #e4c0ff'),
   dead: R('#0f0c14 #1c1720 #302731 #493d43 #64565a'), cloth: R('#2b2430 #4a3d44 #6e5d5c #918075 #b3a18d #cfbfa6'), ash: R('#15121e #231e2e #342d42 #493f57 #61566f #7d7189 #9d90a6'), clay: R('#1c151f #33262e #4e3b40 #6e5450 #8f7064 #b0907c #cdb299'),
   grass: R('#1c3a26 #2f5a30 #4c8238 #7cae4a'), leaf: R('#10241c #1c3d26 #2e5c30 #4a803a #74a84a #a6cc64'), gold: R('#b87818 #ffc840 #fff0a0'), blue: R('#3878c8 #70b8f0 #c0e8ff #ffffff'), lamp: R('#8a3c14 #e08428 #ffc458 #fff0b4'),
-  nid: R('#100d1a #1e1930 #302848 #473c62 #63557f #8778a0 #b0a2c4'), warm: R('#2a1a20 #4c3030 #744c40 #9c6c54 #c0906c #dab48c #f0d6b0'), pool: R('#0b0a26 #171444 #282068 #3f3096 #5e4ac8 #8e7cf0 #cfc4ff'), brew: R('#3a0f78 #5c1fae #8434e0 #a860f8 #c890ff #e4c4ff #fbf0ff'), black: hex('#06040b'), moss: R('#171c26 #202c32 #2c403e #3f5a4c'),
+  nid: R('#100d1a #1e1930 #302848 #473c62 #63557f #8778a0 #b0a2c4'), warm: R('#2a1a20 #4c3030 #744c40 #9c6c54 #c0906c #dab48c #f0d6b0'), pool: R('#0b0a26 #171444 #282068 #3f3096 #5e4ac8 #8e7cf0 #cfc4ff'), brew: R('#3a0f78 #5c1fae #8434e0 #a860f8 #c890ff #e4c4ff #fbf0ff'), black: hex('#06040b'), moss: R('#171c26 #202c32 #2c403e #3f5a4c'), oak: R('#1a0f0e #33201c #543628 #7a5238 #a0744a #c69c68'),
 };
 // ---------------------------------------------------------------- where everything is (positions follow the painted map)
-const CAMP = { x: 1130, y: 1500 }, GATE = { x: 860, y: 1330 }, GATE3 = { x: 5560, y: 1206 }, NID = { x: 3300, y: 1250 }, POND = { x: 3320, y: 2240, a: 330, b: 165 }, CONT = { x: 4560, y: 1930, a: 330, b: 212 }, LEAP = { x: 5115, y: 1300 }, PLATE = [5880, 1640, 330, 120, 78, 0, 1], TOMB = { x: 5720, y: 3000 }, VATS = [[4230, 3410, 138], [4745, 3480, 138]], HUM = { x: 2000, y: 3960 };
+const CAMP = { x: 1130, y: 1500 }, GATE = { x: 860, y: 1330 }, GATE3 = { x: 5560, y: 1206 }, NID = { x: 3300, y: 1250 }, POND = { x: 3320, y: 2240, a: 330, b: 165 }, CONT = { x: 4560, y: 1930, a: 330, b: 212 }, LEAP = { x: 5115, y: 1300 }, PLATE = [5880, 1640, 330, 120, 78, 0, 1], TOMB = { x: 5720, y: 3000 }, VATS = [[4230, 3440, 138], [4750, 3440, 138]], HUM = { x: 2000, y: 3960 };
+// SUMMIT: the flat top of the Skewed Slopes (and its height) · ISLE: the island in Poisson's Pond, with a jetty to the south shore · DECK: the wooden platform between the two vats, with stairs in front (y2 = their foot)
+const SUMMIT = { x: 330, y: 2480, h: 204 }, ISLE = { x: 3320, y: 2240, a: 98, b: 64, w: 21, y1: 2442 }, DECK = { x: 4490, y0: 3372, y1: 3495, y2: 3642, h: 112, w: 152, s: 36 };
 // name, centre, size, arrival point
 const PLACES = [
   ['The Tunnel', 960, 1450, 330, 900, 1500], ['The Normal Nidus', 3300, 1330, 520, 3300, 1500], ['The Discrete Quarter', 2080, 1760, 620, 2090, 2180], ["Poisson's Pond", 3320, 2240, 440, 3300, 2470], ['The Continuous Quarter', 4560, 1930, 470, 4560, 2230],
@@ -18,11 +20,11 @@ const PLACES = [
 const ROAD = lines([curve([[860, 1420, 24], [1130, 1620, 26], [1340, 1900, 26], [1430, 2170, 28], [1800, 2200, 30], [2300, 2200, 30], [2760, 2130, 28], [2990, 1880, 28], [3170, 1680, 34], [3300, 1560, 44]]), curve([[3300, 1560, 44], [3480, 1690, 32], [3720, 1800, 28], [4000, 1930, 26], [4270, 1930, 22]]), curve([[2760, 2130, 26], [2900, 2380, 26], [3180, 2530, 28], [3300, 2700, 26], [3050, 2880, 24], [2900, 3000, 20]])]);
 // new: after the court of the Mausoleum was enlarged the path runs further south. The rocks are strewn along the old path, so that they stay where they are
 const trails = now => lines([
-  ...now ? [[[5720, 3492, 17], [5722, 3440, 17], [5720, 3400, 18]]] : [],
+  ...now ? [[[5720, 3492, 17], [5722, 3440, 17], [5720, 3400, 18]], [[1130, 2740, 15], [960, 2660, 15], [770, 2620, 15], [560, 2550, 15], [430, 2500, 16], [340, 2482, 18]], [[3320, 2434, 14], [3312, 2490, 14], [3280, 2532, 15]], [[4480, 3730, 17], [4488, 3690, 17], [4490, 3640, 18]]] : [],
   [[1430, 2170, 18], [1230, 2450, 17], [1130, 2740, 16], [1230, 3080, 16], [1650, 3330, 17], [2010, 3530, 15]], [[1650, 3330, 15], [1560, 3700, 15], [1850, 4000, 16], [2300, 4180, 16], [2900, 4240, 16], [3500, 4190, 16], [3950, 3990, 16], [4480, 3730, 18], [4950, 3790, 17], [5400, 3580, 16], now ? [5720, 3492, 17] : [5720, 3290, 18]],
   [[3180, 2530, 18], [3600, 2540, 16], [4050, 2440, 16], [4560, 2300, 17], [4560, 2160, 16]], [[4560, 2300, 15], [5000, 2370, 15], [5380, 2270, 15], [5440, 1960, 15], [5400, 1720, 16]], [[5380, 2270, 15], [5650, 2500, 15], [6130, 2620, 15], [6200, 3080, 15], ...now ? [[6180, 3360, 15], [5985, 3484, 15], [5720, 3492, 16]] : [[6060, 3380, 15], [5720, 3290, 16]]],
   [[4870, 1930, 14], [5080, 1800, 14], [5150, 1600, 15], [5110, 1460, 15]], [[5150, 1600, 13], [5290, 1690, 13], [5400, 1720, 14]], [[3300, 2700, 16], [3720, 2960, 15], [3960, 3330, 15], [4040, 3650, 15], [4480, 3730, 17]], [[3720, 1800, 14], [4060, 1600, 13], [4500, 1520, 13], [4900, 1500, 13], [5110, 1460, 14]],
-  [[1130, 1620, 14], [1450, 1330, 13], [2000, 1290, 13], [2600, 1330, 13], [2900, 1520, 13], [3170, 1600, 14]], [[4950, 3790, 14], [5120, 3960, 14], [5210, 4120, 14], [5370, 4235, 14]], [[4480, 3730, 15], [4490, 3560, 14], [4490, 3330, 13], [4260, 3130, 13], [3960, 3330, 13]], [[1850, 4000, 13], [2000, 3990, 14]],
+  [[1130, 1620, 14], [1450, 1330, 13], [2000, 1290, 13], [2600, 1330, 13], [2900, 1520, 13], [3170, 1600, 14]], [[4950, 3790, 14], [5120, 3960, 14], [5210, 4120, 14], [5370, 4235, 14]], ...now ? [] : [[[4480, 3730, 15], [4490, 3560, 14], [4490, 3330, 13], [4260, 3130, 13], [3960, 3330, 13]]], [[1850, 4000, 13], [2000, 3990, 14]],
 ].map(curve)), TRAIL0 = trails(0); let TRAIL = TRAIL0;
 // the court of the Mausoleum, where the Centipede sleeps: how far it reaches south of the tomb, its burrow holes (the first one is where its tail is), and the furrow it left on the way in
 const COURT = { x: 5720, y: 3215, a: 300, b: 175, s: 410 }, HOLES9 = [[5478, 3272, 40], [5484, 3108, 34], [5956, 3108, 34], [5962, 3322, 36]], FURROW = lines([curve([[5985, 3560, 8], [5900, 3478, 11], [5775, 3470, 12], [5716, 3420, 13], [5690, 3372, 13], [5610, 3356, 13], [5530, 3325, 13], [5478, 3272, 15]])]);
@@ -91,9 +93,14 @@ const WAY = (() => { // which neighbouring cells are joined: bit 1 to the right,
   for (let j = 0; j < MZ.ny; j++) for (let i = 0; i < MZ.nx; i++) if (ok(i, j)) { if (ok(i + 1, j) && r() < .24) o[key(i, j)] |= 1; if (ok(i, j + 1) && r() < .24) o[key(i, j)] |= 2; }
   const rim = (di, dj, i, j) => { while (!inMaze(i, j)) { i += di; j += dj; } di > 0 ? o[key(i - 1, j)] |= 1 : di < 0 ? o[key(i, j)] |= 1 : dj > 0 ? j ? o[key(i, j - 1)] |= 2 : o[key(i, 15)] |= 2 : o[key(i, j)] |= 2; }; rim(0, 1, 7, 0); rim(1, 0, 0, 5); rim(-1, 0, 14, 5); rim(0, -1, 7, 10); rim(0, -1, 3, 10); rim(0, -1, 11, 10); rim(0, 1, 11, 0); return o; })();
 const joined = (i, j, side) => side === 0 ? i > 0 && WAY[j * 16 + i - 1] & 1 : side === 1 ? WAY[j * 16 + i] & 1 : side === 2 ? (j > 0 ? WAY[(j - 1) * 16 + i] : WAY[15 * 16 + i]) & 2 : WAY[j * 16 + i] & 2;
+// the hall in the middle: three by three cells without walls between them, for the Stoxel and its eight bowls (fights-maze.js)
+const HALL = { i: 6, j: 5 }, inHall = (i, j) => i >= HALL.i && i < HALL.i + 3 && j >= HALL.j && j < HALL.j + 3;
+for (let j = 0; j < MZ.ny; j++) for (let i = 0; i < MZ.nx; i++) if (inHall(i, j)) WAY[j * 16 + i] |= (inHall(i + 1, j) ? 1 : 0) | (inHall(i, j + 1) ? 2 : 0);
+// the walls are crooked: where a point would be if they were straight, counted from the corner of the maze
+const crookX = (x, y) => x + (noise(x * .022 + 3, y * .022) - .5) * 40 + (noise(x * .1, y * .1) - .5) * 7 - MZ.x, crookY = (x, y) => y + (noise(x * .022 + 40, y * .022) - .5) * 34 + (noise(x * .1 + 9, y * .1) - .5) * 6 - MZ.y;
 // returns 0 outside, 1 corridor, 2 wall, 3 pit
 function maze(x, y) {
-  const wx = x + (noise(x * .022 + 3, y * .022) - .5) * 40 + (noise(x * .1, y * .1) - .5) * 7 - MZ.x, wy = y + (noise(x * .022 + 40, y * .022) - .5) * 34 + (noise(x * .1 + 9, y * .1) - .5) * 6 - MZ.y, i = Math.floor(wx / MZ.w), j = Math.floor(wy / MZ.h), u = wx - i * MZ.w, v = wy - j * MZ.h, l = u < 17, r = u > MZ.w - 17, t = v < 14, b = v > MZ.h - 14, me = inMaze(i, j); if (i < -1 || j < -1 || i > MZ.nx || j > MZ.ny) return 0;
+  const wx = crookX(x, y), wy = crookY(x, y), i = Math.floor(wx / MZ.w), j = Math.floor(wy / MZ.h), u = wx - i * MZ.w, v = wy - j * MZ.h, hall = inHall(i, j), l = u < 17 && !(hall && i > HALL.i), r = u > MZ.w - 17 && !(hall && i < HALL.i + 2), t = v < 14 && !(hall && j > HALL.j), b = v > MZ.h - 14 && !(hall && j < HALL.j + 2), me = inMaze(i, j); if (i < -1 || j < -1 || i > MZ.nx || j > MZ.ny) return 0;
   if (me && isPit(i, j)) return l || r || t || b ? 2 : 3;
   if (me) return (l || r) && (t || b) || l && !joined(i, j, 0) || r && !joined(i, j, 1) || t && !joined(i, j, 2) || b && !joined(i, j, 3) ? 2 : 1;
   const L = l && inMaze(i - 1, j), Q = r && inMaze(i + 1, j), O = t && inMaze(i, j - 1), B = b && inMaze(i, j + 1); return L && (!joined(i - 1, j, 1) || t || b) || Q && (!joined(i + 1, j, 0) || t || b) || O && (!joined(i, j - 1, 3) || l || r) || B && (!joined(i, j + 1, 2) || l || r) ? 2 : 0;
@@ -117,6 +124,7 @@ function rawHeight(x, y) {
   for (const f of FLAT) { const d = Math.hypot((x - f[0]) / f[2], (y - f[1]) / f[3]); if (d < 1.3) h = lerp(f[4], h, smooth01(1, 1.3, d)); }
   // The Skewed Slopes: a hill with the outline of a skewed distribution, steep in the west and with a long tail to the east
   const sl = hill(x, y); if (sl > 1) { const v = y + x * .35, g = 1 - Math.abs(noise(v * .011 + 3, x * .0016) * 2 - 1), g2 = 1 - Math.abs(noise(v * .034 + 60, x * .004) * 2 - 1); h += sl * (.86 + g * .2 + g2 * .07); if (sl > 7 + noise(x * .02, y * .02) * 16 + bay(x, y) * 3) m = 16; }
+  if (sl > 1) { const k = smooth01(118, 62, Math.hypot(x - SUMMIT.x, (y - SUMMIT.y) * 1.3)); if (k > 0) h = lerp(h, SUMMIT.h, k); } // room for a Stoxel on the top
   // Leptokurtic Leap: a very narrow, very high peak
   const lp = Math.hypot(x - LEAP.x - (noise(y * .05, 3) - .5) * 6, (y - LEAP.y) * 1.25); if (lp < 190) { const a = Math.atan2(y - LEAP.y, x - LEAP.x), rg = noise(a * 2.6 + 20, lp * .02) * noise(a * 6 + 50, 3), g = 190 * Math.exp(-((lp / 20) ** 1.4)) + 62 * Math.exp(-lp / 34) * (.7 + rg * 1.1); if (g > 3) { h += g; if (g > 9) m = 17; } }
   for (const c of at(MESA, x, y)) {
@@ -127,9 +135,13 @@ function rawHeight(x, y) {
   if (Math.abs(x - TOMB.x) < 318 && y > TOMB.y - 200 && y < TOMB.y + COURT.s) { m = 7; for (const [a, b, r] of HOLES9) { const d = holeE(x, y, a, b, r); if (d < 1.6) h += 6 * smooth01(1.6, 1.12, d) - 17 * smooth01(1.1, .55, d); } }
   { const E = Math.hypot((x - CONT.x) / (CONT.a - 12), (y - CONT.y) / (CONT.b - 12)); if (E < 1) m = E < .86 + (noise(x * .03, y * .04) - .5) * .16 ? 18 : 7; }
   { const E = Math.hypot((x - POND.x) / POND.a, (y - POND.y) / POND.b) + (noise(x * .012, y * .016) - .5) * .3; if (E < 1) { h = 4; m = 9; } else if (E < 1.12) h = lerp(5, h, (E - 1) / .12); }
+  // the island in the pond, and the jetty that leads to it
+  if (Math.abs(x - ISLE.x) < 130 && y > ISLE.y - 90 && y < ISLE.y1) { const E = Math.hypot((x - ISLE.x) / ISLE.a, (y - ISLE.y) / ISLE.b) + (noise(x * .05, y * .06) - .5) * .16; if (E < 1) { h = lerp(5, 15, smooth01(1, .78, E)); m = 0; } if (y > ISLE.y + 44 && Math.abs(x - ISLE.x) < ISLE.w) { h = lerp(15, m === 9 ? 15 : h, smooth01(ISLE.y1 - 46, ISLE.y1, y)); m = 22; } }
   const rv = lineD(RIVER, x, y); if (rv < 24) { const w = rv + (noise(x * .03, y * .04) - .5) * 26; if (w < 12) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 7) { if (w < 0) { h = Math.max(2, h - 13); m = 9; } else h = Math.max(3, h - 13 * smooth01(12, 0, w)); } } }
   if (x > 1980 && x < 3830 && y > 2940 && y < 4180) { const z = maze(x, y); if (z === 2) { h = 40 + (noise(x * .05, y * .05) - .5) * 9 + (noise(x * .2, y * .2) - .5) * 4; m = 5; } else if (z === 1) { h = 9 + (noise(x * .03, y * .03) - .5) * 5; m = 21; } else if (z === 3) { h = -62; m = 11; } }
   const bh = built(x, y); if (bh > 4) { h = 12 + bh; m = built.wet ? 14 : STYLE[built.p.s]; }
+  // the platform between the vats and its stairs
+  if (bh < 5 && y > DECK.y0 && y < DECK.y2) { const q = Math.abs(x - DECK.x); if (y < DECK.y1 ? q < DECK.w : q < DECK.s) { h = 12 + (y < DECK.y1 ? DECK.h : DECK.h * Math.ceil((DECK.y2 - y) / (DECK.y2 - DECK.y1) * 28) / 28); m = 22; } }
   const cd = lineD(CHASM, x, y); if (cd < 14 && bh < 5) { const c = cd + (noise(x * .045, y * .06) - .5) * 24; if (c < 0) { const b = Math.min(lineD(ROAD, x, y), lineD(TRAIL, x, y)) + (noise(x * .09, y * .09) - .5) * 6; if (b > 6) { h = Math.min(h, 14) - 74 * smooth01(0, -5, c) * smooth01(6, 9, b); m = 11; } } }
   rawHeight.m = m; return h;
 }
@@ -142,7 +154,9 @@ function heightAt(x, y) {
 const seam = (x, y, s) => Math.abs(noise(x * .021 * s + 31, y * .024 * s + 17) - .5 + (noise(x * .1, y * .1) - .5) * .12);
 // water, and the glowing brew in the vats and in the broken dome
 function moving(x, y, t) {
-  const b = bay(x, y); if (built(x, y) > 4 && built.wet) { const p = built.p, X = x - p.x, Y = (y - p.y) * 1.2, r = Math.hypot(X, Y), n = noise(X * .04 + 20 + t * .12, Y * .05 + 20), v = .5 + .5 * Math.sin(Math.atan2(Y, X) * 2 + r * .05 - t * 1.4), k = clamp(Math.floor((v * .34 + n * .5 + (1 - r / p.r) * .36 + b * .12) * 7), 1, 6); moving.k = 6; return K.brew[k]; }
+  const b = bay(x, y); if (built(x, y) > 4 && built.wet) { const p = built.p, X = x - p.x, Y = (y - p.y) * 1.2, r = Math.hypot(X, Y), n = noise(X * .04 + 20 + t * .12, Y * .05 + 20), v = .5 + .5 * Math.sin(Math.atan2(Y, X) * 2 + r * .05 - t * 1.4);
+    // the left vat is calm, everything gathers in its middle; the right one is stirred up to the rim
+    const q = p.s !== 'vat' ? v * .34 + n * .5 + (1 - r / p.r) * .36 : p.n ? noise(X * .05 + 20 + Math.sin(Y * .06 + t * 1.6) * .5, Y * .07 + 20 - t * .6) * .62 + v * .2 : Math.exp(-((r / 44) ** 2)) * .6 + n * .24 + .03, k = clamp(Math.floor((q + b * .12) * 7), p.s === 'vat' ? 0 : 1, p.s === 'vat' ? 5 : 6); moving.k = 6; return K.brew[k]; }
   const n = noise(x * .03 + t * .22, y * .07 - t * .1) * .6 + noise(x * .08 - t * .3, y * .17 + 50) * .4, glow = bump(x, y, POND.x, POND.y - 30, 210, 90), k = clamp(Math.floor((n * .72 + glow * .4 - .06 + b * .1) * 7), 0, 6); moving.k = k > 3 ? 6 : 0; return K.pool[k];
 }
 // every region has its own ground: 0 worn grey stone, 1 dark slate, 2 brown earth. The middle of the cave is lighter, like on the painted map
@@ -180,6 +194,13 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
     const lay = h + noise(x * .006, y * .009) * 22, i = Math.floor(lay / 13), b = lay - i * 13, p = plates(x + noise(x * .07, y * .07) * 14, y * 1.4, 34);
     { const c = Math.abs(x - 640 - (y - 2300) * .55 - (noise(y * .02, 5) - .5) * 90 - (noise(y * .09, 8) - .5) * 18), z = 7 * smooth01(1960, 2150, y) * smooth01(2900, 2600, y); if (c < z) { if (c < z * .5) { out.e = 2; return K.vio[c < z * .2 ? 3 : 1]; } return K.hole[1]; } }
     return pick(ih(i, 4) > .72 ? K.clay : K.tan, (b < 2 ? .36 : p < 1.2 ? .3 : .5) + (plates.id - .5) * .08 + (ih(i, 8) - .5) * .14 + (li - .72) * 1.05 + (noise(x * .3, y * .4) - .5) * .12 + (noise(x * .012, y * .05) - .5) * .2);
+  }
+  if (m === 22) {
+    const isle = Math.abs(x - ISLE.x) < 60 && y < 2600, step = !isle && y > DECK.y1, q = Math.abs(x - (isle ? ISLE.x : DECK.x)), rim = isle ? ISLE.w : step ? DECK.s : DECK.w, nail = (noise(x * .3, y * .4) - .5) * .14;
+    // jetty and platform: planks; stairs: a light edge on every step
+    if (!face || isle && up > h - 3) { if (q > rim - 4) return pick(K.oak, .78 + nail); if (step) { const d = ((DECK.y2 - y) / (DECK.y2 - DECK.y1) * 28) % 1; return pick(K.oak, h - up > .9 ? .26 + nail : d < .3 ? .76 + nail : .54 + nail); } const a = isle ? y : x, c = Math.floor(a / 9); return pick(K.oak, ((a % 9) + 9) % 9 < 1.2 ? .14 : .5 + (ih(c, 3) - .5) * .22 + nail); }
+    if (step) return pick(K.oak, .34 + nail);
+    if (h - up < 7) return pick(K.oak, .74 + nail); const w = ((x - DECK.x + 608) % 38) - 19; if (Math.abs(w) < 4.5) return pick(K.oak, .5 - w * .04 + nail); const br = Math.abs(Math.abs(w) - (up % 50) * .76); if (br < 2.2) return pick(K.oak, .34 + nail); return pick(K.oak, .05 + nail * .4); // posts with struts, dark behind them
   }
   if (m === 10 && !face) return pick(K.trail, .58 + (li - .72) * .5 + (fbm(x * .05, y * .07) - .5) * .4 + (noise(x * .3, y * .4) - .5) * .12);
   if (m === 3 || m === 10) {
@@ -231,8 +252,8 @@ function paintBuilt(x, y, row, face, up, h, dx, dy, li, pick, light) {
   }
   if (p.t === 'vat' || p.t === 'cyl') {
     const u = clamp(X / p.r, -1, 1), turn = Math.asin(u) * p.r; let v = .55 - u * .3 - Math.abs(u) ** 6 * .2 + fine;
-    if (st === 'vat') { if (p.t === 'vat') { if (h - up < 10 || up > 104 && up < 111) return pick(K.slate, v + .2); const g = !SYMBOLS ? 9 : p.n ? mu(X / 1.5, (up - 54) / 1.5) : sigma2((X + 14) / 1.5, (up - 50) / 1.5); if (g < 2.1) return light(K.brew, g < 1 ? 5 : 3); if (g < 3.6) return K.slate[0];
-      const run = noise(turn * .05 + p.n * 9, 3), len = (run - .58) * 420; if (h - up < Math.min(len, Math.abs(X) < 62 ? 26 : 200) && Math.abs(noise(turn * .16 + p.n, up * .02) - .5) < .22) return light(K.brew, 3 + Math.floor(noise(x * .2, up * .1) * 3)); if (Math.abs(((turn + 300) % 34) - 17) < 1) v -= .2; if (seam(turn, up, 1.4) < .01) v -= .35; } return pick(K.slate, v); }
+    if (st === 'vat') { if (p.t === 'vat') { const hoop = [18, 66, 112].some(a => up > a && up < a + 9); if (hoop) return Math.abs(((turn + 300) % 20) - 10) < 1.5 && Math.abs((up % 48) - 22) < 3 ? K.slate[6] : pick(K.slate, v + .24 + (noise(x * .2, up * .3) - .5) * .2); if (h - up < 9) return pick(K.oak, v + .26); const g = !SYMBOLS ? 9 : p.n ? mu(X / 1.5, (up - 54) / 1.5) : sigma2((X + 14) / 1.5, (up - 50) / 1.5); if (g < 2.1) return light(K.brew, g < 1 ? 5 : 3); if (g < 3.6) return K.slate[0];
+      const run = noise(turn * .05 + p.n * 9, 3), len = (run - .58) * 420; if (h - up < Math.min(len, Math.abs(X) < 62 ? 26 : 200) && Math.abs(noise(turn * .16 + p.n, up * .02) - .5) < .22) return light(K.brew, 3 + Math.floor(noise(x * .2, up * .1) * 3)); if (((turn + 304) % 19) < 1.3) v -= .26; return pick(K.oak, v + (ih(Math.floor((turn + 304) / 19), p.n + 3) - .5) * .2 + (noise(turn * .3, up * .03) - .5) * .18); } return pick(K.slate, v); }
     if (p.spike) return pick(C0, v + .1); const n = Math.round(p.r / 9), q = Math.asin(u) / Math.PI * n, w = (q - Math.round(q)) * Math.PI * p.r / n * Math.sqrt(1 - u * u * .9);
     if (h - up < 6 || Math.abs(up - (p.h - 14)) < 1.5) return pick(C0, v + .22); if (st === 'nid') { const f = up - (p.r > 100 ? 63 : p.h - 48); if (arch(w, f, 3.6, p.r > 100 ? 11 : 22)) return p.r > 100 || ih(Math.round(q), p.id) > .55 ? light(K.brew, 1 + Math.floor(f / 9)) : K.hole[0]; if (arch(w, f + 2, 5.4, p.r > 100 ? 13 : 24)) return pick(C0, v + .22); }
     else if (p.r > 40) { const f = up - 8; if (roundArch(w, f, 4.6, 14)) return ih(Math.round(q), p.id) > .6 ? light(K.lamp, 1 + Math.floor(f / 9)) : K.warm[0]; if (roundArch(w, f + 1, 6.4, 15)) return pick(C0, v + .16); }
@@ -257,7 +278,7 @@ function paintBuilt(x, y, row, face, up, h, dx, dy, li, pick, light) {
 function tallest(X0, R0) { const X = X0 + 128; return R0 < 1300 ? 430 : R0 < 1420 && Math.abs(X - 3300) < 600 ? 300 : X < 1500 && R0 < 3200 ? 240 : Math.abs(X - 4490) < 620 && R0 < 3600 && R0 > 3000 ? 190 : Math.abs(X - 5720) < 520 ? 180 : X < 500 || X > 6000 ? 240 : 165; }
 const MOVES = new Set([9, 14]); // water and the glowing brew
 // ---------------------------------------------------------------- where you can walk
-const CLIMB = [0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0];
+const CLIMB = [0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 0, 0];
 function solid(x, y) {
   if (x < 18 || x > WW - 18 || y < 1062 || y > WH - 40) return true; const h = yOf(x, y), m = heightAt.m; if (CLIMB[m]) return true;
   return Math.max(Math.abs(yOf(x + 3, y) - h), Math.abs(yOf(x - 3, y) - h), Math.abs(yOf(x, y + 3) - h), Math.abs(yOf(x, y - 3) - h)) > 5;
