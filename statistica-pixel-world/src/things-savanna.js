@@ -46,7 +46,7 @@ function dozing9(ph) {
   return [...low, ...head, ...heap];
 }
 // burnt trees: black, and here and there the wood still glows
-const charred = (seed, size) => { const w = Math.round(110 * size), h = Math.round(112 * size); return later(() => { const g = drawTree(seed, size, w, h, CHAR9); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (g.px[q] && g.px[q] !== CHAR9[0] && y > h * .45 && noise(x * .22 + seed, y * .16) > .7) { g.px[q] = K.fire[noise(x * .4, y * .4 + seed) > .5 ? 1 : 0]; g.em[q] = 1; } } return g; }, { w, h, ax: w >> 1, ay: h - 6 }); };
+const charred = (seed, size) => { const box = treeBox(seed, size), { w, h } = box, dx = box.ax - (Math.round(110 * size) >> 1), dy = h - Math.round(112 * size); return later(() => { const g = drawTree(seed, size, box, CHAR9); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (g.px[q] && g.px[q] !== CHAR9[0] && y - dy > (h - dy) * .45 && noise((x - dx) * .22 + seed, (y - dy) * .16) > .7) { g.px[q] = K.fire[noise((x - dx) * .4, (y - dy) * .4 + seed) > .5 ? 1 : 0]; g.em[q] = 1; } } return g; }, box); };
 function burnt9() {
   for (let i = 0; i < 4; i++) SPR['doze' + i] = snug(sprite(230, 200, 115, 150, dozing9([4.712, 0, 1.571, 0][i]), { yaw: .45, pitch: .4, zoom: 2.2 }));
   for (let i = 0; i < 5; i++) SPR['char' + i] = charred(i * 11 + 3, .8 + i * .13); for (let i = 0; i < 2; i++) SPR['bare' + i] = snug(sprite(136, 112, 68, 94, acacia(i * 5 + 7).slice(0, 5).map(p => ({ ...p, m: CHAR9 })), { yaw: i * 1.7, zoom: 1.7 }));

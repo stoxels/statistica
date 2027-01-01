@@ -1,5 +1,7 @@
 // Formulas, Greek letters and graphs in the landscape. The user wants none for now; single ones may come back later where they fit.
 const SYMBOLS = false;
+// The caves between neighbouring worlds that one can also walk between. Closed since 2027-01-01 (the user's wish, "for now"); true opens them all again, with their signs
+const SHORTCUTS = false, CUTS = ['city', 'lands', 'delta', 'plains', 'bay', 'plateau'], openGate = g => SHORTCUTS || g.page !== 'index.html' || !CUTS.includes(g.key);
 // ================================================================ Shared by all worlds: helpers for describing land
 // A world is a pair of files: land-NAME.js (shape and colours: heightAt, paint, solid) and things-NAME.js (what stands and lives there).
 // The page, its helpers in the background (workers) and build.mjs all use this same file.

@@ -62,7 +62,7 @@ const drawStoxels = () => {}, drawChalk = () => {};
 // moving water: where the whole picture lies in the middle of one zone, that zone is asked directly, which is much faster
 const mover = () => { const a = middle(camX, camY), b = a && middle(camX + W, camY + H + 330); return a && a === b ? { f: a.L.moving, x: a.ox, y: a.oy } : { f: moving, x: 0, y: 0 }; };
 // a zone with a high mountain wants things looked for further away (REACH), and the view tilted down at its cliffs (BELOW)
-const BELOW = all(z => z.BELOW.map(moved(z))), REACH = () => { for (const z of ZT) if (z.REACH && camX + W > z.ox - 200 && camX < z.ox + ZW + 200 && camY > z.oy - 500 && camY < z.oy + 4000) return [clamp(z.oy + 1720 - camY - H, z.REACH[0], 1250), z.REACH[1], lowHere()]; return [330, 0, lowHere()]; };
+const BELOW = all(z => z.BELOW.map(moved(z))), REACH = () => { for (const z of ZT) if (z.REACH && camX + W > z.ox - 200 && camX < z.ox + ZW + 200 && camY > z.oy - 500 && camY < z.oy + 4000) return [clamp(z.oy + 1720 - camY - H, z.REACH[0], 1250), Math.max(120, z.REACH[1]), lowHere()]; return [330, 120, lowHere()]; }; // 120: wide trees are there before their trunk comes into the picture
 // how much further north things are looked for, because the land here lies deep (sunk in joined-land.js)
 const lowHere = () => Math.max(sunk(camX, camY), sunk(camX + W / 2, camY), sunk(camX + W, camY), sunk(camX + W / 2, camY + H));
 // ---------------------------------------------------------------- the camera at the ends of the land
