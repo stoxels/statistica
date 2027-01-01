@@ -32,7 +32,8 @@ function cell(cx, cy) {
 const WILD9 = /^(tree|oak|pine|fir|dead|fern|agave|bush|rock|boul|cry|aca|mound|bones|shr|pale|weed|dry|old[TSN]|spl|gno)\d*$/, wild9 = new Map();
 function isWild(s) { let v = wild9.get(s); if (v === undefined) { v = false; for (const z of ZT) if (READY.has(z)) for (const k in z.SPR) if (z.SPR[k] === s) v = WILD9.test(k); wild9.set(s, v); } return v; }
 // bare: around some guardians nothing grows
-const bare9 = (x, y) => AREAS.some(A => A.bare && within(A, { x, y }) < A.bare);
+const BELL9 = GATES.find(g => g.page === 'distribution-den.html' && g.key === 'west'); // nothing of the coast rolls into the Sunken Bell, its way down stays free
+const bare9 = (x, y) => BELL9 && Math.hypot((x - BELL9.x) / 400, (y - BELL9.y - 92) / 345) < 1 || AREAS.some(A => A.bare && within(A, { x, y }) < A.bare);
 function shoreCell(c) {
   // bollards along the quay of the city
   const city = ZT[CITY.n]; if (c.cy === 3 && READY.has(city) && city.SPR.bol) for (let x = Math.ceil(c.cx * CS / 92) * 92; x < (c.cx + 1) * CS; x += 92) if (x > CITYX + 260 && x < CITYX + 6000) { const y = Math.round(CN9[x + MX]) + 17; if ((y / CS | 0) === 3) c.e.push({ s: city.SPR.bol, x, y, z: yOf(x, y), rad: 6, ph: 0 }); }

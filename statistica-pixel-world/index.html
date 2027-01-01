@@ -1102,11 +1102,13 @@ const WAY8 = (() => {
 })();
 const way8 = (() => { const w = 240, h = 140, X0 = 2660, Y0 = 4264, D = new Float32Array(w * h).fill(NaN), H = new Float32Array(w * h), node = q => { const x = X0 + q % w * 4, y = Y0 + (q / w | 0) * 4; let b = 1e9, e = 0; for (const p of WAY8) { const d = Math.hypot(p[0] - x, p[1] - y) - p[2]; if (d < b) { b = d; e = p[3]; } } D[q] = b; H[q] = e; };
   return (x, y) => { const u = (x - X0) / 4, v = (y - Y0) / 4, i = Math.floor(u), j = Math.floor(v); way8.h = 0; if (i < 0 || j < 0 || i >= w - 1 || j >= h - 1) return 999; const q = j * w + i, a = u - i, b = v - j; let d = 0, e = 0; for (const [k, s] of [[q, (1 - a) * (1 - b)], [q + 1, a * (1 - b)], [q + w, (1 - a) * b], [q + w + 1, a * b]]) { if (!(D[k] === D[k])) node(k); d += D[k] * s; e += H[k] * s; } way8.h = e; return d; }; })();
+// three broad steps in front of the gate
+const porch8 = (X, y) => { const e = Math.max(y - FRONT8 - 34, X - 126); return e < 0 ? 15 : e < 8 ? 10 : e < 16 ? 5 : 0; };
 // how high the land is in the hole; pitAt.m: 21 rock, 22 floor and way, 0 the ground around it
 function pitAt(x, y, h) {
   const E0 = pitE(x, y); pitAt.m = -1; if (E0 > 1.6) return h; const d = way8(x, y), e = way8.h, X = Math.abs(x - PIT9.x), wild = smooth01(4, 60, d) * (y < PIT9.y ? smooth01(150, 210, X) : 1);
   if (d < 0 && E0 > -.12 && E0 < 1.14) { pitAt.m = 22; return lerp(e, PIT9.top, smooth01(1.02, 1.12, E0)); }
-  if (E0 <= 0) { pitAt.m = 22; return PIT9.low; } if (X < 157 && y < FRONT8 && y > FRONT8 - 7) { pitAt.m = 21; return PIT9.top; } // the upper edge of the carved front
+  if (E0 <= 0) { pitAt.m = 22; return PIT9.low + porch8(X, y); } if (X < 157 && y < FRONT8 && y > FRONT8 - 7) { pitAt.m = 21; return PIT9.top; } // the upper edge of the carved front
   const E = E0 + (noise(x * .016 + 3, y * .02) - .5) * .16 * wild + (noise(x * .06, y * .07 + 8) - .5) * .05 * wild; if (E >= 1) { pitAt.m = 0; return lerp(PIT9.top, h, smooth01(1.08, 1.6, E0)); }
   // layers of rock: broad steps, sharper in the north where one looks at them
   const s = E * 7 + noise(x * .01 + 40, y * .012) * .8, f = s - Math.floor(s), k = (y < PIT9.y + 60 ? .75 : .3) * wild; pitAt.m = 21; let v = deep8(clamp(E + (smooth01(.55, .95, f) - f) / 7 * k, .01, 1)); const q = smooth01(18, 0, d); return q ? lerp(v, e, q) : v;
@@ -1448,26 +1450,29 @@ function paintPit(x, y, row, face, h, m, li, pick) {
   const X = x - PIT9.x, a = Math.abs(X), hi = face ? y - row : h, up = hi - PIT9.low, fine = (noise(x * .35, (face ? row : y) * .5) - .5) * .14, gloom9 = smooth01(150, 0, up) * .15;
   if (face && y < FRONT8 + 8 && a < 158) {
     const worn = noise(x * .035 + 6, up * .04) + (noise(x * .13, up * .13) - .5) * .3, st = v => pick(K.road, v - .1 + fine + (worn > .72 ? -.14 : 0) - (up < 6 ? .15 : 0));
-    // the gate: a tall arch with stairs that go down into the light of the city
-    if (bow(X, 29, up, 82)) { const s = Math.floor(up / 7), w = 29 - s * 1.7; if (up < 50 && a > w) return pick(K.slate, .3 + fine); if (up < 50 && mod9(up, 7) < 2) return glowing(K.vio, 3.8 - up / 18, 2); return glowing(K.vio, 2.5 - up / 34 + bay(x, row) * .8, up > 60 ? 4 : 1); }
-    if (bow(X, 40, up, 94)) return st(a > 37.5 || bow(X, 31.5, up, 85) ? .5 : .88 + (mod9(Math.atan2(up - 53, X) * 6, 2) < .22 || up < 53 && mod9(up, 13) < 1.3 ? -.34 : 0));
-    // four half columns, a beam with a row of bars that rise and fall, and a gable in the shape of a bell
-    for (const q of [-104, -62, 62, 104]) { const u = X - q, b = Math.abs(u); if (up < 118 && b < 12) { if (up < 9 || up > 108) return st(b > 10.5 ? .5 : up > 108 && up < 110 ? .4 : .84); if (b < 9) { if (q === 104 && up > 62 + noise(x * .2, 5) * 16) break; return st(.8 - (u + 9) * .022 + (mod9(u + 9, 4.5) < 1 ? -.2 : 0)); } if (b < 11 && u > 0) return pick(K.rock, .2 + fine); } }
-    const gable = 134 + 46 * Math.exp(-((X / 46) ** 2)); if (up >= 118 && up < 134 && a < 122) { if (up < 120.5 || up > 131) return st(.9); const i = Math.floor((X + 126) / 12) - 10, g = mod9(X + 126, 12); return g > 2.5 && g < 9.5 && up < 121 + 9.5 * Math.exp(-(i * i) / 14) ? glowing(K.gold, i ? 0 : 1, 2) : st(.42); }
-    if (up >= 134 && up < gable && a < 122) { const r = Math.hypot(X, (up - 151)); return up > gable - 3.4 || up < 136 ? st(.92) : r < 9 ? r < 5.4 ? glowing(K.vio, r < 3 ? 3 : 2, 2) : st(.9) : st(.62 + bricks(x, up, 15, 8) * .7); }
-    if (a < 122 && up < 118) return st(.5 + bricks(x, up, 17, 10) * .8);
+    // the gate: an arch in three steps, each one further back; behind it the stairs lead down, and deep below lies the old city
+    const v0 = up - 15, shade = .22 * smooth01(70, 122, up) + .1 * smooth01(122, 60, a);
+    if (bow(X, 33, v0, 92)) {
+      if (v0 < 15) { const n = v0 < 7 ? 0 : v0 < 12 ? 1 : 2; return pick(K.road, [.86, .56, .32][n] - (v0 > 5.6 && v0 < 7 || v0 > 11 && v0 < 12 ? .3 : 0) + fine); } // the first steps, then it goes down steeply
+      const far = i => 20 + 40 * Math.exp(-((i * 5 / 15) ** 2)) * (.8 + ih(i + 9, 31) * .3), i = Math.floor((X + 2.5) / 5), u = mod9(X + 2.5, 5), top = far(i); // the houses stand like the bars of a bell curve
+      if (v0 < top && u >= 1) { const q = Math.floor((top - v0) / 5); return u >= 2 && u < 4 && mod9(top - v0, 5) > 2 && ih(i + 20, q + 60) > .38 ? glowing(K.lamp, ih(i, q) > .4 ? 1 : 0, 2) : K.vio[0]; }
+      return glowing(K.vio, 3.9 - (v0 - 15) / 21 - Math.abs(X) / 40 + bay(x, row) * .9, 1); }
+    for (const [w, t, v] of [[37, 96, .34], [42, 101, .62], [48, 107, .9]]) if (bow(X, w, v0, t)) { const joint = v0 > t - w ? mod9(Math.atan2(v0 - (t - w), X) * 5.1, 1) < .09 : mod9(v0, 12) < 1.3; return st(v - (joint ? .26 : 0) + (X > 0 ? -.07 : .05)); }
+    // the wall behind the columns lies in their shade
+    if (a < 122 && up < 124) return st(.44 + bricks(x, up, 17, 10) * .7 - shade);
     // on both sides, cut into the bare rock: the windows of houses, only a few with a light
     if (up < 134) for (const [q, v, w, t] of [[133, 24, 6, 19], [147, 52, 5, 16], [130, 72, 6, 18], [145, 96, 5, 15]]) if (bow(a - q, w + 2.4, up - v + 2, t + 4.4)) return bow(a - q, w, up - v, t) ? (X > 0 ? v === 52 : v === 72 || v === 24) ? glowing(K.lamp, up - v > 7 ? 1 : 0, 2) : K.hole[0] : pick(K.road, .5 + fine);
   }
   if (m === 22) {
     if (face) return pick(K.road, .4 + (mod9(row, 6) < 1.5 ? .24 : 0) + fine); const E = pitE(x, y), d = way8(x, y);
     if (E > 0) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 16); if (d + (noise(x * .07, y * .09) - .5) * 9 > -6) return pick(K.rock, .6 + (li - .72) * .5 - gloom9 + fine); return pick(plates.id < .2 ? K.trail : K.road, (p < 1.5 ? .22 : .64 + (plates.id - .5) * .26) + (li - .72) * .6 - gloom9 + fine); }
+    if (porch8(a, y) && y < PIT9.y) { const e = Math.max(y - FRONT8 - 34, a - 126), t = mod9(e, 8); return pick(K.road, (e >= 0 && t < 1.5 || e < 0 && e > -2 ? .92 : e < 0 && (mod9(x, 26) < 1.3 || mod9(y - FRONT8, 13) < 1.2) ? .4 : .68) + (ih(Math.floor(x / 26), Math.floor((y - FRONT8) / 13)) - .5) * .14 + (li - .72) * .5 + fine); }
     // the floor of the city: rings of slabs around the middle, a strip of pale stone to the gate, sand that has trickled in
     const Y = (y - PIT9.y) * 1.5, r = Math.hypot(X, Y), sand = noise(x * .02 + 9, y * .03 + 4) + (noise(x * .1, y * .13) - .5) * .3 - smooth01(-.25, 0, E) * -.16; if (y < PIT9.y && a < 25) return a > 22.5 ? K.slate[1] : pick(K.road, (mod9(y, 17) < 1.4 ? .26 : .6 + (ih(Math.floor(y / 17), 6) - .5) * .2) + fine); if (sand > .72) return pick(K.sand, .4 + (li - .72) + (noise(x * .05, y * .08) - .5) * .3 + fine);
     const q = Math.floor(r / 23), n = 6 + q * 6, t = Math.atan2(Y, X) / TAU * n + q * .37; if (q === 2 && mod9(r, 23) < 2.4) return glowing(K.vio, mod9(r, 23) < 1.2 ? 2 : 1, 2); return pick(K.slate, (mod9(r, 23) < 1.5 || mod9(t, 1) < 1.5 * n / (TAU * r + 9) ? .2 : .66 + (ih(Math.floor(t) + 40, q) - .5) * .24) + fine);
   }
-  const b = (up + (noise(x * .012 + 5, y * .012 + up * .02) - .5) * 26) / 19, i = clamp(Math.floor(b), 0, 9), f = b - Math.floor(b), v9 = seam(x, face ? up * 1.4 : y, 1.8); if (up < 105 && v9 < .012 && noise(x * .012, y * .02 + 5) > .42) { out.e = 2; return K.vio[v9 < .006 ? 3 : 1]; }
-  return pick(LAYER8[i], .54 + (ih(i, 77) - .5) * .16 - (f < .12 ? .2 : 0) + (li - .72) * (face ? .3 : .75) + (noise(x * .2, up * .06) - .5) * .24 + (noise(x * .05, y * .07) - .5) * .26 - gloom9 + fine);
+  const crease = face && y < FRONT8 + 8 && a < 158 ? smooth01(128, 156, a) * .34 : 0, b = (up + (noise(x * .012 + 5, y * .012 + up * .02) - .5) * 26) / 19, i = clamp(Math.floor(b), 0, 9), f = b - Math.floor(b), v9 = seam(x, face ? up * 1.4 : y, 1.8); if (up < 105 && v9 < .012 && noise(x * .012, y * .02 + 5) > .42) { out.e = 2; return K.vio[v9 < .006 ? 3 : 1]; }
+  return pick(LAYER8[i], .54 + (ih(i, 77) - .5) * .16 - (f < .12 ? .2 : 0) + (li - .72) * (face ? .3 : .75) + (noise(x * .2, up * .06) - .5) * .24 + (noise(x * .05, y * .07) - .5) * .26 - gloom9 - crease + fine);
 }
 // ---------------------------------------------------------------- the small places with a Stoxel: what lies on the ground there. 0 = nothing, the normal ground shows
 const COIN9 = R('#2e1c14 #5a381e #8c5c28 #b8863a #dcb45c #f4dc94');
@@ -7857,11 +7862,13 @@ const WAY8 = (() => {
 })();
 const way8 = (() => { const w = 240, h = 140, X0 = 2660, Y0 = 4264, D = new Float32Array(w * h).fill(NaN), H = new Float32Array(w * h), node = q => { const x = X0 + q % w * 4, y = Y0 + (q / w | 0) * 4; let b = 1e9, e = 0; for (const p of WAY8) { const d = Math.hypot(p[0] - x, p[1] - y) - p[2]; if (d < b) { b = d; e = p[3]; } } D[q] = b; H[q] = e; };
   return (x, y) => { const u = (x - X0) / 4, v = (y - Y0) / 4, i = Math.floor(u), j = Math.floor(v); way8.h = 0; if (i < 0 || j < 0 || i >= w - 1 || j >= h - 1) return 999; const q = j * w + i, a = u - i, b = v - j; let d = 0, e = 0; for (const [k, s] of [[q, (1 - a) * (1 - b)], [q + 1, a * (1 - b)], [q + w, (1 - a) * b], [q + w + 1, a * b]]) { if (!(D[k] === D[k])) node(k); d += D[k] * s; e += H[k] * s; } way8.h = e; return d; }; })();
+// three broad steps in front of the gate
+const porch8 = (X, y) => { const e = Math.max(y - FRONT8 - 34, X - 126); return e < 0 ? 15 : e < 8 ? 10 : e < 16 ? 5 : 0; };
 // how high the land is in the hole; pitAt.m: 21 rock, 22 floor and way, 0 the ground around it
 function pitAt(x, y, h) {
   const E0 = pitE(x, y); pitAt.m = -1; if (E0 > 1.6) return h; const d = way8(x, y), e = way8.h, X = Math.abs(x - PIT9.x), wild = smooth01(4, 60, d) * (y < PIT9.y ? smooth01(150, 210, X) : 1);
   if (d < 0 && E0 > -.12 && E0 < 1.14) { pitAt.m = 22; return lerp(e, PIT9.top, smooth01(1.02, 1.12, E0)); }
-  if (E0 <= 0) { pitAt.m = 22; return PIT9.low; } if (X < 157 && y < FRONT8 && y > FRONT8 - 7) { pitAt.m = 21; return PIT9.top; } // the upper edge of the carved front
+  if (E0 <= 0) { pitAt.m = 22; return PIT9.low + porch8(X, y); } if (X < 157 && y < FRONT8 && y > FRONT8 - 7) { pitAt.m = 21; return PIT9.top; } // the upper edge of the carved front
   const E = E0 + (noise(x * .016 + 3, y * .02) - .5) * .16 * wild + (noise(x * .06, y * .07 + 8) - .5) * .05 * wild; if (E >= 1) { pitAt.m = 0; return lerp(PIT9.top, h, smooth01(1.08, 1.6, E0)); }
   // layers of rock: broad steps, sharper in the north where one looks at them
   const s = E * 7 + noise(x * .01 + 40, y * .012) * .8, f = s - Math.floor(s), k = (y < PIT9.y + 60 ? .75 : .3) * wild; pitAt.m = 21; let v = deep8(clamp(E + (smooth01(.55, .95, f) - f) / 7 * k, .01, 1)); const q = smooth01(18, 0, d); return q ? lerp(v, e, q) : v;
@@ -8203,26 +8210,29 @@ function paintPit(x, y, row, face, h, m, li, pick) {
   const X = x - PIT9.x, a = Math.abs(X), hi = face ? y - row : h, up = hi - PIT9.low, fine = (noise(x * .35, (face ? row : y) * .5) - .5) * .14, gloom9 = smooth01(150, 0, up) * .15;
   if (face && y < FRONT8 + 8 && a < 158) {
     const worn = noise(x * .035 + 6, up * .04) + (noise(x * .13, up * .13) - .5) * .3, st = v => pick(K.road, v - .1 + fine + (worn > .72 ? -.14 : 0) - (up < 6 ? .15 : 0));
-    // the gate: a tall arch with stairs that go down into the light of the city
-    if (bow(X, 29, up, 82)) { const s = Math.floor(up / 7), w = 29 - s * 1.7; if (up < 50 && a > w) return pick(K.slate, .3 + fine); if (up < 50 && mod9(up, 7) < 2) return glowing(K.vio, 3.8 - up / 18, 2); return glowing(K.vio, 2.5 - up / 34 + bay(x, row) * .8, up > 60 ? 4 : 1); }
-    if (bow(X, 40, up, 94)) return st(a > 37.5 || bow(X, 31.5, up, 85) ? .5 : .88 + (mod9(Math.atan2(up - 53, X) * 6, 2) < .22 || up < 53 && mod9(up, 13) < 1.3 ? -.34 : 0));
-    // four half columns, a beam with a row of bars that rise and fall, and a gable in the shape of a bell
-    for (const q of [-104, -62, 62, 104]) { const u = X - q, b = Math.abs(u); if (up < 118 && b < 12) { if (up < 9 || up > 108) return st(b > 10.5 ? .5 : up > 108 && up < 110 ? .4 : .84); if (b < 9) { if (q === 104 && up > 62 + noise(x * .2, 5) * 16) break; return st(.8 - (u + 9) * .022 + (mod9(u + 9, 4.5) < 1 ? -.2 : 0)); } if (b < 11 && u > 0) return pick(K.rock, .2 + fine); } }
-    const gable = 134 + 46 * Math.exp(-((X / 46) ** 2)); if (up >= 118 && up < 134 && a < 122) { if (up < 120.5 || up > 131) return st(.9); const i = Math.floor((X + 126) / 12) - 10, g = mod9(X + 126, 12); return g > 2.5 && g < 9.5 && up < 121 + 9.5 * Math.exp(-(i * i) / 14) ? glowing(K.gold, i ? 0 : 1, 2) : st(.42); }
-    if (up >= 134 && up < gable && a < 122) { const r = Math.hypot(X, (up - 151)); return up > gable - 3.4 || up < 136 ? st(.92) : r < 9 ? r < 5.4 ? glowing(K.vio, r < 3 ? 3 : 2, 2) : st(.9) : st(.62 + bricks(x, up, 15, 8) * .7); }
-    if (a < 122 && up < 118) return st(.5 + bricks(x, up, 17, 10) * .8);
+    // the gate: an arch in three steps, each one further back; behind it the stairs lead down, and deep below lies the old city
+    const v0 = up - 15, shade = .22 * smooth01(70, 122, up) + .1 * smooth01(122, 60, a);
+    if (bow(X, 33, v0, 92)) {
+      if (v0 < 15) { const n = v0 < 7 ? 0 : v0 < 12 ? 1 : 2; return pick(K.road, [.86, .56, .32][n] - (v0 > 5.6 && v0 < 7 || v0 > 11 && v0 < 12 ? .3 : 0) + fine); } // the first steps, then it goes down steeply
+      const far = i => 20 + 40 * Math.exp(-((i * 5 / 15) ** 2)) * (.8 + ih(i + 9, 31) * .3), i = Math.floor((X + 2.5) / 5), u = mod9(X + 2.5, 5), top = far(i); // the houses stand like the bars of a bell curve
+      if (v0 < top && u >= 1) { const q = Math.floor((top - v0) / 5); return u >= 2 && u < 4 && mod9(top - v0, 5) > 2 && ih(i + 20, q + 60) > .38 ? glowing(K.lamp, ih(i, q) > .4 ? 1 : 0, 2) : K.vio[0]; }
+      return glowing(K.vio, 3.9 - (v0 - 15) / 21 - Math.abs(X) / 40 + bay(x, row) * .9, 1); }
+    for (const [w, t, v] of [[37, 96, .34], [42, 101, .62], [48, 107, .9]]) if (bow(X, w, v0, t)) { const joint = v0 > t - w ? mod9(Math.atan2(v0 - (t - w), X) * 5.1, 1) < .09 : mod9(v0, 12) < 1.3; return st(v - (joint ? .26 : 0) + (X > 0 ? -.07 : .05)); }
+    // the wall behind the columns lies in their shade
+    if (a < 122 && up < 124) return st(.44 + bricks(x, up, 17, 10) * .7 - shade);
     // on both sides, cut into the bare rock: the windows of houses, only a few with a light
     if (up < 134) for (const [q, v, w, t] of [[133, 24, 6, 19], [147, 52, 5, 16], [130, 72, 6, 18], [145, 96, 5, 15]]) if (bow(a - q, w + 2.4, up - v + 2, t + 4.4)) return bow(a - q, w, up - v, t) ? (X > 0 ? v === 52 : v === 72 || v === 24) ? glowing(K.lamp, up - v > 7 ? 1 : 0, 2) : K.hole[0] : pick(K.road, .5 + fine);
   }
   if (m === 22) {
     if (face) return pick(K.road, .4 + (mod9(row, 6) < 1.5 ? .24 : 0) + fine); const E = pitE(x, y), d = way8(x, y);
     if (E > 0) { const p = plates(x + noise(x * .1, y * .1) * 4, y * 1.5, 16); if (d + (noise(x * .07, y * .09) - .5) * 9 > -6) return pick(K.rock, .6 + (li - .72) * .5 - gloom9 + fine); return pick(plates.id < .2 ? K.trail : K.road, (p < 1.5 ? .22 : .64 + (plates.id - .5) * .26) + (li - .72) * .6 - gloom9 + fine); }
+    if (porch8(a, y) && y < PIT9.y) { const e = Math.max(y - FRONT8 - 34, a - 126), t = mod9(e, 8); return pick(K.road, (e >= 0 && t < 1.5 || e < 0 && e > -2 ? .92 : e < 0 && (mod9(x, 26) < 1.3 || mod9(y - FRONT8, 13) < 1.2) ? .4 : .68) + (ih(Math.floor(x / 26), Math.floor((y - FRONT8) / 13)) - .5) * .14 + (li - .72) * .5 + fine); }
     // the floor of the city: rings of slabs around the middle, a strip of pale stone to the gate, sand that has trickled in
     const Y = (y - PIT9.y) * 1.5, r = Math.hypot(X, Y), sand = noise(x * .02 + 9, y * .03 + 4) + (noise(x * .1, y * .13) - .5) * .3 - smooth01(-.25, 0, E) * -.16; if (y < PIT9.y && a < 25) return a > 22.5 ? K.slate[1] : pick(K.road, (mod9(y, 17) < 1.4 ? .26 : .6 + (ih(Math.floor(y / 17), 6) - .5) * .2) + fine); if (sand > .72) return pick(K.sand, .4 + (li - .72) + (noise(x * .05, y * .08) - .5) * .3 + fine);
     const q = Math.floor(r / 23), n = 6 + q * 6, t = Math.atan2(Y, X) / TAU * n + q * .37; if (q === 2 && mod9(r, 23) < 2.4) return glowing(K.vio, mod9(r, 23) < 1.2 ? 2 : 1, 2); return pick(K.slate, (mod9(r, 23) < 1.5 || mod9(t, 1) < 1.5 * n / (TAU * r + 9) ? .2 : .66 + (ih(Math.floor(t) + 40, q) - .5) * .24) + fine);
   }
-  const b = (up + (noise(x * .012 + 5, y * .012 + up * .02) - .5) * 26) / 19, i = clamp(Math.floor(b), 0, 9), f = b - Math.floor(b), v9 = seam(x, face ? up * 1.4 : y, 1.8); if (up < 105 && v9 < .012 && noise(x * .012, y * .02 + 5) > .42) { out.e = 2; return K.vio[v9 < .006 ? 3 : 1]; }
-  return pick(LAYER8[i], .54 + (ih(i, 77) - .5) * .16 - (f < .12 ? .2 : 0) + (li - .72) * (face ? .3 : .75) + (noise(x * .2, up * .06) - .5) * .24 + (noise(x * .05, y * .07) - .5) * .26 - gloom9 + fine);
+  const crease = face && y < FRONT8 + 8 && a < 158 ? smooth01(128, 156, a) * .34 : 0, b = (up + (noise(x * .012 + 5, y * .012 + up * .02) - .5) * 26) / 19, i = clamp(Math.floor(b), 0, 9), f = b - Math.floor(b), v9 = seam(x, face ? up * 1.4 : y, 1.8); if (up < 105 && v9 < .012 && noise(x * .012, y * .02 + 5) > .42) { out.e = 2; return K.vio[v9 < .006 ? 3 : 1]; }
+  return pick(LAYER8[i], .54 + (ih(i, 77) - .5) * .16 - (f < .12 ? .2 : 0) + (li - .72) * (face ? .3 : .75) + (noise(x * .2, up * .06) - .5) * .24 + (noise(x * .05, y * .07) - .5) * .26 - gloom9 - crease + fine);
 }
 // ---------------------------------------------------------------- the small places with a Stoxel: what lies on the ground there. 0 = nothing, the normal ground shows
 const COIN9 = R('#2e1c14 #5a381e #8c5c28 #b8863a #dcb45c #f4dc94');
@@ -8575,11 +8585,21 @@ const bell8 = (() => { const r = [[0, 37], [4, 36], [9, 32], [16, 28.5], [25, 26
   return [cone(-.7, 1, 33, 33, 1, K.hole.slice(0, 2)), ...r.slice(1).map(([y, q], i) => cone(r[i][0], y, r[i][1], q, 1, BRONZE8, { p: skin })), ring(0, 62, 0, 6, 2.2, BRONZE8)]; })();
 const brazier8 = [cone(0, 3, 7, 6, 1, K.metal), cone(3, 20, 2.2, 2.2, 1, K.metal), cone(20, 27, 4, 9, 1, K.metal), ring(0, 27, 0, 8.6, 1.2, BRONZE8), cone(26, 27.4, 7, 7, 1, K.vio.slice(1), { e: 1 })];
 const pillar8 = h => [box(0, 3, 0, 9, 3.4, 9, K.road, { rd: .5 }), cone(6, h, 6.6, 5.8, 1, K.road, { p: (x, y, z) => mod9(Math.atan2(z, x) / TAU * 12, 1) < .2 ? K.road.slice(0, 3) : null, cut: (x, y, z) => y - h + 5 + (noise(x * .3 + h, z * .3) - .5) * 12 })];
+// the portico in front of the gate: four columns, a beam with a row of golden bars that rise and fall, and a gable in the shape of a bell curve
+const portal8 = (() => { const S = K.road, bell = x => 7 + 33 * Math.exp(-((x / 27) ** 2)), slope = x => Math.atan((bell(x + 2) - bell(x - 2)) / 4), o = [];
+  for (const q of [-70, -42, 42, 70]) o.push(box(q, 2, 0, 8.6, 2, 8.6, S, { rd: .5 }), limb(V(q, 4.5, 0), V(q, 7, 0), 7.6, 6.6, S), ...[0, 1, 2].map(i => limb(V(q, 7 + i * 21, 0), V(q, 28 + i * 21, 0), 6.1 - i * .3, 5.8 - i * .3, S)), ...[...Array(7)].map((_, i) => limb(V(q - 4.8 + i * 1.6, 9, Math.sqrt(36 - (4.8 - i * 1.6) ** 2)), V(q - 4.5 + i * 1.5, 68, Math.sqrt(31 - (4.5 - i * 1.5) ** 2)), .34, .34, S.slice(0, 3))), box(q, 71.5, 0, 7.4, 1.8, 7.4, S, { rd: .8 }), box(q, 75, 0, 9, 1.8, 9, S, { rd: .4 }));
+  o.push(box(0, 79, 0, 83, 2.4, 8, S, { rd: .3 }), box(0, 85.5, -1, 81, 5, 7, S.slice(0, 4), { rd: .2 }), box(0, 92, 0, 86, 1.8, 10, S, { rd: .4 }));
+  for (let i = -10; i <= 10; i++) { const h = .7 + 3.6 * Math.exp(-(i * i) / 16); o.push(box(i * 7.4, 81.4 + h, 6.4, 2.3, h, .8, K.gold, { e: 1 })); }
+  for (let i = -20; i <= 20; i++) { const x = i * 4, h = bell(x); o.push(box(x, 93.2 + h / 2, -2, 2.1, h / 2 - .3, 5, S.slice(0, 5), { rd: 0 }), box(x, 94.5 + h, 0, 2.3 / Math.cos(slope(x)), 1.5, 7.5, S, { rd: .2, tilt: slope(x) })); }
+  o.push(ball(0, 112, 3, [10, 10, 1.4], S), ball(0, 112, 4, [7.6, 7.6, 1.4], BRONZE8), ball(0, 112, 5, [4.6, 4.6, 1.2], K.vio.slice(1), { e: 1 })); return o; })();
+// two stone guardians with hoods; each holds a bowl of violet fire
+const warden8 = [box(0, 5, 0, 12, 5, 11, K.road, { rd: .6 }), box(0, 11.5, 0, 10.4, 1.6, 9.6, K.road, { rd: .4 }), cone(13, 54, 9.4, 6.4, 1, K.road), ...[-6, -3, 0, 3, 6].map(q => limb(V(q, 13, Math.sqrt(90 - q * q)), V(q * .7, 46, 6.6), .6, .5, K.road.slice(0, 3))), ball(0, 55, 0, [8.6, 5.4, 6.4], K.road), ball(0, 64, 0, [5.8, 7.4, 6], K.road), ball(0, 63, 3, [3.7, 5.2, 4], K.hole.slice(0, 2)), ...[-1, 1].flatMap(q => [limb(V(q * 7.6, 54, 0), V(q * 7.4, 44, 6), 3, 2.8, K.road), limb(V(q * 7.4, 44, 6), V(q * 3, 45, 12), 2.8, 2, K.road)]), ...[0, 1, 2].map(i => limb(V(-4.4 + i, 46 + i * 1.6, 13), V(4.4 - i, 46 + i * 1.6, 13), 3 + i * .5, 3 + i * .5, BRONZE8)), ball(0, 51, 13, [5, 1.4, 3.4], K.vio.slice(1), { e: 1 })];
 function pit8() {
   const { x, y } = PIT9, talk = (X, Y, say) => home(X, Y).e.push({ s: GHOST, x: X, y: Y, z: yOf(X, Y), rad: 0, ph: 0, say });
-  SPR.bell8 = snug(sprite(250, 230, 125, 176, bell8.map(p => { const q = sxOrbit(p, .5, .62, [0, 12, 0]), f = p.p; if (f) q.p = (X, Y, Z) => { const [a, b, c] = q.M.map(m => m[0] * X + m[1] * (Y - 12) + m[2] * Z); return f(a, b + 12, c); }; return q; }), { yaw: .3, pitch: .42, zoom: 1.9 })); add('bell8', x - 92, y + 26, 0, { say: 'A bell as big as a house. When it fell, the ground gave way around it, and the hole still has its shape' }); for (const [a, b, r] of [[-126, 14, 24], [-94, 10, 28], [-60, 14, 24]]) blocker(x + a, y + b, r); talk(x - 80, y + 52, 'A bell as big as a house. When it fell, the ground gave way around it, and the hole still has its shape'); lamp(x - 80, y + 40, 20, 120, .34, .26, .1);
-  SPR.braz8 = snug(sprite(40, 60, 20, 46, brazier8, { yaw: .3, zoom: 1.5 })); for (const q of [-1, 1]) { add('braz8', x + q * 52, FRONT8 + 16, 8); lamp(x + q * 104, FRONT8 + 10, 60, 130, .3, .16, .44); }
-  [30, 52, 22].forEach((h, i) => { SPR['stump' + i] = snug(sprite(50, 110, 25, 92, pillar8(h), { yaw: .4 + i, zoom: 1.5 })); }); for (const [i, a, b] of [[0, 84, -58], [1, 122, -34], [2, 134, 22]]) add('stump' + i, x + a, y + b, 11);
+  SPR.bell8 = snug(sprite(250, 230, 125, 176, bell8.map(p => { const q = sxOrbit(p, .5, .62, [0, 12, 0]), f = p.p; if (f) q.p = (X, Y, Z) => { const [a, b, c] = q.M.map(m => m[0] * X + m[1] * (Y - 12) + m[2] * Z); return f(a, b + 12, c); }; return q; }), { yaw: .3, pitch: .42, zoom: 1.9 })); add('bell8', x - 104, y + 40, 0, { say: 'A bell as big as a house. When it fell, the ground gave way around it, and the hole still has its shape' }); for (const [a, b, r] of [[-138, 28, 24], [-106, 24, 28], [-72, 28, 24]]) blocker(x + a, y + b, r); talk(x - 92, y + 66, 'A bell as big as a house. When it fell, the ground gave way around it, and the hole still has its shape'); lamp(x - 92, y + 54, 20, 120, .34, .26, .1);
+  SPR.warden8 = snug(sprite(70, 140, 35, 122, warden8, { yaw: 0, pitch: .25, zoom: 1.55 })); SPR.braz8 = snug(sprite(40, 60, 20, 46, brazier8, { yaw: .3, zoom: 1.5 })); for (const q of [-1, 1]) { add('braz8', x + q * 83, FRONT8 + 27, 8); lamp(x + q * 104, FRONT8 + 10, 60, 130, .3, .16, .44); add('warden8', x + q * 147, FRONT8 + 20, 17, { say: 'A guardian of the old city. Nobody remembers its name, but its fire still burns' }); for (const u of [62, 104]) blocker(x + q * u, FRONT8 + 20, 10); }
+  SPR.portal8 = snug(sprite(300, 260, 150, 226, portal8, { yaw: 0, pitch: .22, zoom: 1.5 })); add('portal8', x, FRONT8 + 20, 0);
+  [30, 52, 22].forEach((h, i) => { SPR['stump' + i] = snug(sprite(50, 110, 25, 92, pillar8(h), { yaw: .4 + i, zoom: 1.5 })); }); for (const [i, a, b] of [[0, 104, -30], [1, 138, -12], [2, 134, 30]]) add('stump' + i, x + a, y + b, 11);
   lamp(x, FRONT8 + 16, 34, 210, .5, .22, .85); talk(x, FRONT8 + 44, 'The gate of the old city. The stairs lead down to world 2: Distribution Den');
   // stones, crystals and lights along the outer edge of the way
   const r = rng(818); for (let i = 26, n = 0; i < WAY8.length - 40; i += 11 + (r() * 9 | 0), n++) { const q = WAY8[i], a = WAY8[i + 1], dx = a[0] - q[0], dy = a[1] - q[1], l = Math.hypot(dx, dy) || 1, s = r() < .6 ? 1 : -1, X = q[0] - dy / l * 20 * s, Y = q[1] + dx / l * 20 * s; if (way8(X, Y) > -2) continue; if (n % 3 === 1) { add('cry' + (r() * 3 | 0), X, Y, 0); lamp(X, Y, 10, 70, .32, .14, .55); } else add('rock' + (r() * 6 | 0), X, Y, 0); }
@@ -8675,9 +8695,9 @@ function extras(live) {
   if (Math.abs(MONO.x - camX - W / 2) < 800 && Math.abs(MONO.y - camY - H / 2) < 700) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU + T * .16, x = MONO.x + Math.cos(a) * (84 + i % 4 * 26), y = MONO.y + Math.sin(a) * (46 + i % 4 * 14); live.push({ y, f: () => blit(SPR['rock' + i % 6 + 's'], x, y, 0, 230, 24 + (i * 37 % 110) + Math.sin(T * 1.3 + i) * 5 | 0) }); }
 }
 // fires: place, height above the ground, size, colours, ring of stones
-const FIRES = [{ x: CAMP.x, y: CAMP.y, up: 0, k: 1, c: K.blue, ring: true }, ...[-1, 1].map(q => ({ x: PIT9.x + q * 52, y: FRONT8 + 16, up: 38, k: .8, c: [...K.vio.slice(1)], l: [150, .5, .24, .85] }))];
+const FIRES = [{ x: CAMP.x, y: CAMP.y, up: 0, k: 1, c: K.blue, ring: true }, ...[-1, 1].map(q => ({ x: PIT9.x + q * 83, y: FRONT8 + 27, up: 38, k: .8, c: [...K.vio.slice(1)], l: [150, .5, .24, .85] })), ...[-1, 1].map(q => ({ x: PIT9.x + q * 147, y: FRONT8 + 41, up: 92, k: .6, c: [...K.vio.slice(1)], l: [130, .5, .24, .85] }))];
 // the gate at the bottom of The Sunken Bell that leads to world 2: place, reach, page, where you stand when you come back out
-const GATES = [{ x: PIT9.x, y: FRONT8 + 13, r: 17, page: 'distribution-den.html', key: 'west', arrive: [PIT9.x, FRONT8 + 64], say: 'Down the stairs, into the old city...' }];
+const GATES = [{ x: PIT9.x, y: FRONT8 + 13, r: 17, page: 'distribution-den.html', key: 'west', arrive: [PIT9.x, FRONT8 + 66], say: 'Down the stairs, into the old city...' }];
 
 return { id: 'peaks', n: 1, ox: OX, oy: OY, sync() { camX = WHOLE.camX - OX; camY = WHOLE.camY - OY; }, K, yOf, SPR, PICS, stones, cell, furnish, TIME, START, SKY, sky, skyB, LOOK, extras, drawStoxels, FIRES, GATES, AREAS, DOORS: typeof DOORS === 'undefined' ? [] : DOORS, REACH: typeof REACH === 'undefined' ? null : REACH, BELOW: typeof BELOW === 'undefined' ? [] : BELOW }; })(),
 (() => { const OX = 13312, OY = 7680, BAKED = { stones: [["1",790,3352],["2",1940,4560],["3",1450,2616],["4",610,1396],["5",2640,1304],["6",3720,2764],["7",3900,3925],["8",4760,2736],["9",4870,1996],["10",5900,2238],["11",5870,3345],["C",950,2348],["A",2330,3200]] }; const WW = 6656, WH = 4460, MX = 0, HAZY = false, NORTH = true, SOUTH = false, EAST = true, WEST = true;
@@ -13750,7 +13770,8 @@ function cell(cx, cy) {
 const WILD9 = /^(tree|oak|pine|fir|dead|fern|agave|bush|rock|boul|cry|aca|mound|bones|shr|pale|weed|dry|old[TSN]|spl|gno)\d*$/, wild9 = new Map();
 function isWild(s) { let v = wild9.get(s); if (v === undefined) { v = false; for (const z of ZT) if (READY.has(z)) for (const k in z.SPR) if (z.SPR[k] === s) v = WILD9.test(k); wild9.set(s, v); } return v; }
 // bare: around some guardians nothing grows
-const bare9 = (x, y) => AREAS.some(A => A.bare && within(A, { x, y }) < A.bare);
+const BELL9 = GATES.find(g => g.page === 'distribution-den.html' && g.key === 'west'); // nothing of the coast rolls into the Sunken Bell, its way down stays free
+const bare9 = (x, y) => BELL9 && Math.hypot((x - BELL9.x) / 400, (y - BELL9.y - 92) / 345) < 1 || AREAS.some(A => A.bare && within(A, { x, y }) < A.bare);
 function shoreCell(c) {
   // bollards along the quay of the city
   const city = ZT[CITY.n]; if (c.cy === 3 && READY.has(city) && city.SPR.bol) for (let x = Math.ceil(c.cx * CS / 92) * 92; x < (c.cx + 1) * CS; x += 92) if (x > CITYX + 260 && x < CITYX + 6000) { const y = Math.round(CN9[x + MX]) + 17; if ((y / CS | 0) === 3) c.e.push({ s: city.SPR.bol, x, y, z: yOf(x, y), rad: 6, ph: 0 }); }
@@ -15327,6 +15348,96 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
       const thick = f ? f.fog ?? .6 : .6 * (1 - (A.lift || 0)); if (thick > .02) live.push({ y: 1e9, f: () => mist(A, thick, f ? f.see ?? 330 : 66) });
     },
     lights(A) { const l = [], f = fight?.A === A ? fight : null, z = yOf(A.x, A.y); if (f || A.over) l.push([A.x, A.y, 76 + z, 300, 1, .72, .3], [A.x, A.y + 10, 14 + z, 130, .5, .34, .14]); if (f) l.push([hero.x, hero.y, 26 + yOf(hero.x, hero.y), 210, .4, .38, .34]); for (const m of A.foes) if (m.mark && !m.away) l.push([m.x, m.y, 26 + yOf(m.x, m.y), 74, .5 * m.vis, .34 * m.vis, .1 * m.vis]); if (A.ask) A.props.forEach(p => l.push([p.x, p.y + 8, 60 + yOf(p.x, p.y), 90, .5, .36, .14])); return l; },
+  } });
+}
+// ================================================================ The Great Fork (an event of the Branching Bifurcation Forests in the Vortex, no boss)
+// In this forest everything splits in two. Whoever wakes the being under the old tree and beats it has two of them, then four, then eight.
+// Two halves stay tied together by a thread: left in peace, they find each other again and grow together. So: first finish one of the two.
+// The big ones send cracks through the ice that fork as well, and from the second round on the whole forest leans to the light in the east and pulls everybody with it.
+// It wakes Stoxel 7. The idea is bifurcation: one small step, and there are twice as many ways as before.
+{
+  const F9 = { hearts: 8, last: 3, hp: [7, 5, 3, 2], speed: [44, 56, 74, 92], near: 100, reach: [98, 84, 72], wide: 9, warn: .85, lunge: 190, dash: 400, lane: 15, lonely: 5.5, join: 48, grow: 1.7, blow: 86, gust: 7.5 };
+  // gen: how big the first ones are (0 the biggest), ids: which branches they are, busy: how many attack at the same time, calm: how long until two halves look for each other
+  const ROUND = [{ ids: [2], busy: 2, calm: 1.3 }, { ids: [1], busy: 2, calm: 1, gust: 1 }, { ids: [2, 3], busy: 3, calm: .8, gust: 1.2, fast: 1.06 }], WORD = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+  const LIGHTC = R('#8a5a1c #ffc850 #ffe89c #fffbe4'), COLD = R('#4a68a8 #86b0e8 #c8e6ff #ffffff');
+  // the branches have numbers like in a family tree: number n splits into 2n and 2n + 1
+  const genOf = id => Math.floor(Math.log2(id)), leaves = id => 2 ** (F9.last - genOf(id)), other = (A, m) => A.foes.find(q => q.id === (m.id ^ 1) && q.id > 1 && q.st !== 'born');
+  const inside = (A, m) => { const e = within(A, m); if (e > .96) { m.x = A.x + (m.x - A.x) * .96 / e; m.y = A.y + (m.y - A.y) * .96 / e; } };
+  function grow(f, id, x, y, g = 0, hp) { const gen = genOf(id), full = F9.hp[gen], m = { k: 'ghost0', go: 'fly', step: 6, speed: F9.speed[gen] * (ROUND[f.round].fast || 1) * (.92 + Math.random() * .16), id, gen, x, y, hx: x, hy: y, a: 0, ph: Math.random() * 6, dead: 0, hits: full, hp: hp || full, size: 1.9, up: 0, area: f.A, hide: 1, st: 'born', age: 0, out: [Math.cos(g), Math.sin(g)], cd: .9 + Math.random() * 1.1, turn: id & 1 ? 1 : -1, join: 0 }; f.A.foes.push(m); cellKey = ''; return m; }
+  const step9 = (m, x, y, v, dt) => { const d = Math.hypot(x - m.x, y - m.y) || 1, s = Math.min(d, v * dt); m.x += (x - m.x) / d * s; m.y += (y - m.y) / d * s * .88; if (d > 2) m.a = Math.atan2(x - m.x, y - m.y); return d; };
+  function walk9(f, m, dt) {
+    const { A } = f; m.ph += dt * m.step; m.age += dt; m.cd -= dt; if (m.hold > 0) { m.hold -= dt; return; } if (m.st === 'born') { const k = 1 - m.age / .55; m.x += m.out[0] * 190 * k * dt; m.y += m.out[1] * 150 * k * dt; inside(A, m); if (m.age > .55) { m.st = 'come'; m.age = 0; } return; }
+    if (m.st !== 'come') return; const o = other(A, m), sad = o && o.st === 'come' && m.age > F9.lonely * ROUND[f.round].calm && o.age > F9.lonely * ROUND[f.round].calm;
+    if (sad) { const d = step9(m, o.x, o.y, m.speed * .8, dt); if (d < F9.join) { m.join += dt; GUARD9.once(f, 'join', 'Two halves have found each other! Hit one of them before they grow together', 4.5); if (m.join > F9.grow && m.id < o.id) merge(f, m, o); } return; } m.join = 0;
+    const d = farFrom(m, hero); if (d > F9.near) step9(m, hero.x, hero.y, m.speed * (d > 240 ? 1.5 : 1), dt); else { const g = Math.atan2(m.y - hero.y, m.x - hero.x) + m.turn * dt * .6; step9(m, hero.x + Math.cos(g) * 92, hero.y + Math.sin(g) * 72, m.speed * .7, dt); turnTo(m, hero); } inside(A, m);
+    for (const q of A.foes) if (q !== m && q.id < m.id) { const x = m.x - q.x, y = m.y - q.y, e = Math.hypot(x, y) || 1; if (e < 34) { m.x += x / e * 30 * dt; m.y += y / e * 30 * dt; } }
+    if (m.cd <= 0 && d < 190 && A.foes.filter(q => q.busy).length < ROUND[f.round].busy) { m.busy = 1; task(m.gen < 2 ? crack(f, m) : lunge(f, m)); }
+  }
+  function merge(f, a, b) { const { A } = f, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; drop(A.foes, a); drop(A.foes, b); const m = grow(f, a.id >> 1, x, y, 0, Math.ceil(F9.hp[a.gen - 1] * .6)); m.out = [0, 0]; shake(4); A.rings.push({ x, y, t: 0, l: .7, r: 110, c: COLD[2] }); for (let i = 0; i < 3; i++) burst(x, y, 12 + i * 14, COLD, 16, 70); GUARD9.tell(f, 'Grown together again! Always finish one half first, then the other one has nobody left', 4); }
+  // ---------------------------------------------------------------- the cracks: one, then two, then four. Between the branches there is always room
+  const crack = function* (f, m) {
+    const { A } = f, st = m.st = 'crack', lanes = [], g0 = aim(m, hero), go = (p, g, n) => { const l = { type: 'lane', x: p.x, y: p.y, g, u0: n ? 0 : 12, len: 2, full: F9.reach[n], w: F9.wide - n * 1.4, dash: 1, n }; lanes.push(l); if (n < (m.gen ? 1 : 2)) { const q = { x: p.x + Math.cos(g) * l.full, y: p.y + Math.sin(g) * l.full / SQ }, s = n ? .36 : .46; go(q, g - s, n + 1); go(q, g + s, n + 1); } }, off = () => !A.foes.includes(m);
+    turnTo(m, hero); go({ x: m.x, y: m.y }, g0, 0); A.marks.push(...lanes); const depth = m.gen ? 2 : 3; yield* during(F9.warn, k => { for (const l of lanes) l.len = Math.max(2, l.full * clamp(k * depth * 1.15 - l.n, 0, 1)); m.white = k * 90; }); m.white = 0; if (off()) { for (const l of lanes) drop(A.marks, l); return; }
+    for (let n = 0; n < depth; n++) { shake(3); for (const l of lanes) if (l.n === n) { l.len = l.full; l.dash = 0; l.type = 'thorn'; l.t = 0; l.l = .75; const dx = hero.x - l.x, dy = (hero.y - l.y) * SQ, u = dx * Math.cos(l.g) + dy * Math.sin(l.g), v = Math.abs(dy * Math.cos(l.g) - dx * Math.sin(l.g)); for (let i = 1; i < 5; i++) { const p = ahead(l, l.g, l.full * i / 5); burst(p.x, p.y, 4, COLD, 4, 60); } if (u > l.u0 && u < l.full + 4 && v < l.w + 5) hurt(hero.x - Math.cos(l.g) * 20, hero.y - Math.sin(l.g) * 20, .8); } yield* wait(.13); }
+    m.busy = 0; if (!off()) { m.st = 'come'; m.hold = .8; m.cd = 1.9 + Math.random() * 1.3; }
+  };
+  const lunge = function* (f, m) {
+    const { A } = f, st = m.st = 'lunge', off = () => !A.foes.includes(m); let g = aim(m, hero); const l = { type: 'lane', x: m.x, y: m.y, g, u0: 8, len: 50, w: F9.lane, dash: 1 }; A.marks.push(l); yield* during(.7, k => { if (off()) return; g = aim(m, hero); l.g = g; l.len = 50 + (F9.lunge - 50) * k; turnTo(m, hero); }); l.dash = 0; if (!off()) yield* wait(.34); drop(A.marks, l); let u = 0;
+    while (u < F9.lunge && !off()) { const dt = yield, p = ahead(m, g, F9.dash * dt); m.x = p.x; m.y = p.y; inside(A, m); u += F9.dash * dt; if (Math.random() < dt * 40) burst(m.x, m.y, 12, COLD, 2, 30); if (farFrom(m, hero) < F9.lane + 4) hurt(m.x, m.y, .9); } m.busy = 0; if (!off()) { m.st = 'come'; m.hold = .6; m.cd = 1.5 + Math.random() * 1.3; }
+  };
+  // ---------------------------------------------------------------- the pull of the light
+  function gusts(f, dt) {
+    const s = ROUND[f.round].gust; if (!s || !f.open) { f.wind = 0; return; } f.gustT = (f.gustT ?? 4) - dt; if (f.gustT > 1.1) return void (f.wind = 0); if (f.gustT > 0) { f.wind = .25; GUARD9.once(f, 'gust', 'The whole forest leans towards the light. It is gathering, not leaving! Walk against it', 5); return; }
+    f.wind = 1; const x = hero.x + F9.blow * s * dt; if (!blocked(x, hero.y)) hero.x = x; for (const m of f.A.foes) if (m.st === 'come') { m.x += F9.blow * .5 * dt; inside(f.A, m); } if (f.gustT < -2.4) f.gustT = F9.gust;
+  }
+  const snowing = (A, dt, k) => { if (Math.random() < dt * 90 * k) parts.push({ x: A.x - A.a * 1.2 + Math.random() * A.a * 2, y: A.y - A.b * 1.3 + Math.random() * A.b * 2.6, z: 10 + Math.random() * 60, vx: 260 + Math.random() * 120, vy: 0, vz: 30, t: 0, l: 1.1, c: COLD }); };
+  // ---------------------------------------------------------------- the event itself
+  const title = (f, s) => { $('foe').textContent = `The Great Fork, round ${f.round + 1} of ${ROUND.length}: ${s}`; }, count = f => { const n = f.A.foes.length; title(f, n === 1 ? 'one of them' : (WORD[n] || n) + ' of them'); };
+  const forking = function* (f) {
+    const { A } = f; f.last = true; /* no finale of the usual kind */ f.m.hits = 1; f.m.hp = 0; f.round = 0; A.deep = 0; A.rings.push({ x: FORK.x, y: FORK.y + 20, t: 0, l: 1.2, r: 260, c: COLD[2] }); shake(5); title(f, 'something wakes up'); GUARD9.tell(f, 'Under the old tree the ice cracks. In this forest, one never stays one for long', 5); yield* during(1.8, k => { gloom = lerp(1, .8, k); });
+    for (const [n, r] of ROUND.entries()) {
+      f.round = n; f.done = 0; f.total = r.ids.reduce((s, i) => s + leaves(i), 0); f.m.hits = f.total; f.m.hp = 0; f.gustT = 5; r.ids.forEach((id, i) => { const x = A.x + (r.ids.length > 1 ? (i ? 90 : -90) : 30); grow(f, id, x, A.y - 30, Math.PI / 2); for (let i = 0; i < 4; i++) burst(x, A.y - 30, 8 + i * 12, COLD, 16, 80); }); count(f); f.open = 1;
+      GUARD9.tell(f, ['Beat it, and there will be two. The thread shows which halves belong together', 'A bigger one. One, two, four, eight: every time twice as many', 'This time two trees grow at once, and the wind is stronger'][n], 5.5); while (f.done < f.total) yield; f.open = 0; f.wind = 0;
+      title(f, 'quiet'); A.tips = (n + 1) / ROUND.length; A.rings.push({ x: FORK.x, y: FORK.y + 20, t: 0, l: 1.3, r: 300, c: LIGHTC[2] }); flash = .2; if (f.hearts < F9.hearts) { f.hearts = Math.min(F9.hearts, f.hearts + 2); burst(hero.x, hero.y, 30, RED.slice(2), 12, 40); }
+      if (n < ROUND.length - 1) { GUARD9.tell(f, n ? 'Eight lights hang in the tree now. But the ice is still humming' : 'Four lights rise into the old tree. One became four, in two steps', 4); yield* wait(3.4); }
+    }
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .45; A.msg = 'All lights hang in the old tree, and the Stoxel opens its eyes. One became two, two became four, four became eight, and in the end they all belong to the same tree'; A.msgT = T + 11; for (let i = 0; i < 6; i++) burst(FORK.x + (i - 2.5) * 40, FORK.y + 30, 20 + i * 8, LIGHTC, 26, 90); stop(true); A.tips = 1; A.props = [];
+  };
+  // ---------------------------------------------------------------- pictures
+  const kin = m => 'kin' + m.gen + (Math.round(m.a / TAU * 8) + 16) % 8;
+  function being(m) { const s = SPR[kin(m)]; if (!s) return; const k = m.st === 'born' ? Math.min(1, m.age / .4) : 1, up = Math.round(3 + Math.sin(m.ph * .7) * 2 + (m.st === 'born' ? Math.sin(Math.min(1, m.age / .55) * Math.PI) * 26 : 0)); if (m.sting > 0 || m.white > 0) { if (!s.job || s.job.done) return stamp(s, m.x, m.y, up, 1, m.sting > 0 ? 170 : m.white | 0); } k < 1 ? faint(s, m.x, m.y, k, up) : blit(s, m.x, m.y, 0, 245, up); }
+  // the thread between two halves: thin, and thicker the closer they are to growing together
+  function thread(a, b) { const n = Math.hypot(a.x - b.x, a.y - b.y) | 0, j = Math.max(a.join, b.join) / F9.grow, z = KINZ[a.gen] * 20; for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(a.x, b.x, t), y = lerp(a.y, b.y, t) - yOf(a.x, a.y) - z + Math.sin(t * Math.PI) * 14 + Math.sin(T * 6 + i * .2) * 1.5; if (j <= 0 && (i - (T * 40 | 0)) % 9 > 4) continue; const c = COLD[j > 0 ? 3 : 1]; px(Math.round(x - camX), Math.round(y - camY), c, 1, 255); if (j > 0) for (let q = 1; q <= 1 + j * 2; q++) px(Math.round(x - camX), Math.round(y - camY) + q, COLD[2], 1, 255); } }
+  MARK.thorn = ({ x, y, g, u0 = 0, len, w, t = 0, l }) => { const c = Math.cos(g), s = Math.sin(g), X1 = x + c * len, Y1 = y + s * len / SQ, k = 1 - t / l; ground(Math.min(x, X1) - w - 4, Math.min(y, Y1) - w - 4, Math.max(x, X1) + w + 4, Math.max(y, Y1) + w + 4, (X, Y, q) => { const a = X - x, b = (Y - y) * SQ, u = a * c + b * s, v = Math.abs(b * c - a * s); if (u < u0 || u > len + 2) return; const e = w * (.45 + noise(u * .2, x) * .9) * Math.min(1, k * 1.6); if (v < e) glowing(q, v < e * .4 ? COLD[3] : COLD[1], 235 * Math.min(1, k * 2) | 0, 1); }); };
+  const TIPS = () => SPR.great.tips, shine = A => A.over ? Math.min(1, .7 + (T - (A.won ?? -99)) * .1) : A.tips || 0;
+  Object.assign(FIGHTS, { forking: {
+    hits: 1, size: 1, hearts: F9.hearts, guard: 1, event: 1, rest: 'The branches close, and it is quiet in the ice again. Catch your breath and wake them once more!',
+    props(A) { A.rings = []; A.tips = 0; A.deep = 0; return []; },
+    // it begins when somebody walks out on the ice, up to the sleeping Stoxel
+    near(A) { return Math.hypot(hero.x - A.x, (hero.y - A.y + 20) * 1.25) < 88; },
+    left() { return within(fight.A, hero) > 1.6; },
+    main: forking,
+    always(f, dt) { if ((f.noteT -= dt) <= 0) f.note = ''; for (const m of f.A.foes.slice()) if (f.A.foes.includes(m)) walk9(f, m, dt); gusts(f, dt); if (f.wind) snowing(f.A, dt, f.wind); if (within(f.A, hero) > 1.2) GUARD9.tell(f, 'Stay on the ice, or everything starts from the beginning', 1); },
+    struck(f, m, n) {
+      if (!f.open || m.st === 'born') return true; burst(m.x + (hero.x - m.x) * .3, m.y + (hero.y - m.y) * .3, 20, COLD, 10, 50); m.hp -= n; m.sting = .12; m.join = 0; m.age = Math.min(m.age, 2); { const o = other(f.A, m); if (o) { o.join = 0; o.age = Math.min(o.age, 2); } } const g = Math.atan2(m.y - hero.y, m.x - hero.x);
+      if (m.hp > 0) { if (m.st === 'come') { m.x += Math.cos(g) * 12; m.y += Math.sin(g) * 10; m.hold = .22; inside(f.A, m); } return true; }
+      drop(f.A.foes, m); cellKey = ''; f.A.marks = f.A.marks.filter(l => l.l || Math.hypot(l.x - m.x, l.y - m.y) > 20 || l.type !== 'lane'); f.A.deep = Math.max(f.A.deep, m.gen + 2);
+      if (m.gen < F9.last) { shake(3); for (const q of [0, 1]) grow(f, m.id * 2 + q, m.x, m.y, g + (q ? 1 : -1) * 1.15); for (let i = 0; i < 3; i++) burst(m.x, m.y, 10 + i * 14, COLD, 14, 90); if (m.gen === 1) GUARD9.once(f, 'four', 'Again two out of one! Stay with one pair until it is gone', 4); }
+      else { f.done++; f.m.hp = f.done; f.A.flying.push({ x0: m.x, y0: m.y, t: 0, n: Math.random() }); f.A.lights.push({ x: m.x, y: m.y, r: 190, t: 0, l: .6, c: [1, .8, .4] }); for (let i = 0; i < 3; i++) burst(m.x, m.y, 10 + i * 12, LIGHTC, 12, 60); } count(f); return true;
+    },
+    idle(A, dt) { A.flying ||= []; for (const l of [A.rings, A.flying]) for (let i = l.length; i--;) if ((l[i].t += dt) > (l[i].l || 1.5)) l.splice(i, 1); },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; const E = within(A, hero); if (!A.over) return E < 1.15 && E > .5 ? 'Under the ice something taps: once, twice, four times ...' : ''; return Math.hypot(hero.x - 700, hero.y - 2110) < 44 ? 'Level 7 would start here' : E < .8 ? 'The Great Fork is full of light. All its branches belong together' : ''; },
+    floor(A) {
+      for (const o of A.rings) { const k = o.t / o.l, r = o.r * Math.sqrt(k); ground(o.x - r, o.y - r / SQ, o.x + r, o.y + r / SQ, (X, Y, q) => { const d = Math.hypot(X - o.x, (Y - o.y) * SQ); if (d < r && d > r - 3.5) glowing(q, o.c, 230 * (1 - k) | 0, 1); }); }
+      // the cracks in the ice light up as deep as the beings have split so far
+      const deep = A.over ? 9 : A.deep || 0, C = A.over ? LIGHTC : COLD; if (deep) for (const [a, b, c, d, n] of RIFTS) { if (n >= deep || a < camX - 80 || a > camX + W + 80) continue; const N = Math.hypot(c - a, d - b) | 0; for (let i = 0; i <= N; i++) { const X = Math.round(lerp(a, c, i / N) - camX), Y = Math.round(lerp(b, d, i / N) - 12 - camY); if (X < 0 || Y < 0 || X >= W - 1 || Y >= H) continue; const on = Math.sin(T * 3 - n * 1.1 - i * .05) * .5 + .5; for (let w = 0; w < (n < 2 ? 2 : 1); w++) { const q = Y * W + X + w; if (wL[q] !== 3) glowing(q, C[on > .6 ? 2 : 1], 130 + on * 110 | 0, 1); } } }
+    },
+    draw(A, live) {
+      for (const m of A.foes) live.push({ y: m.y, f: () => being(m) }); for (const m of A.foes) { const o = other(A, m); if (o && m.id < o.id && m.st !== 'born') live.push({ y: Math.max(m.y, o.y) + 1, f: () => thread(m, o) }); }
+      for (const o of A.flying || []) { const k = o.t / 1.5, e = k * k * (3 - 2 * k), x = lerp(o.x0, FORK.x + 40 + o.n * 120, e), y = lerp(o.y0 - 20, FORK.y - 150 - o.n * 70, e) - Math.sin(k * Math.PI) * 30; live.push({ y: 2e9, f: () => { disc(x - camX, y - 12 - camY, 4 * (1 - k * .4), LIGHTC[1], 1); disc(x - camX, y - 12 - camY, 2.2, LIGHTC[3], 1); } }); }
+      const k = shine(A), tips = TIPS(); if (k > 0 && tips) live.push({ y: FORK.y + .5, f: () => { const s = SPR.great, X = FORK.x - s.ax - camX, Y = Math.round(FORK.y - yOf(FORK.x, FORK.y) - s.ay - camY); tips.forEach(([x, y], i) => { if (ih(i, 9) > k) return; const a = X + x, b = Y + y; if (a < -4 || b < -4 || a > W + 4 || b > H + 4) return; const on = Math.sin(T * 2 + i * 1.7); disc(a, b, on > .2 ? 1.9 : 1.3, LIGHTC[1], 1); px(Math.round(a), Math.round(b), LIGHTC[3], 1, 255); }); } });
+    },
+    lights(A) { const l = [], k = shine(A), z = yOf(A.x, A.y); if (k > 0) l.push([FORK.x + 70, FORK.y - 20, 190 + z, 300, 1 * k, .74 * k, .36 * k], [FORK.x, FORK.y + 50, 20 + z, 210, .5 * k, .36 * k, .16 * k]); for (const m of A.foes) l.push([m.x, m.y, 30 + z, 80, .16, .26, .46]); if (fight?.A === A) l.push([hero.x, hero.y, 24 + z, 190, .3, .3, .36]); return l; },
   } });
 }
 // ---------------------------------------------------------------- drawing one frame

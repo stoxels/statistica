@@ -41,16 +41,28 @@ function snake(x, y) { let b = 9; for (const [p, q, s, n] of at(SNAKES, x, y)) {
 const CHASM = lines([[[5000, 2720, 0], [5160, 2800, 12], [5330, 2960, 0]], [[6400, 2700, 0], [6180, 2760, 14], [5980, 2690, 0]], [[1500, 2900, 0], [1380, 2960, 12], [1300, 2860, 0]], [[700, 2820, 0], [500, 2760, 13], [300, 2850, 0]]].map(curve)), RIVER = lines([]);
 // 0 marsh, 1 white forest, 2 city, 3 green fields: which corner of the land this is
 const corner = (x, y) => { const j = (noise(x * .006, y * .008) - .5) * 260 + (noise(x * .04, y * .05) - .5) * 50 + (bay(x, y) - .5) * 24; return x < EYE.x ? y + j > 2870 ? 0 : 1 : y + j > 2990 ? 3 : 2; };
+// ---------------------------------------------------------------- places of the Stoxels, added later. PLACED9: everything that chance has put somewhere stands already, so that nothing else moves because of them
+let PLACED9 = false; const oval = (o, x, y) => Math.hypot((x - o[0]) / o[2], (y - o[1]) / o[3]), least = (l, x, y) => { let b = 9; for (const o of l) { const e = oval(o, x, y); if (e < b) b = e; } return b; };
+// the marsh: lakes, boardwalks (BOARDS), wooden decks and giant lily pads that carry a traveller
+const LAKES = [[851, 4005, 262, 116], [905, 3800, 130, 96], [1660, 4010, 235, 122], [1330, 3470, 215, 116], [545, 3440, 212, 92], [1282, 3078, 134, 82], [330, 3030, 205, 88]], DECKS = [[851, 3985, 80, 54], [1722, 4020, 86, 54], [1330, 3475, 104, 64], [515, 3546, 78, 28], [1250, 3142, 80, 44], [350, 3112, 66, 34]];
+const PADS = [[862, 3926, 32, 24], [890, 3888, 33, 24], [866, 3849, 34, 24], [896, 3811, 33, 24], [924, 3774, 34, 24], [946, 3736, 32, 24], [962, 3706, 30, 22]];
+const BOARDS = lines([[[851, 4225, 15], [851, 4100, 14], [851, 3995, 14]], [[1615, 4020, 15], [1720, 4020, 14]], [[1620, 4085, 10], [1505, 4098, 10]], [[1595, 3925, 10], [1500, 3950, 10]], [[1722, 4015, 10], [1762, 3935, 10]], [[1722, 4020, 10], [1838, 4062, 10]], [[1395, 3650, 14], [1352, 3550, 14], [1330, 3480, 14]], [[580, 3575, 14], [515, 3550, 14]], [[1148, 3150, 15], [1250, 3150, 15]], [[350, 3115, 16], [480, 3015, 14], [525, 2900, 14], [525, 2760, 14], [490, 2600, 14], [470, 2460, 15]], [[931, 2515, 15], [810, 2410, 14], [715, 2285, 15]], [[330, 2020, 14], [400, 2095, 14], [470, 2130, 14]]].map(curve));
+const lakeE = (x, y) => y < 2900 || x > 1960 ? 9 : least(LAKES, x, y) + (noise(x * .03, y * .04) - .5) * .2;
+// the clearing of the Great Fork: a frozen pond. Cracks run out from the old tree, and every one of them splits in two (x, y to x, y, how often split already)
+const GROVE = { x: 700, y: 2150, a: 270, b: 165 }, FORK = { x: 700, y: 2046 }, groveE = (x, y) => Math.hypot((x - GROVE.x) / GROVE.a, (y - GROVE.y) / GROVE.b), ICE = R('#141a38 #223058 #34487c #4c68a0 #6c8cc0 #94b4dc #c8e0f4');
+const RIFTS = (() => { const r = rng(611), o = [], go = (x, y, a, l, n) => { const m = [x + Math.sin(a + .14) * l * .5, y + Math.cos(a + .14) * l * .36], X = x + Math.sin(a) * l, Y = y + Math.cos(a) * l * .72; o.push([x, y, ...m, n], [...m, X, Y, n]); if (n < 5) { const q = .34 + r() * .2; go(X, Y, a - q, l * (.8 + r() * .1), n + 1); go(X, Y, a + q, l * (.8 + r() * .1), n + 1); } }; go(FORK.x - 4, FORK.y + 8, 0, 58, 0); go(FORK.x - 10, FORK.y + 6, -1.25, 50, 1); go(FORK.x + 6, FORK.y + 6, 1.25, 50, 1); return o.filter(s => groveE(s[2], s[3]) < .9); })(), RIFTL = lines(RIFTS.map(([a, b, c, d, n]) => [[a, b, 2.6 - n * .36], [c, d, 2.6 - n * .36]]));
+// the serpent: a way over its back to an island in the middle of its coil, and a ledge in front of its head
+const COIL = { x: 3915, y: 3590 }, MUZZLE = { x: 2997, y: 3900 }, LEDGE = lines([[[3885, 3960, 38], [3900, 3850, 32], [3905, 3755, 26]], [[3905, 3755, 26], [3912, 3620, 34]], [[2997, 3965, 50], [2997, 3925, 50]]].map(curve)), ISLE9 = [[COIL.x, COIL.y, 118, 84], [MUZZLE.x, MUZZLE.y + 28, 88, 54]];
 const edgeGlow = (x, y) => smooth01(-150, -20, edge(x, y)), rot = (x, y) => { const c = lineD(CHASM, x, y); return Math.max(c < 80 ? .7 * (1 - Math.max(0, c) / 80) : 0, .62 * edgeGlow(x, y)); };
 // ---------------------------------------------------------------- where the land ends (negative: on land, positive: in the void)
-const DEB = (() => { const r = rng(4141), o = []; for (let t = 0; t < 1400 && o.length < 88; t++) { const x = 1700 + r() * 3200, y = 1130 + r() * 3200, w = 9 + r() * r() * 40; if (Math.hypot((x - EYE.x) / EYE.a, (y - EYE.y) / EYE.b) > .95 || Math.hypot(x - EYE.x, y - EYE.y) < 330 || lineD(WAY, x, y) < w + 60 || ISLE.some(i => Math.hypot((x - i[0]) / (i[2] + w + 50), (y - i[1]) / (i[3] + w + 60)) < 1) || SNAKE.some(([p]) => Math.hypot(p[0] - x, p[1] - y) < p[2] + w + 60) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 60)) continue; o.push([x, y, w, w * .6, r() * 40 - 18]); } return o; })(), DEBI = index(DEB, d => [d[0] - 60, d[1] - 60, d[0] + 60, d[1] + 60]);
+const DEB = (() => { const r = rng(4141), o = []; for (let t = 0; t < 1400 && o.length < 88; t++) { const x = 1700 + r() * 3200, y = 1130 + r() * 3200, w = 9 + r() * r() * 40; if (Math.hypot((x - EYE.x) / EYE.a, (y - EYE.y) / EYE.b) > .95 || Math.hypot(x - EYE.x, y - EYE.y) < 330 || lineD(WAY, x, y) < w + 60 || ISLE.some(i => Math.hypot((x - i[0]) / (i[2] + w + 50), (y - i[1]) / (i[3] + w + 60)) < 1) || SNAKE.some(([p]) => Math.hypot(p[0] - x, p[1] - y) < p[2] + w + 60) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 60)) continue; o.push([x, y, w, w * .6, r() * 40 - 18]); } return o.filter(d => lineD(LEDGE, d[0], d[1]) > d[2] + 20 && ISLE9.every(i => Math.hypot((d[0] - i[0]) / (i[2] + d[2] + 20), (d[1] - i[1]) / (i[3] + d[2] + 30)) > 1)); })(), DEBI = index(DEB, d => [d[0] - 60, d[1] - 60, d[0] + 60, d[1] + 60]);
 const EM = 4096, ex = new Float64Array(EM).fill(-1), ev = new Float32Array(EM), ek = new Uint8Array(EM); // the last answers, because the same spot is asked for many times
 function edge(x, y) { const key = y * 8192 + x, q = (y * 67 + x) & EM - 1; if (ex[q] === key) { edge.k = ek[q]; return ev[q]; } const e = edgeRaw(x, y); ex[q] = key; ev[q] = e; ek[q] = edge.k; return e; }
 function edgeRaw(x, y) {
   const dx = x - EYE.x, dy = y - EYE.y, E = Math.hypot(dx / EYE.a, dy / EYE.b) || .01, ux = dx / E / EYE.a, uy = dy / E / EYE.b, small = noise(x * .035, y * .045) - .5; let e = (1 - E) * 1500 + (noise(ux * 5 + 20, uy * 5 + 20) - .5) * 300 + (noise(ux * 17 + 40, uy * 17 + 40) - .5) * 90 + small * 26;
   e = Math.max(e, 1104 - y + (noise(x * .011, 3) - .5) * 90 + small * 24); edge.k = 0;
-  const w = lineD(WAY, x, y) + small * 24 + (noise(x * .11, y * .13) - .5) * 9; if (w < e) { e = w; edge.k = 1; }
-  for (const i of ISLE) { const X = (x - i[0]) / i[2], Y = (y - i[1]) / i[3]; if (X * X + Y * Y < 1.6) { const v = (Math.hypot(X, Y) - 1) * i[3] + small * 28; if (v < e) { e = v; edge.k = 1; } } }
+  const w = lineD(WAY, x, y) + small * 24 + (noise(x * .11, y * .13) - .5) * 9; if (w < e) { e = w; edge.k = 1; } if (PLACED9 && y > 3500 && y < 4050) { const w = lineD(LEDGE, x, y) + small * 20 + (noise(x * .11, y * .13) - .5) * 9; if (w < e) { e = w; edge.k = 1; } }
+  for (const i of PLACED9 ? ISLES : ISLE) { const X = (x - i[0]) / i[2], Y = (y - i[1]) / i[3]; if (X * X + Y * Y < 1.6) { const v = (Math.hypot(X, Y) - 1) * i[3] + small * 28; if (v < e) { e = v; edge.k = 1; } } }
   return e;
 }
 // ---------------------------------------------------------------- buildings of the Sim-City: spire (steep pyramid roof), gable, dome. Their places are drawn by chance, as in a Monte Carlo test
@@ -75,25 +87,31 @@ function built(x, y) {
 // ---------------------------------------------------------------- the shape of the land
 const HILLS = [[HILL.x, HILL.y, HILL.sx, HILL.sy, HILL.h], [5060, 3480, 90, 80, 62], [6330, 3300, 120, 90, 92], [6380, 3760, 90, 80, 66], [5560, 4200, 190, 66, 48], [6100, 4330, 90, 60, 56], [5080, 4170, 110, 70, 70], [5900, 3000, 130, 60, 40]], HILLI = index(HILLS, h => [h[0] - h[2] * 3.4, h[1] - h[3] * 3.4, h[0] + h[2] * 3.4, h[1] + h[3] * 3.4]);
 const bells = (x, y) => { let v = 0; for (const h of at(HILLI, x, y)) v += bump(x, y, h[0], h[1], h[2], h[3]) * h[4]; return v; };
-const QUIET = [[370, 4160, 150, 230], [CAMP.x, CAMP.y, 60, 130], [CITY.x, CITY.y + 40, 640, 760], [HILL.x, HILL.y, 560, 700], ...PARTS.filter(p => p.t === 'ruin' || Math.hypot(p.x - CITY.x, p.y - CITY.y) > 500).map(p => [p.x, p.y, 74, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
-const calm = (x, y) => { let k = Math.min(smooth01(16, 110, lineD(ROAD, x, y)), smooth01(12, 90, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(-20, -120, edge(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); return k; };
+const ISLES = [...ISLE, ...ISLE9], QUIET = [[370, 4160, 150, 230], [CAMP.x, CAMP.y, 60, 130], [CITY.x, CITY.y + 40, 640, 760], [HILL.x, HILL.y, 560, 700], ...PARTS.filter(p => p.t === 'ruin' || Math.hypot(p.x - CITY.x, p.y - CITY.y) > 500).map(p => [p.x, p.y, 74, 130])], QUIETS = index(QUIET, q => [q[0] - q[3], q[1] - q[3], q[0] + q[3], q[1] + q[3]]);
+const calm = (x, y) => { let k = Math.min(smooth01(16, 110, lineD(ROAD, x, y)), smooth01(12, 90, lineD(TRAIL, x, y)), smooth01(10, 80, lineD(CHASM, x, y)), smooth01(-20, -120, edge(x, y))); if (PLACED9 && x < 1900) k = Math.min(k, smooth01(12, 70, lineD(BOARDS, x, y)), smooth01(1, 1.5, groveE(x, y))); for (const q of at(QUIETS, x, y)) k = Math.min(k, smooth01(q[2], q[3], Math.hypot(x - q[0], (y - q[1]) * 1.3))); return k; };
 // boulders on land
-const CRAG = (() => { const r = rng(9292), o = []; for (let t = 0; t < 1500 && o.length < 58; t++) { const x = 100 + r() * 6400, y = 1230 + r() * 3130, w = 18 + r() * r() * 52; if (calm(x, y) < .95 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || bells(x, y) > 6 || ISLE.some(i => Math.hypot(i[0] - x, i[1] - y) < 330) || PARTS.some(p => Math.hypot(p.x - x, p.y - y) < 90 + w) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 40)) continue; o.push([x, y, w, w * (.55 + r() * .25), 16 + w * (.5 + r() * .6)]); } return o.filter(c => tableE(c[0], c[1]) > 1.8); })(), CRAGI = index(CRAG, c => [c[0] - c[2] * 1.4, c[1] - c[3] * 1.4, c[0] + c[2] * 1.4, c[1] + c[3] * 1.4]);
+const CRAG = (() => { const r = rng(9292), o = []; for (let t = 0; t < 1500 && o.length < 58; t++) { const x = 100 + r() * 6400, y = 1230 + r() * 3130, w = 18 + r() * r() * 52; if (calm(x, y) < .95 || lineD(TRAIL, x, y) < w + 30 || lineD(ROAD, x, y) < w + 40 || edge(x, y) > -w - 60 || bells(x, y) > 6 || ISLE.some(i => Math.hypot(i[0] - x, i[1] - y) < 330) || PARTS.some(p => Math.hypot(p.x - x, p.y - y) < 90 + w) || o.some(c => Math.hypot(c[0] - x, c[1] - y) < c[2] + w + 40)) continue; o.push([x, y, w, w * (.55 + r() * .25), 16 + w * (.5 + r() * .6)]); } return o.filter(c => tableE(c[0], c[1]) > 1.8 && groveE(c[0], c[1]) > 1.6 && lakeE(c[0], c[1]) > 1.35 && lineD(BOARDS, c[0], c[1]) > c[2] + 10); })(), CRAGI = index(CRAG, c => [c[0] - c[2] * 1.4, c[1] - c[3] * 1.4, c[0] + c[2] * 1.4, c[1] + c[3] * 1.4]);
+PLACED9 = true; ex.fill(-1); // from here on the later places count as well
 const wet = (x, y) => noise(x * .0052 + 60, y * .0088 + 14) * .72 + noise(x * .02 + 5, y * .032) * .28;
 const DEEP = -70, FAR = 1010;
 function heightAt(x, y) {
   if (y < FAR) { heightAt.m = 1; return DEEP; }
-  const sn = snake(x, y); if (sn < 1) { heightAt.m = 6; return -34 + Math.sqrt(1 - sn * sn) * snake.w * 1.1; }
+  const sn = snake(x, y); if (sn < 1) { const v = -34 + Math.sqrt(1 - sn * sn) * snake.w * 1.1; if (v >= 12 || !(edge(x, y) < 0 && edge.k)) { heightAt.m = 6; return v; } }
   const e = edge(x, y), way = edge.k; let m = 0, h;
   if (e > 0) { for (const d of at(DEBI, x, y)) { const E = Math.hypot((x - d[0]) / d[2], (y - d[1]) / d[3]) + (noise(x * .06, y * .08) - .5) * .5; if (E < 1) { heightAt.m = 7; return d[4] + 5 * Math.sqrt(1 - E); } } heightAt.m = 1; return DEEP; }
   const cm = calm(x, y); h = 12;
   if (way) { for (const p of POOLS) { const E = Math.hypot((x - p[0]) / p[2], (y - p[1]) / p[3]) + (noise(x * .02, y * .03) - .5) * .16; if (E < 1) { heightAt.m = 9; return 6; } if (E < 1.22) { h = 12 + 7 * Math.sin((E - 1) / .22 * Math.PI); m = 14; } } }
   else {
+    if (x < 1960) { // the places of the Stoxels: 19 planks, 20 a lily pad, 22 ice
+      const L = lakeE(x, y), b = lineD(BOARDS, x, y), deck = y > 2900 && least(DECKS, x, y) < 1;
+      if (L < 1.07) { if (b < 0 || deck) { heightAt.m = 19; return 12; } if (least(PADS, x, y) < 1) { heightAt.m = 20; return 10; } if (lineD(TRAIL, x, y) > 2) { heightAt.m = L < 1 ? 9 : 18; return L < 1 ? 5 : 9; } }
+      else if (deck || b < 0 && lineD(CHASM, x, y) < 30) { heightAt.m = 19; return 12; } if (groveE(x, y) + (noise(x * .03, y * .04) - .5) * .12 < .95) { heightAt.m = 22; return 12; }
+    }
     h = 12 + (fbm(x * .0026, y * .0036) * 30 - 8) * cm; const c = corner(x, y);
     // soft steps in the forest and around the city
     if (cm > 0 && (c === 1 || c === 2)) { const k = smooth01(.51, .6, fbm(x * .0022 + 150, y * .0034 + 50)); h += 24 * k * cm; }
     // the marsh: flat, with shallow dark water between the paths
-    if (x < EYE.x) { const mk = smooth01(2820, 2960, y); h = lerp(h, 12, mk); if (y > 2900 && c === 0) { const w = wet(x, y) - (1 - smooth01(.1, .8, cm)) * .5; if (cm < .12) h = 12; else if (w > .52) { h = 5; m = 9; } else if (w > .485) { h = 9; m = 18; } } }
+    if (x < EYE.x) { const mk = smooth01(2820, 2960, y); h = lerp(h, 12, mk); if (y + (noise(x * .016, 9) - .5) * 110 > 2925 && c === 0) { const w = wet(x, y) - (1 - smooth01(.1, .8, cm)) * .5; if (cm < .12) h = 12; else if (w > .52) { h = 5; m = 9; } else if (w > .485) { h = 9; m = 18; } } }
     else h += bells(x, y);
     for (const c of at(CRAGI, x, y)) { const E = Math.hypot((x - c[0]) / c[2], (y - c[1]) / c[3]) + (noise(x * .05, y * .06) - .5) * .4; if (E < 1) { h += c[4] * Math.sqrt(1 - E * E) * (.75 + noise(x * .06 + 5, y * .08) * .5); m = 2; } }
     const cd = lineD(CHASM, x, y); if (cd < 14) { const q = cd + (noise(x * .045, y * .06) - .5) * 24; if (q < 0) { heightAt.m = 1; return DEEP; } }
@@ -142,6 +160,8 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (m === 2) { const c = corner(x, y); if (c === 1 && li > .72 && !face) return pick(K.snow, .5 + (li - .72) * 1.2 + (noise(x * .2, row * .2) - .5) * .2); return pick(c === 0 ? K.mud : c === 3 ? K.clay : K.rock, .5 + (li - .66) + (noise(x * .2, row * .2) - .5) * .26 + (noise(x * .05, row * .16) - .5) * .2); }
   const e = edge(x, y), way = edge.k, n = fbm(x * .02, y * .03), fine = (noise(x * .35, y * .5) - .5) * .13; s = .56 + (li - .72) * .85 + (n - .5) * .45 + fine;
   if (!face && m === 0) { const E = tableE(x, y); if (E < 1.09) return paintTable(x, y, E, fine, pick); }
+  if (m === 19) return planks(x, y, up, h, face, fine, pick, light); if (m === 20) { let p = PADS[0], b = 9; for (const q of PADS) { const E = oval(q, x, y); if (E < b) { b = E; p = q; } } const a = Math.atan2((y - p[1]) / p[3], (x - p[0]) / p[2]); return pick(K.leaf, (b > .86 ? .86 : .56 - b * .16) + fine * 1.4 + (Math.abs(((a / TAU * 11 + 11) % 1) - .5) < .05 + (1 - b) * .1 ? .16 : 0) - Y9(x, y, p) * .1); }
+  if (m === 22) { const d = lineD(RIFTL, x, y), E = groveE(x, y); if (d < 0) return K.snow[5]; return pick(ICE, .44 + (noise(x * .014, y * .04) - .5) * .5 + (noise(x * .09, y * .2) - .5) * .12 + (d < 1.6 ? -.12 : 0) + smooth01(.74, .95, E) * .5 + (Math.abs(((x + y * 2.2) % 130 + 130) % 130 - 20) < 7 ? .1 : 0)); }
   if (m === 14) return pick(K.road, .62 + (li - .72) + fine * 2 - (plates(x, y * 1.4, 18) < 1.4 ? .28 : 0));
   if (way) {
     // stones of the floating paths, lighter towards the light in the middle
@@ -155,7 +175,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   // Sim-City: straight paving with glowing lines of code
   const city = Math.hypot((x - CITY.x) / 640, (y - 2010) / 440) + (noise(x * .02, y * .03) - .5) * .4; if (city < 1 && c === 2) { const u = ((x % 26) + 26) % 26, v = ((y % 17) + 17) % 17, a = Math.floor(x / 26), b = Math.floor(y / 17); if (chalkAt(x, y)) return light(K.teal, 3); if (u < 1 || v < 1) { if (v < 1 && ih(b, 4) > .8 && ih(Math.floor(x / 60), b) > .35 || u < 1 && ih(a, 9) > .84 && ih(Math.floor(y / 50), a) > .35) return light(K.teal, 2, 2); return K.slate[1]; } if (ih(a, b) > .06 + smooth01(.7, 1, city) * .7) return pick(K.slate, .5 + (ih(a, b + 7) - .5) * .22 + fine + (li - .72) * .6); }
   if (lineD(ROAD, x, y) + wear < 0) { const p = plates(x, y * 1.5, 17); return pick(K.brick, p < 1.3 ? .22 : .58 + (plates.id - .5) * .28 + fine); }
-  if (lineD(TRAIL, x, y) + wear * .5 < 0) return c === 0 && lineD(TRAIL, x, y) > -26 ? (((x + Math.floor(y / 40) * 7) % 9 + 9) % 9 < 1 && ih(x >> 6, y >> 6) > .3 ? K.dead[1] : pick(K.trail, .4 + fine + (n - .5) * .4)) : pick(c === 1 ? K.tan : K.trail, (c === 1 ? .82 : .55) + (li - .72) * .8 + (n - .5) * .4 + fine);
+  const tr = Math.min(lineD(TRAIL, x, y), lineD(BOARDS, x, y)); if (tr + wear * .5 < 0) return c === 0 && tr > -26 ? (((x + Math.floor(y / 40) * 7) % 9 + 9) % 9 < 1 && ih(x >> 6, y >> 6) > .3 ? K.dead[1] : pick(K.trail, .4 + fine + (n - .5) * .4)) : pick(c === 1 ? K.tan : K.trail, (c === 1 ? .82 : .55) + (li - .72) * .8 + (n - .5) * .4 + fine);
   if (chalkAt(x, y)) return c === 1 ? K.snow[0] : G[c === 3 ? 6 : 1];
   if (m === 18) return pick(K.mud, .28 + fine * 2);
   if (c === 3) { // lines of the normal curve, drawn on the big hill
@@ -164,6 +184,13 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (c === 1) { const d = noise(x * .012 + 80, y * .017); if (d + (noise(x * .07, y * .09) - .5) * .16 + (bay(x, y) - .5) * .06 > .72 && slope < 4) return pick(K.ash, s + .1 + (pl < 1.2 ? -.25 : 0)); return pick(K.snow, s + .06 + (noise(x * .05, y * .13) - .5) * .16); }
   if (c === 0) { const b = noise(x * .4, y * .2); return pick(noise(x * .009, y * .013 + 7) + (noise(x * .06, y * .08) - .5) * .2 + (bay(x, y) - .5) * .12 > .5 ? K.mud : K.clay, s - .16 + (b - .5) * .3); }
   if (pl < 1.1 && slope < 4) return pick(G, s - .3); return pick(noise(x * .008, y * .011) + (noise(x * .06, y * .08) - .5) * .16 + (bay(x, y) - .5) * .12 > .58 ? K.ash : G, s - .06 + (id - .5) * .1);
+}
+const Y9 = (x, y, p) => (y - p[1]) / p[3];
+// boards lie across the way they belong to; on a deck they lie side by side. The deck of the Stoxel that never keeps still has glowing circles
+function planks(x, y, up, h, face, fine, pick, light) {
+  if (face && up < h - 1) return pick(C.wood, .14 + fine); const d = lineD(BOARDS, x, y), deck = least(DECKS, x, y), gx = Math.abs(lineD(BOARDS, x + 3, y) - lineD(BOARDS, x - 3, y)), gy = Math.abs(lineD(BOARDS, x, y + 3) - lineD(BOARDS, x, y - 3)), along = deck < 1 || gx < gy, u = along ? x : y, n = along ? 9 : 7, k = Math.floor(u / n);
+  if (deck < 1) { const E = oval(DECKS[2], x, y); if (E < 1 && (Math.abs(E - .9) < .022 || Math.abs(E - .5) < .03) && ih(x >> 2, y >> 2) > .25) return light(K.gold, E > .7 ? 1 : 0, 2); if (deck > .93) return pick(C.wood, .36 + fine); } else if (d > -3) return pick(C.wood, .3 + fine);
+  return ((u % n) + n) % n < 1 ? C.wood[0] : pick(C.wood, .58 + (ih(k, 77) - .5) * .3 + fine * 1.6 + (noise(along ? x * .5 : x * .05, along ? y * .05 : y * .5) - .5) * .2);
 }
 // walls and roofs; up and h count from the foot of the building
 function paintBuilt(x, y, row, face, up, h, li, pick, light) {
@@ -190,7 +217,7 @@ function paintBuilt(x, y, row, face, up, h, li, pick, light) {
 function tallest(X0, R0) { return R0 < 700 ? 400 : X0 > 4900 && R0 < 2300 ? 370 : X0 > 4700 && R0 > 2700 && R0 < 4300 ? 240 : 110; }
 const MOVES = new Set([9]); // water
 // ---------------------------------------------------------------- where you can walk
-const CLIMB = [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0];
+const CLIMB = [0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0]; // the serpent (6) lets you walk over its back
 function solid(x, y) {
   if (x < 18 || x > WW - 18 || y < 1062 || y > WH - 40) return true; const h = yOf(x, y), m = heightAt.m; if (CLIMB[m]) return true;
   for (const [a, b] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const q = yOf(x + a, y + b); if (Math.abs(q - h) > 6) return true; } return false;
