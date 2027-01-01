@@ -31,7 +31,7 @@ const photo = String.raw`
 async function marks9() {
   if (typeof ZT !== 'undefined') for (const z of ZT) ready(z); const l = [], add = (k, x, y, o, Y = y) => l.push({ k, x: Math.round(x), y: Math.round(y), r: Math.round(Y - yOf(x, Y)), w: typeof ZT === 'undefined' ? -1 : owner(Math.round(x), Math.round(y)), ...o });
   for (const p of PLACES) add('place', p[1], p[2], { t: p[0], to: [Math.round(p[4]), Math.round(p[5])] }); for (const [t, x, y] of stones) add('stone', x, y, { t }); for (const g of GATES) add('gate', g.x, g.y, { t: g.page, to: g.arrive.map(Math.round) });
-  for (const A of AREAS) add('area', A.x, A.y, { t: nameOf(A), boss: A.boss, ...(A.guard && { guard: A.guard }), ...(A.task && { task: A.task }), to: A.visit.map(Math.round) }, A.y + (A.guard ? A.sign || 90 : 0));
+  for (const A of AREAS) add('area', A.x, A.y, { t: nameOf(A), boss: A.boss, ...(A.guard && { guard: A.guard }), ...(A.frees && { frees: A.frees }), ...(A.task && { task: A.task }), to: A.visit.map(Math.round) }, A.y + (A.guard ? A.sign || 90 : 0));
   for (const R of RELAYS) add('relay', R.x, R.y, { t: R.id, to: [R.x, R.y + 74] });
   await send9('marks', JSON.stringify({ page: { x: -MX, w: WW + 2 * MX, h: WH }, ids: typeof ZT === 'undefined' ? [] : ZT.map(z => z.id), marks: l })); send9('done', 'x');
 }

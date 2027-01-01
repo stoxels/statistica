@@ -74,7 +74,7 @@
       f.m.hp = Math.min(D9.water, f.m.hp + D9.back); if (f.hearts < D9.hearts) { f.hearts = Math.min(D9.hearts, f.hearts + 3); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } A.rings.push({ x: A.x, y: A.y, t: 0, l: 1.4, r: 230, c: CLEAN9 });
       if (n < WAVES.length - 1) { GUARD9.tell(f, 'Wave ' + (n + 1) + ' is over. The spring washes out some of the violet', D9.pause); yield* wait(D9.pause); }
     }
-    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink'; A.msgT = T + 8; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink. East of here, in the Regression Rift, Stoxel 11 wakes up!'; A.msgT = T + 10; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
   };
   // afterwards healthy animals stand around the water: name, angle, distance, size
   const GUESTS = [['elephant', -2.5, 1.36, 1.4], ['elephant', -2.05, 1.42, .95], ['giraffe', -.95, 1.42, 1.25], ['ostrich', -.35, 1.3, 1.1], ['ostrich', -.12, 1.42, 1], ['bison', 2.75, 1.36, 1.1], ['giraffe', .55, 1.42, 1.1]];
@@ -99,7 +99,7 @@
       if (m.gulp >= 2) m.angry = 1; else if (!m.busy) { const p = ahead(m, aim(hero, m), 20); if (open9(p.x, p.y)) { m.x = p.x; m.y = p.y; } m.hold = Math.max(m.hold, .4); } return true;
     },
     idle(A, dt) { for (let i = A.rings.length; i--;) if ((A.rings[i].t += dt) > A.rings[i].l) A.rings.splice(i, 1); if (fight?.A !== A) paintBar(false); if (A.over && !A.foes.length) { A.foes = guests(A); water(0, true); cellKey = ''; } if (A.over) for (const m of A.foes) m.a += Math.sin(T * .4 + m.ph * 2) * dt * .04; },
-    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; return ''; },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; return A.over ? GUARD9.sayAfter(A) : ''; },
     floor(A) { for (const o of A.rings) { const k = o.t / o.l, r = o.r * Math.sqrt(k); ground(o.x - r, o.y - r / SQ, o.x + r, o.y + r / SQ, (X, Y, q) => { const d = Math.hypot(X - o.x, (Y - o.y) * SQ); if (d < r && d > r - 3.5) glowing(q, o.c[3], 230 * (1 - k) | 0, 1); }); } },
     draw(A, live) {
       const f = fight?.A === A ? fight : null; if (!f) return;
@@ -110,6 +110,6 @@
         if (!m.well && Math.random() < .16) parts.push({ x: m.x + (Math.random() - .5) * 18 * m.size, y: m.y, z: 6 + (m.up || 0) + Math.random() * 22 * m.size, vx: 0, vy: 0, vz: 14, t: 0, l: .55, c: f.hurry > 0 && m.name !== 'giraffe' ? GOLD9 : VIO.slice(1) });
       }
     },
-    lights(A) { const l = [], z = yOf(A.x, A.y); if (A.over) l.push([A.x, A.y, 30 + z, 210, .06, .22, .22]); if (fight?.A === A) for (const m of A.foes) if (!m.well) l.push([m.x, m.y, 14 + yOf(m.x, m.y), 54, .26, .1, .46]); return l; },
+    lights(A) { const l = [], z = yOf(A.x, A.y); if (A.over) l.push([A.x, A.y, 30 + z, 210, .06, .22, .22], ...GUARD9.stoneLight(A)); if (fight?.A === A) for (const m of A.foes) if (!m.well) l.push([m.x, m.y, 14 + yOf(m.x, m.y), 54, .26, .1, .46]); return l; },
   } });
 }

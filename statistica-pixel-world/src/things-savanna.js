@@ -27,11 +27,11 @@ const number = (t, c) => { const w = t.length * 8 + 2, g = { w, h: 14, ax: w >> 
 // ---------------------------------------------------------------- animals, monsters, bosses, plants
 // The Colossus and The Warden are the two trial bosses of this world in the game
 // bosses do not wander: each gets an area of its own (areas.js, fights.js). Its fight and the sleeping Ember itself are in fights-ember.js; bare: nothing grows this far around it; sign: how far south of it the map shows it
-const AREAS = [{ boss: 'boss_ember0', play: 'ember', guard: '3', bare: 1.5, sign: -90, ...EMBER9, visit: [1900, 4205] },
+const AREAS = [{ boss: 'boss_ember0', play: 'ember', guard: '2', bare: 1.5, sign: -90, ...EMBER9, visit: [1900, 4205] },
   // the guardian of the Ascension Trial, beside the whirl (fights-wormhole.js). bed: where it sleeps; eye: middle of the whirl, measured from the middle of the area
   { boss: 'boss_wormhole0', play: 'wormhole', guard: 'A', sign: 20, ...WORM9, bed: [70, 8], eye: [MAEL.x - WORM9.x, MAEL.y - WORM9.y, MAEL.a, MAEL.b], visit: [2955, 3150] },
-  // the event at the waterhole (fights-drought.js); pa, pb: half width and depth of the water itself
-  { boss: 'drought_savanna0', play: 'drought', name: 'The Dry Season', task: ', an event: keep the last clean water clean', x: POOL.x, y: POOL.y, a: 500, b: 330, pa: POOL.a, pb: POOL.b, visit: [5650, 2566] }];
+  // the event at the waterhole (fights-drought.js); pa, pb: half width and depth of the water itself; frees: the Stoxel in the neighbouring world that wakes up afterwards
+  { boss: 'drought_savanna0', play: 'drought', frees: ['rift', '11'], name: 'The Dry Season', task: ', an event: keep the last clean water clean', x: POOL.x, y: POOL.y, a: 500, b: 330, pa: POOL.a, pb: POOL.b, visit: [5650, 2566] }];
 const CHAR9 = R('#0c0a0e #17131a #252028 #37303a #4c434c');
 // The Ember asleep: burnt down and sunk into its own ash up to the chest, arms on the ground, head on the chest, eyes shut. Its parts come from the gallery, in this order: legs 0-11, body, arms, crystals up to 34, head 35-42, eyes and brows 43-46, smoke
 function dozing9(ph) {
@@ -232,7 +232,7 @@ function furnish() {
   if (NORTH) { sign(1660, 2240, 'North: around the monoliths to The Nexus'); sign(3560, 1470, 'North: through The Monolith Field to The Nexus'); sign(5560, 2050, 'North: The Nexus'); }
   sign(6330, 2540, 'East: Least Squares Lake, in Regression Rift'); sign(6480, 3900, 'North-east: Regression Rift. Mind the slope'); sign(760, 3560, 'West: Probability Peaks'); sign(560, 2620, 'West: over the high plateau to Probability Peaks'); sign(2600, 3112, 'The Outlier\'s Eye. The floating path winds down into world 4: The Vortex of Possibilities. Even the river has given in'); sign(6240, 4290, 'The cave leads back to world 2: Distribution Den'); sign(5740, 3560, 'North: The Sampling Station. West: Normal Distribution Bluffs. North-west: Frequency Town'); sign(4650, 2700, 'North: The Bimodal Assembly. South: Frequency Town, where everything is counted'); sign(5060, 2160, 'The Bimodal Assembly. Please keep to one side'); sign(4060, 1810, 'North-west: The Monolith Field'); sign(1680, 2330, "North: The Monolith Field. West: The Central Limit Post. South: The Outlier's Eye"); sign(3260, 3060, "West: The Outlier's Eye. Not a typical place"); sign(3040, 4140, 'East: Normal Distribution Bluffs'); sign(5700, 2584, 'The Waterhole, the last clean water of the savanna. In the dry season they all come at once. Step up to the water if you want to defend it');
   burnt9(); scenes9(); for (let i = 0; i < 4; i++) SPR['curl' + i] = snug(sprite(230, 200, 115, 140, curled9(i / 4 * TAU), { yaw: .35, pitch: .42, zoom: 2.2 }));
-  placeStoxels({ by: { 3: 'boss_ember0', A: 'boss_wormhole0' }, cover: K.ash.slice(2, 6), asleep: { 3: 'Stoxel 3 is grey and covered in ash. It will not wake up as long as the guardian sleeps in front of it', A: 'The Ascension Trial is grey and its star has gone out. It will not wake up as long as The Wormhole sleeps beside it' } });
+  placeStoxels({ by: { 2: 'boss_ember0', A: 'boss_wormhole0' }, cover: K.ash.slice(2, 6), asleep: { 2: 'Stoxel 2 is grey and covered in ash. It will not wake up as long as the guardian sleeps in front of it', A: 'The Ascension Trial is grey and its star has gone out. It will not wake up as long as The Wormhole sleeps beside it' } });
 }
 // ---------------------------------------------------------------- light, storm sky and moving extras
 const TIME = {
