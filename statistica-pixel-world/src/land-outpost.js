@@ -65,7 +65,9 @@ const RIFT9 = 3 * WW,  INNER = 5632, HOMES = [{ id: 'bake', h: 3, w: 200, d: 190
   // the cave in the summit of the Bell Curve Massif, also in the Peaks
   { id: 'apex', w: 290, d: 270, cave: 1, name: 'The Cave in the Summit', at: [WW + 4300, 1216] },
   // the OLS Observatory in the Regression Rift, where Trix grew up: the hall under the dome and three houses next to it
-  { id: 'dome5', w: 270, d: 230, name: 'The OLS Observatory', at: [RIFT9 + 4640, 2120] }, { id: 'gauges', w: 225, d: 190, name: 'The Hall of Gauges', at: [RIFT9 + 4436, 2070] }, { id: 'trix', w: 215, d: 195, name: "Trix's Room", at: [RIFT9 + 4884, 2042] }, { id: 'logs', w: 205, d: 185, name: 'The Logbook Room', at: [RIFT9 + 4990, 1914] }].map((r, i) => ({ ...r, n: i, inside: 1, cx: 512 + i % 4 * 1024, y0: 6656 + (i >> 2) * 1024 }));
+  { id: 'dome5', w: 270, d: 230, name: 'The OLS Observatory', at: [RIFT9 + 4640, 2120] }, { id: 'gauges', w: 225, d: 190, name: 'The Hall of Gauges', at: [RIFT9 + 4436, 2070] }, { id: 'trix', w: 215, d: 195, name: "Trix's Room", at: [RIFT9 + 4884, 2042] }, { id: 'logs', w: 205, d: 185, name: 'The Logbook Room', at: [RIFT9 + 4990, 1914] },
+  // the home of Syla in the Normal Grove, in Frequency Forest (one row of worlds further north, hence the minus)
+  { id: 'grove', w: 268, d: 220, name: "Syla's Home", at: [RIFT9 + 1520, 4026 - 3840] }].map((r, i) => ({ ...r, n: i, inside: 1, cx: 512 + i % 4 * 1024, y0: 6656 + (i >> 2) * 1024 }));
 { const [B, F, T, W, G, L, I, Z, Q] = HOMES, f = (r, t, X, Y, w, d, h, o) => FURN.push({ t, x: r.cx + X, y: r.y0 + Y, w, d, h, id: FURN.length, f: GY[0], ...o }), dine = (r, X, Y, w) => { f(r, 'board', X, Y, w, 14, 17); for (const q of [-29, 29]) f(r, 'bench', X, Y + q, w - 8, 5, 8); };
   f(B, 'counter', 72, 72, 92, 13, 21, { ware: 'bread' }); f(B, 'counter', -112, 104, 50, 15, 19, { ware: 'dough' });
   f(F, 'counter', 104, 62, 72, 13, 20, { ware: 'tools' });
@@ -78,6 +80,7 @@ const RIFT9 = 3 * WW,  INNER = 5632, HOMES = [{ id: 'bake', h: 3, w: 200, d: 190
   f(I, 'counter', -138, 66, 112, 13, 22, { ware: 'mugs' }); dine(I, -146, 166, 84); dine(I, 146, 166, 84); { const [D5, G5, X5, N5] = HOMES.slice(10); f(D5, 'stage', 20, 98, 66, 38, 6); f(D5, 'desk', -186, 120, 46, 15, 19); f(D5, 'shelf', 232, 70, 26, 10, 60); f(D5, 'desk', 176, 168, 44, 14, 19);
     f(G5, 'desk', -128, 112, 46, 15, 19); f(G5, 'bench', 120, 128, 40, 6, 9); f(X5, 'desk', 92, 60, 84, 14, 20); f(X5, 'bed', -166, 62, 22, 36, 14, { k: 4 }); f(X5, 'shelf', 188, 104, 20, 9, 52);
     f(N5, 'desk', 6, 100, 64, 17, 19); f(N5, 'shelf', -170, 74, 26, 9, 56); f(N5, 'shelf', -170, 128, 26, 9, 56); }
+  { const S6 = HOMES[14]; f(S6, 'desk', -166, 92, 56, 17, 19); f(S6, 'board', 176, 142, 42, 15, 17); f(S6, 'bed', -236, 168, 21, 36, 14, { k: 3 }); f(S6, 'bench', 176, 172, 34, 5, 8); }
   for (const r of HOMES) r.furn = FURN.filter(p => p.y > INNER && Math.abs(p.x - r.cx) < 500 && Math.abs(p.y - r.y0 - 100) < 400); }
 const homeAt = (x, y) => { const c = Math.floor(x / 1024), r = Math.floor((y - 6144) / 1024); return c < 0 || c > 3 || r < 0 ? undefined : HOMES[r * 4 + c]; };
 // 1 dark, 4 wall, 5 floor (and 3 furniture); the door is a gap in the front, where the floor goes on a little
@@ -361,11 +364,12 @@ function backWall(r, X, x, up, row, pick, light, fine) {
 const CRUST = R('#6a3818 #96561f #c08034 #e0ac5c #f4d694'), DOUGH = R('#b8a688 #d8c8a8 #efe4cc #fbf6e8'), CLAY9 = K.stucco.map((v, i) => mixc(v, K.lamp[0], .34)), GLASS = [K.lamp, K.teal.slice(1), K.vio.slice(1), K.leaf.slice(1).map(v => mixc(v, K.lamp[2], .35)), K.red.slice(1), K.blue];
 const loaf = (u, v, k) => { const w = k > .6 ? 5.6 : 4.2, h = k > .6 ? 3.4 : 4, e = Math.hypot(u / w, (v - h) / h); return e < 1 ? CRUST[v > h && Math.abs(mod(u + v * .6 + 30, 3.6) - 1.8) < .5 ? 4 : clamp(Math.floor(1.2 + v / h * 1.6 - (u > 0 ? .5 : 0)), 1, 3)] : 0; };
 function homeWall(r, X, x, up, { win, lan, tor, pic, shelfAt, hearth, beam, pick, light, fine, br, a }) {
-  const id = r.id; let c = 0; if (a > r.w - 7) return beam(.44); if (r.n > 9) return vorsWall(r, X, x, up, { lan, pic, shelfAt, beam, pick, light, fine, br, a });
+  const id = r.id; let c = 0; if (a > r.w - 7) return beam(.44); if (r.n > 9 && id !== 'grove') return vorsWall(r, X, x, up, { lan, pic, shelfAt, beam, pick, light, fine, br, a });
   // a wall shelf: middle, half width, lowest board, boards, distance, width of one thing, what stands on it
   const rack = (cx, hw, lo, n, st, cw, fn) => { const d = X - cx, U = up - lo; if (Math.abs(d) > hw || U < 0 || U > n * st + 3) return 0; const v = mod(U, st); if (Math.abs(d) > hw - 2.5 || v < 3) return beam(.78); const i = Math.floor((d + hw) / cw), q = Math.floor(U / st); return fn(mod(d + hw, cw) - cw / 2, v - 3, ih(i + cx + 700, q + r.n * 7 + 3), i) || beam(.24); };
   const jar = (R9, t = 11) => (u, v, k) => { const top = t * (.55 + k * .45), w = v < top - 3 ? 3.4 : 1.7; return k > .1 && Math.abs(u) < w && v < top ? v > top - 1.6 ? K.plank[4] : u < -1.8 ? K.stucco[5] : R9[k * 41 % R9.length | 0] : 0; };
   const bunch = (cx, U, C) => { const d = X - cx, v = U - up; if (v < -8 || v > 17 || Math.abs(d) > 7) return 0; if (v < 0) return Math.abs(d) < .7 ? K.paper[2] : 0; const w = 1.4 + v * .34; return Math.abs(d) < w && noise(x * .7, up * .5) > .3 ? v < 3 ? K.paper[1] : C[clamp(Math.floor(noise(x * .5, up * .4) * C.length * 1.1), 0, C.length - 1)] : 0; };
+  if (id === 'grove') return groveWall(X, x, up, { win, lan, pic, hearth, rack, jar, bunch, beam, pick, light, fine, br, a });
   if (id === 'cellar') {
     // fifteen niches under five arches: fourteen candles that went out, and one that still burns
     const q = Math.round(X / 90) * 90, d = Math.abs(X - q); if (Math.abs(q) < 200) { const i = clamp(Math.floor((X - q + 39) / 26), 0, 2), n = (q / 90 + 2) * 3 + i, u = X - q - (i - 1) * 26, last = n === 14;
@@ -424,6 +428,29 @@ function homeWall(r, X, x, up, { win, lan, tor, pic, shelfAt, hearth, beam, pick
   { const d = X - 38, v = up - 62; if (Math.abs(d) < 46 && Math.abs(v) < 25) { if (Math.abs(d) > 43 || Math.abs(v) > 22) return beam(.8); const l = lantern(d * .55, v * .55); if (l === 1) return light(K.lamp, 3); if (l) return l; return Math.hypot(d, v) < 19 + noise(d * .2, v * .2) * 4 ? light(K.lamp, 0, 4) : pick(K.night, .5 + fine); } }
   if (c = win(230, 18, 38, 90, K.night, 3)) return c; if (c = lan(-18, 72) || lan(94, 72) || lan(200, 72)) return c; if (Math.hypot(X - 150, (up - 82) * 1.2) < 13) return Math.hypot(X - 150, (up - 82) * 1.2) > 10.6 ? K.gold[0] : pick(K.banner, .6);
   return up < 34 ? beam(.5 + (mod(X, 18) < 1 ? -.24 : 0)) : a % 128 < 7 ? beam(.5) : pick(K.stucco, .54 + br * .5 + fine);
+}
+// ---------------------------------------------------------------- Syla's home from inside
+// a sheet of paper with a drawing: 0 a leaf, 1 a beetle, 2 a flower with its root, 3 a feather, 4 a mushroom
+const sheet6 = (u, v, w, h, k, s) => { if (Math.abs(u) > w || Math.abs(v) > h) return 0; if (Math.abs(u) > w - 1 || Math.abs(v) > h - 1) return K.paper[1]; if (Math.hypot(u, v - h + 2.4) < 1.2) return K.red[2]; const y = v + 1, q = h - 5, G = [K.leaf[3], K.leaf[2], K.brown[2]], a = Math.abs(u);
+  if (k === 0) { const e = (y + q * .2) / q, g = Math.sqrt(Math.max(0, 1 - e * e)) * w * .46; if (a < .6 && y > -q) return K.brown[1]; if (a < g) return (u * .8 + y * 1 + 60) % 4 < 1 ? G[1] : G[0]; }
+  else if (k === 1) { const e = Math.hypot(u / (w * .36), (y + 1) / (q * .62)); if (e < 1) return a < .6 ? K.hole[1] : [K.purple[2], K.teal[1], K.red[2]][s % 3]; if (Math.hypot(u / (w * .2), (y - q * .7) / (q * .22)) < 1 || a < w * .74 && a > w * .3 && Math.abs(mod(y + 40, q * .5) - 1 - a * .12) < .8 && Math.abs(y) < q * .7) return K.hole[1]; }
+  else if (k === 2) { const d = Math.hypot(u, y - q * .5); if (d < 2) return K.gold[1]; if (d < w * .42 && Math.cos(Math.atan2(y - q * .5, u) * 6) > -.2) return [K.red[3], K.purple[3], K.blue[1]][s % 3]; if (a < .7 && y < q * .5 && y > -q * .5) return G[0]; if (y < -q * .4 && y > -q && Math.abs(a - (-q * .4 - y) * .6) < .8) return K.brown[1]; if (Math.abs(y + 1 - a * .5) < 1 && a < w * .5) return G[0]; }
+  else if (k === 3) { const m = u - y * .35; if (Math.abs(m) < .6 && Math.abs(y) < q) return K.brown[1]; if (Math.abs(m) < (1 - ((y - q * .2) / q) ** 2) * w * .3 && y > -q * .5) return (m + y + 60) % 3 < 1 ? K.brown[2] : K.brown[4]; }
+  else { if (a < 1.6 && y < 1 && y > -q * .8) return K.brown[4]; if (Math.hypot(u / (w * .5), (y - 1) / (q * .6)) < 1 && y > 1) return ih(u + 40 >> 1, y + 40 >> 1) > .8 ? K.paper[4] : K.blue[1]; }
+  return noise(u * .3 + s, v * .4) > .7 ? K.paper[3] : K.paper[4]; };
+const WALL6 = [[-236, 82, 11, 14, 0], [-212, 86, 10, 11, 1], [-186, 80, 14, 16, 2], [-158, 87, 11, 11, 3], [-134, 82, 11, 15, 4], [-110, 86, 10, 11, 1], [-240, 48, 9, 13, 3], [-112, 54, 11, 14, 2], [-130, 24, 9, 10, 0], [-242, 20, 9, 11, 4], [-218, 24, 11, 9, 1], [-106, 24, 10, 11, 1]];
+function groveWall(X, x, up, { win, lan, pic, hearth, rack, jar, bunch, beam, pick, light, fine, br, a }) {
+  let c = 0; const ivy = (cx, w, lo, hi, s) => { const d = X - cx, n = noise(x * .15 + s, up * .13); return up > lo && up < hi && Math.abs(d) < w * (.4 + n) && n > .46 ? K.leaf[1 + (noise(x * .5, up * .5 + s) * 3.4 | 0)] : 0; };
+  // on the left the wall of papers: plants, beetles, feathers, and the map of the forest; then two shelves full of jars
+  if (X < -92) { if (c = pic(-174, 47, 40, 15, 1, 5)) return c; if (Math.abs(X + 174) < 42 && Math.abs(up - 47) < 17) return K.paper[1]; for (const [i, [cx, cy, w, h, k]] of WALL6.entries()) if (c = sheet6(X - cx, up - cy, w, h, k, i)) return c; }
+  if (c = rack(-42, 46, 30, 3, 20, 11, (u, v, k, i) => k < .16 ? 0 : jar([K.leaf[4], K.leaf[3], K.purple[3], K.gold[1], K.teal[2], K.blue[1]], 14)(u, v, k))) return c; if (c = lan(-84, 66)) return c;
+  // on the right a wall of field stones: the big window, where the same pines are counted every day, and the fire
+  if (X > 14) {
+    const w6 = (cx, hw) => { const d = X - cx; if (Math.abs(d) < hw && up > 34 && up < 90) { if (Math.abs(d) < 1.2 || Math.abs(up - 64) < 1.2) return beam(.7); const p = Math.abs(mod(X + 3, 13) - 6.5), t = 34 + (1 - p / 6.5) * (30 + ih(Math.floor((X + 3) / 13), 4) * 14); return light(up < t ? K.leaf : K.lamp, up < t ? 1 + (up < 44 ? 1 : 0) : up < 60 ? 3 : 2, 1); } return Math.abs(d) < hw + 5 && up > 29 && up < 95 ? beam(up < 34 ? .86 : .62) : 0; };
+    if (c = w6(98, 36)) return c; if (c = ivy(20, 15, 0, 110, 3) || ivy(146, 8, 40, 110, 9)) return c; for (const [i, q] of [[0, 160], [1, 174], [2, 252]]) if (c = bunch(q, 92 - i * 3, [K.leaf, K.purple.concat(K.vio[2]), [K.leaf[3], K.gold[0], K.gold[1]]][i])) return c; if (c = hearth(212)) return c; if (Math.abs(X - 212) < 46 && up > 58 && up < 70) { const u = mod(X - 166, 15) - 7.5; if (Math.abs(u) < 3.4 && up < 62 + ih(Math.floor((X - 166) / 15), 3) * 8) return [K.red[2], K.gold[0], K.leaf[3], K.stucco[4]][Math.floor((X - 166) / 15) & 3]; }
+    return noise(x * .05, up * .07) > .66 ? pick(K.leaf, .4 + fine) : pick(K.brick, .56 + masonry(x, up, 21, 13) + fine);
+  }
+  if (X > 4) return beam(.42); return up > 100 ? beam(.4) : up < 26 ? beam(.5 + (mod(X, 15) < 1 ? -.22 : 0)) : pick(K.brown, .5 + (mod(up, 13) < 1.2 ? -.2 : (ih(Math.floor(up / 13), Math.floor((X + 600) / 70)) - .5) * .12) + fine);
 }
 // ---------------------------------------------------------------- the observatory of the Vors from inside
 const SIGNS5 = { V: [17, 17, 17, 10, 4], O: [14, 17, 17, 17, 14], R: [30, 17, 30, 18, 17], S: [15, 16, 14, 1, 30] };
@@ -485,6 +512,8 @@ function homePaint(x, y, row, face, pick, light, fine) {
   if (id === 'cellar') { const Q = Y - 126, d = Math.hypot(X, Q * 1.45), an = mod(Math.atan2(Q * 1.45, X) - Math.PI / 2, TAU) / TAU * 15, i = Math.round(an) % 15, off = Math.abs(an - Math.round(an)) / 15 * TAU * d; if (Math.abs(d - 104) < 2 || Math.abs(d - 58) < 1.4) return light(K.vio, 2, 2); if (d > 62 && d < 100 && off < 5) return !i ? light(K.gold, 1, 2) : off < 3.4 ? pick(K.brick, .26 + fine) : K.brick[1]; return mixc(slab(K.brick, .5, 36, 25), K.vio[1], d < 170 ? .22 * (1 - d / 170) : 0); }
   // the observatory: a compass under the dome, dust that came in through the roof, and the light that falls through the hole
   if (id === 'dome5') { const d = Math.hypot(X - 20, (Y - 150) * 1.4); if (d < 92) return Math.abs(d - 88) < 2.4 || Math.abs(d - 74) < 1 ? pick(K.gold, .3) : star(X - 20, (Y - 150) * 1.4, 70) ? pick(K.cream, .5) : pick(K.slate, .44 + fine); return slab(K.brick, .5, 44, 28); }
+  // Syla's place on the floor: a plaited rug, full of papers on which something is written and crossed out
+  if (id === 'grove') { for (let i = 0; i < 9; i++) { const u = X + 52 - (ih(i, 3) - .5) * 104, v = (Y - 146 - (ih(i, 5) - .5) * 56) * 1.3, g = (ih(i, 7) - .5) * 1.6, p = u * Math.cos(g) + v * Math.sin(g), q = v * Math.cos(g) - u * Math.sin(g); if (Math.abs(p) < 9 && Math.abs(q) < 7) return Math.abs(p) > 8 || Math.abs(q) > 6 ? K.paper[1] : i % 3 === 0 ? Math.abs(q + Math.sin(p * .6) * 2) < .9 ? K.red[3] : K.paper[4] : mod(q + 20, 3) < 1 && Math.abs(p) < 6.4 ? K.paper[1] : K.paper[4]; } return plait(-52, 146, 78, [K.leaf, K.paper, K.brown, K.gold.slice(0, 1).concat(K.lamp[1])]) || planks(K.plank, .6); }
   if (id === 'gauges') return rug(0, 118, 46, 46, K.red, .44) || slab(K.slate, .46, 34, 22);
   if (id === 'logs') { const s = noise(x * .05, y * .07) + Math.exp(-(((X - 142) / 70) ** 2)) * .3 > .84 ? .2 : 0; return s ? pick(K.brown, .7 + n + fine) : planks(K.plank, .46); }
   if (id === 'trix') { const d = Math.hypot(X + 52, (Y - 124) * 1.5), c = plait(70, 130, 46, [K.purple, K.paper, K.purple, K.gold.slice(0, 1).concat(K.lamp[2])]) || planks(K.plank, .52); return d < 66 ? mixc(c, K.sky[2], d < 50 + noise(x * .1, y * .1) * 16 ? .34 : .16) : c; }
