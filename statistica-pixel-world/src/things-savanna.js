@@ -31,7 +31,7 @@ const AREAS = [{ boss: 'boss_ember0', play: 'ember', guard: '2', bare: 1.5, sign
   // the guardian of the Ascension Trial, beside the whirl (fights-wormhole.js). bed: where it sleeps; eye: middle of the whirl, measured from the middle of the area
   { boss: 'boss_wormhole0', play: 'wormhole', guard: 'A', sign: 20, ...WORM9, bed: [70, 8], eye: [MAEL.x - WORM9.x, MAEL.y - WORM9.y, MAEL.a, MAEL.b], visit: [2955, 3150] },
   // the event at the waterhole (fights-drought.js); pa, pb: half width and depth of the water itself; frees: the Stoxel in the neighbouring world that wakes up afterwards
-  { boss: 'drought_savanna0', play: 'drought', frees: ['rift', '11'], name: 'The Dry Season', task: ', an event: keep the last clean water clean', x: POOL.x, y: POOL.y, a: 500, b: 330, pa: POOL.a, pb: POOL.b, visit: [5650, 2566] }];
+  { boss: 'drought_savanna0', play: 'drought', frees: ['rift', '1'], name: 'The Dry Season', task: ', an event: keep the last clean water clean', x: POOL.x, y: POOL.y, a: 500, b: 330, pa: POOL.a, pb: POOL.b, visit: [5650, 2566] }];
 const CHAR9 = R('#0c0a0e #17131a #252028 #37303a #4c434c');
 // The Ember asleep: burnt down and sunk into its own ash up to the chest, arms on the ground, head on the chest, eyes shut. Its parts come from the gallery, in this order: legs 0-11, body, arms, crystals up to 34, head 35-42, eyes and brows 43-46, smoke
 function dozing9(ph) {

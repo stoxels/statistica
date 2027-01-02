@@ -1,11 +1,18 @@
 // ================================================================ The places of the Stoxels in Regression Rift: what stands there and what moves there
 // (where they lie, their ground and their colours: the part "the places of the Stoxels" in land-rift.js; the list of numbers and points: build.mjs)
 const SAY5 = {
-  1: 'Giants have smaller children, dwarfs have taller ones. After a few generations they all look alike. Level 1 would start here', 2: 'Every lamp is one night of the old logbook. The closer to the house, the calmer. In the last night nothing moved any more. Level 2 would start here',
-  3: 'The ring says where it will rain. Nineteen times out of twenty it is right. Level 3 would start here', 4: 'Up to here the planks are known. Nobody has ever measured what comes after them. Level 4 would start here',
-  5: 'All these stones are alike. One is not, and the lightning knows it. Level 5 would start here', 6: 'The line turns until all squares together are as small as they can be. Level 6 would start here',
-  7: 'The stones on the left and the stones on the right rise and fall together. No rope connects them. Level 7 would start here', 8: 'Always one step downhill, and smaller steps towards the end. That is how one finds the bottom in the dark. Level 8 would start here',
-  9: 'Here the river of data falls upwards, back to where it came from. Level 9 would start here', 12: 'With every new star the line in the water looks for the best place between all of them. Level 12 would start here', 13: 'The wild path touches every single stone. The plain one touches none, and still arrives first. Level 13 would start here',
+  1: 'The spring is full again. The water came all the way from the savanna. Level 1 would start here',
+  2: 'The wild path touches every single stone. The plain one touches none, and still arrives first. Level 2 would start here',
+  3: 'With every new star the line in the water looks for the best place between all of them. Level 3 would start here',
+  5: 'Always one step downhill, and smaller steps towards the end. That is how one finds the bottom in the dark. Level 5 would start here',
+  6: 'Here the river of data falls upwards, back to where it came from. Level 6 would start here',
+  7: 'The stones on the left and the stones on the right rise and fall together. No rope connects them. Level 7 would start here',
+  8: 'The line turns until all squares together are as small as they can be. Level 8 would start here',
+  9: 'All these stones are alike. One is not, and the lightning knows it. Level 9 would start here',
+  10: 'Up to here the planks are known. Nobody has ever measured what comes after them. Level 10 would start here',
+  11: 'Every lamp is one night of the old logbook. The closer to the house, the calmer. In the last night nothing moved any more. Level 11 would start here',
+  12: 'Giants have smaller children, dwarfs have taller ones. After a few generations they all look alike. Level 12 would start here',
+  13: 'The ring says where it will rain. Nineteen times out of twenty it is right. Level 13 would start here',
 };
 const TALL5 = [118, 94, 78, 68, 62], SMALL5 = [20, 34, 46, 54, 60], SWING5 = [0, .1, .32, .66, 1.05], PTS5 = [[-150, 30], [-84, -46], [-6, 38], [72, -32], [148, 6]], RING5 = [-2.75, -2.35, -1.95, -1.5, -.62, -.3, .3, .68, 1.05, 1.45, 1.85, 2.72, 3.08];
 // ---------------------------------------------------------------- pictures
@@ -22,30 +29,30 @@ const bucket5 = [sxOrbit(cone(0, 9, 4.6, 5.8, .5, WOOD5, { p: (x, y) => Math.abs
 // ---------------------------------------------------------------- putting them up
 function places5() {
   const O = (yaw, pitch, zoom) => ({ yaw, pitch, zoom }), A = AVE5;
-  // 1: on the left the line of the giants, on the right the line of the dwarfs
+  // 12: on the left the line of the giants, on the right the line of the dwarfs
   A.gen.forEach((y, i) => [[-1, TALL5[i], K.ash], [1, SMALL5[i], K.tan]].forEach(([q, h, c]) => { const k = 'anc' + (q > 0 ? 'b' : 'a') + i, z = h < 40 ? 1.35 : 1.45, H = Math.ceil(h * 1.25) + 50, B = Math.ceil(h * .6) + 40; SPR[k] = snug(sprite(B, H, B >> 1, H - 20, ancestor5(h / z / .78, c, i + (q + 1) * 5), O(0, .3, z))); add(k, A.x + q * A.w, y, h > 60 ? 15 : 11, { say: q < 0 ? i < 4 ? 'A giant. The child next to it is a little smaller' : 'As tall as everybody' : i < 4 ? 'A very small ancestor. The child next to it is a little taller' : 'As tall as everybody' }); }));
-  // 2
+  // 11
   for (const q of [-1, 1]) { SPR['gal' + (q + 1)] = snug(sprite(90, 100, 45, 86, gallows5(q), O(0, .28, 1.45))); YARD5.rows.forEach((y, i) => { const x = YARD5.x - q * 64; add('gal' + (q + 1), x, y, 8); lamp(x + q * 29, y + 4, 26, 84, .48, .3, .1); }); }
   for (let i = 0; i < 7; i++) SPR['tube' + i] = snug(sprite(120, 110, 60, 70, tube5, O((i - 3) * .28, .24, 1.5)));
-  // 3
+  // 13
   SPR.cloud5 = snug(sprite(120, 70, 60, 36, cloud5, O(0, .2, 1.5))); lamp(RAIN5.x, RAIN5.y + 10, 30, 190, .14, .2, .16);
-  // 4
+  // 10
   SPR.lan5 = snug(sprite(40, 64, 20, 54, lantern5, O(.4, .3, 1.4))); for (let i = 0; i < 3; i++) SPR['plank' + i] = snug(sprite(80, 40, 40, 20, plank5(i), O(.06, .5, 1.45)));
   for (let i = 0; i < 5; i++) for (const q of [-1, 1]) { const y = PIER5.y0 + 14 + i * 64; add('lan5', PIER5.x + q * 27, y, 5); lamp(PIER5.x + q * 27, y + 4, 34, 74, .46, .28, .1); }
   // the colony: five empty houses around one fire, and one seat that stays free
   [[-62, -14, 0], [-44, 30, 3], [50, 28, 1], [66, -12, 4]].forEach(([x, y, i]) => add('col' + i, COLONY5.x + x, COLONY5.y + y, 8, i === 3 ? { say: '"The Guild sent our family here, generations ago. It was never fair"' } : {})); add('crate', COLONY5.x + 4, COLONY5.y + 48, 11, { say: 'An empty seat. "For Trix. In case the variance ever goes up again"' }); add('tent0', COLONY5.x + 118, COLONY5.y + 132, 36);
-  // 5
+  // 9
   for (let i = 0; i < 4; i++) SPR['peb' + i] = snug(sprite(50, 60, 25, 46, pebble5(i), O(.3, .34, 1.6))); RING5.forEach((a, i) => add('peb' + i % 4, CROWD5.x + Math.cos(a) * CROWD5.a * .84, CROWD5.y + Math.sin(a) * CROWD5.b * .84, 9, { say: 'A stone like all the others here' }));
-  // 6
+  // 8
   SPR.qz5 = snug(sprite(70, 80, 35, 64, spire5(.5, QUARTZ), { ...O(.8, .3, 1.4), floor: true })); for (const [x, y] of PTS5) add('qz5', COURT5.x + x, COURT5.y + y, 8);
   // 7
   SPR.twa = snug(sprite(60, 60, 30, 30, twin5(K.gold.slice(1, 2)), O(.3, .3, 1.5))); SPR.twb = snug(sprite(60, 60, 30, 30, twin5(K.blue.slice(1, 2)), O(-.3, .3, 1.5))); lamp(TWIN5.x, TWIN5.y, 24, 150, .2, .16, .22);
   lamp(BOWL5.x, BOWL5.y, 26, 210, .3, .14, .5); lamp(FALL5.x, FALL5.y + 20, 40, 190, .36, .16, .62);
-  // 11: nobody fetches water here at the moment
+  // 1: nobody fetches water here at the moment
   SPR.buck5 = snug(sprite(40, 40, 20, 28, bucket5, O(.4, .4, 1.4))); add('buck5', DRY5.x - 88, DRY5.y + 52, 8); add('buck5', DRY5.x - 104, DRY5.y - 34, 8);
-  // 12
+  // 3
   for (const [x, y] of [[-20, 2436], [20, 2436], [-46, JETTY5.y1 + 14], [46, JETTY5.y1 + 14]]) { add('lan5', JETTY5.x + x, y, 5); lamp(JETTY5.x + x, y + 4, 34, 80, .46, .28, .1); }
-  for (const [x, y, say] of [[3765, 2180, 'The Avenue of Generations. West: the gorge. East: the road to the observatory'], [4755, 2552, 'The Quiet Nights. North: The OLS Observatory'], [4925, 1486, 'The Rain Garden. It rains where the ring says, nearly always'], [5650, 2606, 'The Pier Beyond the Data. Please do not go further than the planks'], [6164, 2030, 'The Colony of Vors. Nobody came here of their own free will'], [6178, 3012, 'East: The one that is different'], [5452, 3800, 'East: the court of squares, and The Sum of Squares Spire'], [4556, 3800, 'North: Correlation Canyon. It proves nothing'], [3118, 3935, 'The Bowl of Small Steps. Downhill, downhill, and do not jump'], [3352, 3436, 'The Fall That Rises'], [1796, 2506, 'North: the jetty in Least Squares Lake'], [2068, 1336, 'The Overfitted Path. The plain way is the one in the middle']]) add('sign', x, y, 5, { say });
+  for (const [x, y, say] of [[3765, 2180, 'The Avenue of Generations. West: the gorge. East: the road to the observatory'], [4755, 2552, 'The Quiet Nights. North: The OLS Observatory'], [4925, 1486, 'The Rain Garden. It rains where the ring says, nearly always'], [5650, 2606, 'The Pier Beyond the Data. Please do not go further than the planks'], [6164, 2030, 'The Colony of Vors. Nobody came here of their own free will'], [6178, 3012, 'East: The one that is different'], [5452, 3800, 'East: the court of squares, and The Sum of Squares Spire'], [4556, 3800, 'North: Correlation Canyon. It proves nothing'], [3118, 3935, 'The Bowl of Small Steps. Downhill, downhill, and do not jump'], [3352, 3436, 'The Fall That Rises'], [1796, 2506, 'North: the jetty in Least Squares Lake'], [1112, 1352, 'The Overfitted Path. It was built so that it touches every single stone. There is no other way'], [2196, 1338, 'The Overfitted Path ends here. It begins in the west, around the rocks'], [700, 1766, 'North: up to The Overfitted Path']]) add('sign', x, y, 5, { say });
 }
 // ---------------------------------------------------------------- what moves there
 const floor5 = (x0, y0, x1, y1, fn) => ground(x0 + OX, y0 + OY, x1 + OX, y1 + OY, (X, Y, q) => fn(X - OX, Y - OY, q)); // marks on the ground, in the numbers of this zone
@@ -62,13 +69,14 @@ function alive5(live) {
   const string5 = (x0, y0, x1, y1, c, front) => { const n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0)) | 0; for (let i = 0; i <= n; i++) dot(lerp(x0, x1, i / n), lerp(y0, y1, i / n), c, front); };
   // the stars of the Vortex blow out of the gate
   if (near(GATE.x, GATE.y)) for (let i = 0; i < 18; i++) { const t = (T * .16 + ih(i, 31)) % 1, a = i * 2.4 + t * 5, r = 8 + t * 46, x = GATE.x + Math.cos(a) * r, y = GATE.y + 26 + t * 70 + Math.sin(a) * r * .3; live.push({ y, f: () => { const c = i % 3 ? R5G : K.gold, Y = y - 172 - t * 16 + Math.sin(a) * 6 - camY; if (bay(i, 5) < 1.1 - t) { dot(x - camX, Y, c[2], y + 9); if (i % 4 === 0) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + u - camX, Y + v, c[1], y + 9); } } }); }
-  // 1: a light goes from the parents to the children, again and again; the string of little lamps hangs exactly at the average height
+  // 12: a light goes from the parents to the children, again and again; the string of little lamps hangs exactly at the average height
   if (near(AVE5.x, 1990, 160, 360)) { const t = T % 8 / .9, n = Math.min(5, t | 0), k = smooth01(.3, 1, t - n), up = l => i => i < 5 ? l[i] + 14 : 40; for (const [q, l] of [[-1, TALL5], [1, SMALL5]]) { const h = up(l), m = Math.min(5, n + 1), X = i => i < 5 ? AVE5.x + q * AVE5.w : AVE5.x, Y = i => i < 5 ? AVE5.gen[i] : AVE5.y, x = lerp(X(n), X(m), k), y = lerp(Y(n), Y(m), k), z = lerp(h(n), h(m), k) + Math.sin(k * Math.PI) * 12; if (t < 6) live.push({ y: y + 2, f: () => { glow5(x, y, 160 + z, q < 0 ? K.gold : K.blue, 4); } });
     for (let i = 0; i <= 16; i++) { const yy = 1868 + i * 12, xx = AVE5.x + q * (AVE5.w - 17); live.push({ y: yy, f: () => { const Yy = yy - 160 - 64 - camY; for (let j = 0; j < 12; j += 2) dot(xx - camX, Yy + j, K.lamp[1], yy + 40); if (i % 4 === 0) glow5(xx, yy, 224, K.lamp.slice(1), 2); } }); } } }
-  // 2: wild at the far end, dead calm in front of the house
+  // 11: wild at the far end, dead calm in front of the house
   if (near(YARD5.x, 2400, 200, 360)) { for (const q of [-1, 1]) YARD5.rows.forEach((y, i) => { const x = YARD5.x - q * 64 + q * 29, a = Math.sin(T * (2.5 + i * .07) + i * 1.3 + q) * SWING5[i], X = x + Math.sin(a) * 34, Z = 62 - Math.cos(a) * 34; live.push({ y: y + 1, f: () => { string5(x - camX, y - 160 - 62 - camY, X - camX, y - 160 - Z - camY, WOOD5[4], y + 20); glow5(X, y, 158 + Z, K.lamp.slice(1), 4); dot(X - camX, y - 163 - Z - camY, WOOD5[1]); } }); });
-    const s = clamp(Math.round(3 + Math.sin(T * .17) * 3.2), 0, 6); live.push({ y: OBS.y + 46, f: () => blit(SPR['tube' + s], OBS.x, OBS.y + 46, 0, 245, 150, 160) }); }
-  // 3: first the forecast, then the rain. Of the last twenty forecasts the lamps on the edge say how good they were
+     }
+  if (near(OBS.x, OBS.y - 60, 120, 420)) { const s = clamp(Math.round(3 + Math.sin(T * .17) * 3.2), 0, 6); live.push({ y: OBS.y + 54, f: () => blit(SPR['tube' + s], OBS.x, OBS.y + 54, 0, 245, TOWER5 + 58, 160) }); }
+  // 13: first the forecast, then the rain. Of the last twenty forecasts the lamps on the edge say how good they were
   if (near(RAIN5.x, RAIN5.y, 320, 260, 272)) {
     const L = 9, n = Math.floor(T / L), t = T - n * L, at9 = m => { const a = ih(m, 701) * TAU, r = .5 + ih(m, 702) * .22, hit = ih(m, 703) < .95, b = ih(m, 704) * TAU, d = hit ? ih(m, 705) * 20 : 52, x = RAIN5.x + Math.cos(a) * RAIN5.a * r, y = RAIN5.y + Math.sin(a) * RAIN5.b * r; return { x, y, hit, u: x + Math.cos(b) * d, v: clamp(y + Math.sin(b) * d * .6, RAIN5.y - 72, RAIN5.y + 72) }; }, P = at9(n), Q = at9(n - 1), go = smooth01(1.2, 4, t), cx = lerp(Q.u, P.u, go), cy = lerp(Q.v, P.v, go), rain = t > 4 && t < 7.6, done = t > 7;
     live.push({ y: LOW, f: () => { floor5(P.x - 46, P.y - 32, P.x + 46, P.y + 32, (X, Y, q) => { const d = Math.hypot(X - P.x, (Y - P.y) * 1.5); if (d < 42 && d > 39.4) glowing(q, done ? P.hit ? MOSS5[4] : K.fire[1] : K.blue[1], 90 + 140 * smooth01(0, .8, t) * (1 - smooth01(8.3, 9, t)) | 0, 4); }); floor5(cx - 30, cy - 20, cx + 30, cy + 20, (X, Y, q) => { if (Math.hypot(X - cx, (Y - cy) * 1.5) < 27) fb[q] = tint(fb[q], K.hole[0], 90); }); } });
@@ -76,34 +84,35 @@ function alive5(live) {
     live.push({ y: cy + 4, f: () => { if (rain) for (let i = 0; i < 34; i++) { const u = ih(i, 9) * 50 - 25, v = ih(i, 11) * 26 - 13, k = (T * 2.2 + ih(i, 13)) % 1, X = cx + u - camX, Y = cy + v - 274 - 86 * (1 - k) - camY; for (let j = 0; j < 6; j++) dot(X, Y - j, K.blue[j < 2 ? 2 : 1]); } blit(SPR.cloud5, cx, cy, 0, 235, 100 + Math.round(Math.sin(T * 1.3) * 3), 274); } });
     for (let i = 0; i < 20; i++) { const o = at9(n - 1 - i), a = Math.PI * (.12 + .76 * i / 19), x = RAIN5.x + Math.cos(a) * RAIN5.a * .97, y = RAIN5.y + Math.sin(a) * RAIN5.b * .97; live.push({ y: y + 1, f: () => glow5(x, y, 278, o.hit ? R5G : K.fire, 2.4) }); }
   }
-  // 4: behind the last plank only guesses float, and the further out, the wilder
+  // 10: behind the last plank only guesses float, and the further out, the wilder
   if (near(PIER5.x, 3110, 260, 300)) for (let i = 0; i < 9; i++) { const s = (i + 1) ** 1.5, gone = i > 4 ? (T * .11 + ih(i, 5)) % 1 : 0, drop = gone > .8 ? ((gone - .8) * 5) ** 2 * 120 : 0, x = PIER5.x + Math.sin(T * .55 + i * .22) * s * 3 + (noise(T * .2 + i * 7, 3) - .5) * s * 5, y = PIER5.y1 + 66 + i * 30; if (drop > 112) continue; live.push({ y, f: () => blit(SPR['plank' + i % 3], x, y, 0, 245, Math.round(Math.sin(T * .9 + i * .8) * s * .9 - drop), PIER5.h) }); }
-  // 5: the lightning always finds the same stone
+  // 9: the lightning always finds the same stone
   if (near(STONE5.x, STONE5.y, 300, 420, 60)) { const t = T % 5.2, g = Math.floor(T / 5.2), f = t < .09 || t > .16 && t < .3; if (f) live.push({ y: STONE5.y + 1, f: () => { const h = Math.floor(T * 26); let X = STONE5.x + 49 - camX, Y = STONE5.y - 45 - 272 - camY; for (let i = 0; i < 12; i++) { const u = X + (ih(h, i) - .5) * 30, v = Y - 22; for (let w = 0; w < 3; w++) string5(X + w, Y, u + w, v, w === 1 ? K.vio[4] : K.vio[3]); if (ih(h, i + 20) > .7) string5(u, v, u + (ih(h, i + 40) - .5) * 70, v + 26, K.vio[2]); X = u; Y = v; } } }, { y: LOW, f: () => floor5(STONE5.x - 120, STONE5.y - 70, STONE5.x + 120, STONE5.y + 90, (X, Y, q) => { const d = Math.hypot(X - STONE5.x, (Y - STONE5.y) * 1.5); if (d < 110) fb[q] = tint(fb[q], K.vio[3], 190 * (1 - d / 110) | 0); }) });
     const k = smooth01(.1, .5, t) * (1 - smooth01(.5, 2.4, t)); if (k > .03) RING5.forEach((a, i) => { const x = CROWD5.x + Math.cos(a) * CROWD5.a * .84, y = CROWD5.y + Math.sin(a) * CROWD5.b * .84; if (bay(i, g & 7) < k) live.push({ y: y + 1, f: () => glow5(x, y, 45 + 30, K.vio.slice(1), 2) }); }); }
-  // 6: the line swings until the squares between it and the crystals are as small as possible together
+  // 8: the line swings until the squares between it and the crystals are as small as possible together
   if (near(COURT5.x, COURT5.y, 320, 420, 45)) { const t = T % 12, off = .5 * Math.cos(t * 1.7) * (1 - smooth01(3, 7.5, t)) * smooth01(0, .8, t), b = BEST5.b + off, line = x => BEST5.my + b * (x - BEST5.mx), rest = t > 7.5; let sum = 0, best = 0; for (const [x, y] of PTS5) { sum += (y - line(x)) ** 2; best += (y - BEST5.my - BEST5.b * (x - BEST5.mx)) ** 2; }
     live.push({ y: LOW, f: () => floor5(COURT5.x - 224, COURT5.y - 116, COURT5.x + 224, COURT5.y + 116, (X, Y, q) => { const u = X - COURT5.x, v = Y - COURT5.y; if (Math.hypot(u / 212, v / 108) > 1) return; const l = Math.abs(v - line(u)) / Math.hypot(1, b); if (l < 1.9) return glowing(q, K.gold[l < .9 ? 2 : 1], 245, 4); for (let i = 0; i < 5; i++) { const [a, c] = PTS5[i], e = line(a), s = Math.abs(c - e), d = a > 0 ? -1 : 1, w = (u - a) * d, h = (v - Math.min(c, e)); if (w >= 0 && w <= s && h >= 0 && h <= s) { const r = Math.min(w, h, s - w, s - h); glowing(q, rest ? K.blue[1] : K.vio[2], r < 1.6 ? 230 : 105, 4); return; } } }) });
     // the light behind the spire is as high as all squares together
     const h = 130 + (sum - best) * .011; live.push({ y: SPIRE.y - 34, f: () => { for (let j = 0; j < h; j++) for (let e = -7; e <= 7; e++) { const w = Math.abs(e) / 7; if (bay(e + 9, j) < 1 - w * .8 - j / h * .35) dot(SPIRE.x + e - camX, SPIRE.y - 34 - 44 - j - camY, rest ? K.blue[w < .4 ? 3 : 1] : K.vio[w < .4 ? 4 : 2]); } } }); }
   // 7: two rows of stones that always do the same. Nothing connects them
   if (near(TWIN5.x, TWIN5.y, 200, 260, 100)) for (let j = 0; j < 3; j++) { const y = TWIN5.y - 62 + j * 64, f = Math.sin(T * .9 + j * .9) * .6 + Math.sin(T * .53 + j * 2.1) * .4; for (const q of [-1, 1]) { const x = TWIN5.x + q * TWIN5.d, h = 30 + f * 19 + (noise(T * .5 + j * 9, q * 5) - .5) * 9; live.push({ y: LOW, f: () => floor5(x - 20, y - 12, x + 20, y + 12, (X, Y, p) => { if (Math.hypot(X - x, (Y - y) * 1.7) < 17 - h * .1) fb[p] = tint(fb[p], K.hole[0], 110); }) }, { y, f: () => blit(SPR[q < 0 ? 'twa' : 'twb'], x, y, 0, 245, Math.round(h), 45 + TWIN5.h) }); } }
-  // 8: lights that feel their way downhill. One of them is in a hurry, takes steps that are too large, and is thrown out of the bowl
+  // 5: lights that feel their way downhill. One of them is in a hurry, takes steps that are too large, and is thrown out of the bowl
   if (near(BOWL5.x, BOWL5.y, 300, 260, 10)) for (let i = 0; i < 6; i++) { const L = 11, c = T / L + i * .167, n = Math.floor(c), t = (c - n) * L, wild = i === 5, a = ih(n * 7 + i, 801) * TAU, x0 = Math.cos(a) * BOWL5.a * (wild ? .3 : .86), y0 = (Math.sin(a) < 0 ? -1 : 1) * (.35 + Math.abs(Math.sin(a)) * .6) * BOWL5.b * (wild ? .24 : .86), at9 = k => [x0 * (wild ? -1.12 : .76) ** k, y0 * (wild ? -1.24 : -.62) ** k], last = wild ? 8 : 13, s = t / .66, k = Math.min(last, s | 0), f = k === last ? 0 : smooth01(.1, .9, s - k), p = at9(k), r = at9(Math.min(last, k + 1)), u = lerp(p[0], r[0], f), v = lerp(p[1], r[1], f), C = wild ? K.fire.slice(1) : [K.gold, K.blue.slice(1), K.pink][i % 3]; if (s > last + 2) continue;
     live.push({ y: LOW + 1, f: () => { for (let j = Math.max(0, k - 6); j < k; j++) { const g = at9(j), h = at9(j + 1); for (let e = 0; e < 24; e++) { const X = BOWL5.x + lerp(g[0], h[0], e / 24), Y = BOWL5.y + lerp(g[1], h[1], e / 24); if (e % 3 < 2) dot(X - camX, Y - yOf(X, Y) - 1 - camY, C[1]); } } } });
     const X = BOWL5.x + u, Y = BOWL5.y + v, d = Math.hypot(p[0] - r[0], p[1] - r[1]); live.push({ y: Y + 2, f: () => glow5(X, Y, yOf(X, Y) + 6 + Math.sin(f * Math.PI) * Math.min(30, d * .22), C, 4) }); }
-  // 9: the river falls upwards
+  // 6: the river falls upwards
   if (near(FALL5.x, FALL5.y, 120, 340, 130)) live.push({ y: FALL5.y + 8, f: () => { const X0 = FALL5.x - camX, Y0 = FALL5.y + 6 - 6 - camY; for (let j = 0; j < 290; j++) { const wide = 36 - 10 * Math.min(1, j / 60) + Math.sin(j * .03 - T) * 3, fade = 1 - smooth01(150, 290, j); for (let e = -wide | 0; e <= wide; e++) { const a = X0 + e, b = Y0 - j; if (a < 0 || b < 0 || a >= W || b >= H || wD[(b | 0) * W + (a | 0)] > FALL5.y + 30) continue; const n = WAVE[((j * .9 - T * 130 & 255) << 9 | (e + 60) * 3.2 & 511)], w = 1 - Math.abs(e) / wide; if (bay(a, b) > fade * (.35 + w * 1.3)) continue; const bit = ih((e + 50) >> 1, (j - T * 190 | 0) >> 3) > .975, k = clamp(Math.floor(n * 7 + w - .6), 1, 6); px(a | 0, b | 0, K.data[bit ? 6 : k], bit || k > 3 ? 1 : 0, 255); } } for (let i = 0; i < 16; i++) { const t = (T * .5 + ih(i, 3)) % 1, a = ih(i, 4) * 2 - 1; dot(X0 + a * 60 * (1 - t), Y0 + Math.sin(i) * 20 * (1 - t) - t * 30, K.vio[3]); } } });
   // C: everything runs together in one point
   if (near(SEED5.x, SEED5.y, 180, 160, 10)) for (let i = 0; i < 24; i++) { const a = (i >> 1) / 12 * TAU - Math.PI, e = 1 - (T * .22 + ih(i, 21)) % 1, x = SEED5.x + Math.cos(a) * SEED5.a * e, y = SEED5.y + Math.sin(a) * SEED5.b * e; if (e > .2) live.push({ y: LOW + 1, f: () => glow5(x, y, yOf(x, y), K.vio.slice(2), 1.5 + (1 - e)) }); }
-  // 11: when the dry season in the savanna is over, there is water in the spring again
+  // 1: when the dry season in the savanna is over, there is water in the spring again
+  if (AWAKE.has('drought_savanna0') && !alive5.wet) nearE(DRY5.x, DRY5.y, e => { if (e.say?.startsWith('Stoxel 1 is asleep')) { e.say = SAY5[1]; alive5.wet = 1; } });
   if (AWAKE.has('drought_savanna0') && near(DRY5.x, DRY5.y, 180, 160, 130)) live.push({ y: LOW, f: () => floor5(DRY5.x - 120, DRY5.y - 74, DRY5.x + 120, DRY5.y + 74, (X, Y, q) => { const E = inside5(DRY5, X, Y) + (noise(X * .04, Y * .05) - .5) * .12; if (E > .95) return; const w = noise(X * .05 + T * .3, Y * .11 - T * .2), r = Math.abs(((E * 5 - T * .5) % 1 + 1) % 1 - .5) < .05; glowing(q, E > .9 || r ? K.blue[2] : K.blue[w > .6 ? 1 : 0], E > .9 ? 200 : 170, 2); }) });
-  // 12: every new star moves the line a little
+  // 3: every new star moves the line a little
   if (near(1400, 2300, 420, 260, 150)) { const L = 2.8, n = Math.floor(T / L), t = T - n * L, set = m => Array.from({ length: 7 }, (_, i) => star5(m - i)), A = bestfit5(set(n - 1)), B = bestfit5(set(n)), k = smooth01(1, 2.1, t), line = x => lerp(A.my + A.b * (x - A.mx), B.my + B.b * (x - B.mx), k), on = (x, y, c) => { const a = Math.round(x - camX), b = Math.round(y - 150 - camY); if (a >= 0 && b >= 0 && a < W && b < H && wL[b * W + a] === 3) px(a, b, c, 1, 255); }, [nx, ny] = star5(n);
     live.push({ y: LOW + 1, f: () => { for (let x = 980; x < 1790; x++) { const y = line(x), g = (x + T * 40) % 60 < 8; on(x, y, K.gold[g ? 2 : 1]); on(x, y + 1, K.gold[0]); } for (let i = t < .9 ? 1 : 0; i < 8; i++) { const [x, y] = star5(n - i); if (i === 7 && t > 1.4) break; const e = line(x), s = i > 5 ? 3 : 5.4 + Math.sin(T * 2 + i * 2); for (let v = Math.min(y, e) | 0; v < Math.max(y, e); v += 2) on(x, v, K.lake[6]); for (let q = -s | 0; q <= s; q++) { on(x + q, y, K.blue[Math.abs(q) < 2 ? 3 : 2]); on(x, y + q, K.blue[Math.abs(q) < 2 ? 3 : 2]); } } if (t > .9 && t < 2) for (let a = 0; a < 60; a++) on(nx + Math.cos(a / 60 * TAU) * (t - .9) * 40, ny + Math.sin(a / 60 * TAU) * (t - .9) * 20, K.blue[1]); } });
     if (t < .9) live.push({ y: 1e8, f: () => { for (let i = 0; i < 26; i++) { const u = t / .9 - i * .012, h = (1 - u) * 300; dot(nx - h * .5 - camX, ny - 150 - h - camY, K.blue[i < 5 ? 3 : i < 14 ? 2 : 1]); if (i < 4) dot(nx - h * .5 + 1 - camX, ny - 150 - h - camY, K.blue[3]); } } }); }
-  // 13: two lights start together. One visits every stone, the other one just walks
-  if (near(1560, OVER5.y, 420, 260, 270)) { const v = 150, all = LONG5[LONG5.length - 1], x0 = WILD5[0][0], x1 = WILD5[WILD5.length - 1][0], L = all / v + 3.5, t = T % L, d = Math.min(all, t * v), s = Math.min(x0 - x1, t * v); live.push({ y: LOW + 1, f: () => { for (let i = 1; i < 60; i++) { const [x, y] = along5(Math.max(0, d - i * 3)); if (bay(i, 2) > i / 60) dot(x - camX, y - 271 - camY, K.pink[1]); if (s < x0 - x1 && bay(i, 5) > i / 60) dot(x0 - Math.max(0, s - i * 3) - camX, OVER5.y - 271 - camY, K.gold[1]); } } });
-    const [x, y] = along5(d), a = x0 - s, w = s >= x0 - x1, hop = w ? Math.abs(Math.sin(T * 5)) * 9 : 0; live.push({ y: y + 1, f: () => glow5(x, y, 279, K.pink, 4) }, { y: OVER5.y + 1, f: () => glow5(a + (w ? 6 : 0), OVER5.y, 279 + hop, K.gold, 4) }); }
+  // 2: two lights start together. One visits every stone, the other one just walks. During the event (fights-overfit.js) they stay away
+  if (!(typeof fight !== 'undefined' && fight?.A.play === 'overfit') && near(1560, OVER5.y, 420, 260, 270)) { const v = 150, all = LONG5[LONG5.length - 1], x0 = WILD5[0][0], x1 = WILD5[WILD5.length - 1][0], L = all / v + 3.5, t = T % L, d = Math.min(all, t * v), s = Math.min(x1 - x0, t * v); live.push({ y: LOW + 1, f: () => { for (let i = 1; i < 60; i++) { const [x, y] = along5(Math.max(0, d - i * 3)); if (bay(i, 2) > i / 60) dot(x - camX, y - 271 - camY, K.pink[1]); if (s < x1 - x0 && bay(i, 5) > i / 60) dot(x0 + Math.max(0, s - i * 3) - camX, OVER5.y - 271 - camY, K.gold[1]); } } });
+    const [x, y] = along5(d), a = x0 + s, w = s >= x1 - x0, hop = w ? Math.abs(Math.sin(T * 5)) * 9 : 0; live.push({ y: y + 1, f: () => glow5(x, y, 279, K.pink, 4) }, { y: OVER5.y + 1, f: () => glow5(a - (w ? 6 : 0), OVER5.y, 279 + hop, K.gold, 4) }); }
 }
 const R5G = R('#2a6a4a #58c088 #c8ffdc');

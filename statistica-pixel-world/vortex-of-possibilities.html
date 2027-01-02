@@ -11,6 +11,8 @@
   #stage { position: relative; }
   canvas { display: block; width: 100%; image-rendering: pixelated; background: #0a0812; }
   #name { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font: 600 clamp(20px, 3.4vw, 42px) Georgia, serif; letter-spacing: .04em; color: #f6ead0; text-shadow: 0 2px 0 #1c1024, 0 0 18px #000; opacity: 0; transition: opacity .7s; pointer-events: none; }
+  #world { position: absolute; left: 19%; right: 19%; top: 9%; text-align: center; text-wrap: balance; font: 600 clamp(22px, 4.2vw, 54px)/1.15 Georgia, serif; letter-spacing: .05em; color: #fbeecb; text-shadow: 0 3px 0 #1c1024, 0 0 26px #000, 0 0 8px #000; opacity: 0; transition: opacity .9s; pointer-events: none; }
+  #world small { display: block; font-size: .36em; letter-spacing: .3em; text-transform: uppercase; color: #e6b455; } #world b { font-weight: 600; } #world b::after { content: ''; display: block; width: 34%; height: 2px; margin: .18em auto 0; background: linear-gradient(90deg, transparent, #e6b455, transparent); }
   #life { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); width: 38%; text-align: center; font: 600 clamp(13px, 1.5vw, 20px) Georgia, serif; color: #f6ead0; text-shadow: 0 2px 0 #1c1024; opacity: 0; transition: opacity .5s; pointer-events: none; }
   #life div { height: 12px; margin-top: 3px; background: #1c1024; border: 2px solid #1c1024; outline: 1px solid #8a6c58; }
   #bar { display: block; height: 100%; width: 100%; background: linear-gradient(#ff7a5c, #c0282c 55%, #7c1424); }
@@ -42,9 +44,10 @@
 </head>
 <body>
 <main>
-  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="The Vortex of Possibilities, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><canvas id="over" width="1536" height="864"></canvas><canvas id="mini" width="270" height="270" title="Open the map (M)"></canvas><div id="map"><div id="maptop"><span id="mapname"></span><button id="mapall"></button><button id="mapnames"></button><button id="mapx">Close (M)</button></div><div id="mapbox"><canvas id="mapc" width="1536" height="752"></canvas><div id="mapme"><i></i><svg viewBox="-17 -17 34 34"><path d="M0-14 11 11 0 5-11 11Z" fill="#fff" stroke="#e01c48" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg><b>You</b></div><div id="mapsay"></div></div><div id="mapkey"><span id="maptip"></span><span><i style="background:#7a3cd8"></i>Stoxel</span><span><i style="background:#66616e;border-color:#a8c468"></i>asleep</span><span><i style="background:#d8902a"></i>Trial</span><span><i style="background:#c02c38;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Boss or event</span><span><i style="background:#120c18;border-color:#ffc878;border-radius:7px 7px 0 0"></i>Cave</span><span><i style="background:#1c56b0;border-color:#c8f0ff"></i>Entangler</span><span><i style="background:#fbeecb;border-color:#1c1024;transform:scale(.8)"></i>Place</span></div></div><div id="load">Drawing the land...</div></div>
+  <div id="stage"><canvas id="view" width="1536" height="864" aria-label="The Vortex of Possibilities, a walkable pixel-art landscape"></canvas><div id="name"></div><div id="world"></div><div id="life"><span id="foe"></span><div><i id="bar"></i></div></div><div id="say"></div><canvas id="over" width="1536" height="864"></canvas><canvas id="mini" width="270" height="270" title="Open the map (M)"></canvas><div id="map"><div id="maptop"><span id="mapname"></span><button id="mapall"></button><button id="mapnames"></button><button id="mapx">Close (M)</button></div><div id="mapbox"><canvas id="mapc" width="1536" height="752"></canvas><div id="mapme"><i></i><svg viewBox="-17 -17 34 34"><path d="M0-14 11 11 0 5-11 11Z" fill="#fff" stroke="#e01c48" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/></svg><b>You</b></div><div id="mapsay"></div></div><div id="mapkey"><span id="maptip"></span><span><i style="background:#7a3cd8"></i>Stoxel</span><span><i style="background:#66616e;border-color:#a8c468"></i>asleep</span><span><i style="background:#d8902a"></i>Trial</span><span><i style="background:#c02c38;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Boss</span><span><i style="background:#12889c;border-color:#ffe0a0;border-radius:0;transform:rotate(45deg) scale(.8)"></i>Event</span><span><i style="background:#120c18;border-color:#ffc878;border-radius:7px 7px 0 0"></i>Cave</span><span><i style="background:#1c56b0;border-color:#c8f0ff"></i>Entangler</span><span><i style="background:#fbeecb;border-color:#1c1024;transform:scale(.8)"></i>Place</span></div></div><div id="load">Drawing the land...</div></div>
   <div class="bar">
-    <span id="times"><button data-time="day">Bright</button><button data-time="dusk" aria-pressed="true">Twilight</button><button data-time="night">Dark</button></span>
+    <span id="times"><button data-time="auto">Passing</button><button data-time="day">Bright</button><button data-time="dusk">Twilight</button><button data-time="night">Dark</button></span>
+    <span id="weather"><label for="sky">Weather</label><select id="sky"></select></span>
     <span><label for="who">Hero</label><select id="who"></select><select id="cls" aria-label="Class"></select></span>
     <span><label for="main">Weapon</label><select id="main"><option value="">Bare hands (spell)</option></select><label for="off">Other hand</label><select id="off"><option value="">Empty</option></select></span>
     <span><button id="mapb">Map (M)</button><button id="overb" aria-pressed="false">Overlay map (Tab)</button><button id="fogb"></button><button id="full">Full screen</button></span>
@@ -3391,6 +3394,37 @@ const obelisk = [box(0, 14, 0, 14, 22, 13, K.rock, { rot: .15, tilt: .07, rd: .6
 const post = (g, h) => [box(0, h / 2, 0, 2, h / 2, 1.8, g ? K.gold : C.wood, { rd: .3, tip: 1.2, e: g })];
 const bench = [box(0, 8, 0, 17, 1, 5, C.wood), box(0, 15, -5, 17, 3, .9, C.wood, { p: (x, y) => Math.abs(y - 15) < .5 ? HC.line : null }), box(-14, 4, 0, 1.2, 4, 4, C.wood), box(14, 4, 0, 1.2, 4, 4, C.wood)];
 const signP = [limb(V(0, 0, 0), V(0, 24, 0), 1.5, 1.3, C.wood), box(4, 20, 1.6, 11, 3.6, .9, C.wood, { rd: .4, p: (x, y) => Math.abs(y - 20) < .8 && x > -4 && x < 11 && zig(x, 3) > .3 ? HC.line : null })];
+// Signposts and benches have been through a lot: add() picks one of these for every sign and every bench, always the same one at the same place.
+// signs9(i, q, dull): i = which kind, q = 1 points to the right, -1 to the left; dull: a board without an arrow, for words that lead nowhere or north and south
+const RUST0 = R('#2e1712 #5e2c1a #8e4622 #b86c34 #d89c5c'), ZINC0 = R('#22242c #3e424c #626872 #8a9096 #b4b8b4'), DAUB0 = R('#5a1418 #a8302a #d8583c'), RAG0 = R('#3a2030 #6a3444 #98505a #c07c74');
+const arrow0 = (y, l, q, m, o = {}) => box(q * 4, y, 1.6, l, 3.5, .9, m, { rd: .3, tilt: o.tilt || 0, cut: (x, Y) => { const u = (x - q * 4) * q, v = Y - y; return Math.max(u - l + Math.abs(v) * (o.dull ? 0 : 1.15), o.torn ? -u - l + 3 + Math.sin(v * 2.1) * 1.6 : -99) * .7; }, p: (x, Y) => { const u = (x - q * 4) * q, v = Y - y; return Math.abs(v) < .8 && u > -l * .6 && u < l * .55 && zig(x, 3) > .3 ? HC.line : o.paint && (Math.abs(v) < .9 && Math.abs(u) < l * .5 || Math.abs(u - l * .42 + Math.abs(v)) < 1 && Math.abs(v) < 2.6) ? o.paint : noise(x * .5 + y, Y * .6) > .74 ? HC.line : null; } });
+const signs9 = (i, q, dull = 0) => [
+  () => [limb(V(0, 0, 0), V(0, 24, 0), 1.5, 1.3, C.wood), arrow0(20, 11, q, C.wood, { dull })],
+  // leans over, the arrow is torn at the back
+  () => [limb(V(-3, 0, 0), V(2, 27, 0), 1.6, 1.2, C.wood), arrow0(21, 12, q, C.wood, { tilt: q * -.16, torn: 1, dull }), ball(-3, 0, 1, [4, 2, 3], C.stone)],
+  // two boards, and the lower one has lost its end
+  () => [limb(V(0, 0, 0), V(0, 31, 0), 1.6, 1.3, C.wood), arrow0(26, 11, q, C.wood, { tilt: q * .05, dull }), arrow0(17.5, 7.5, -q, C.wood.slice(0, 5), { tilt: q * .2, torn: 1, dull })],
+  // a road sign from before: bent pole, rusty plate, holes
+  () => [limb(V(0, 0, 0), V(0, 16, 0), 1, 1, ZINC0), limb(V(0, 16, 0), V(q * 2.5, 30, 0), 1, 1, ZINC0), box(q * 2, 26, 1.4, 9, 6, .6, ZINC0, { rd: .6, tilt: q * -.14, cut: (x, y) => Math.max(1.5 - Math.hypot(x - 5, y - 28), 1.1 - Math.hypot(x + 3, y - 23.5), (x * q > 7 && y > 29 ? x * q + y - 38 : -9)) , p: (x, y) => { const u = (x - q * 2) * q, v = y - 26; return noise(x * .3 + 4, y * .34) > .56 ? RUST0 : Math.abs(v) < 1.1 && Math.abs(u) < 5 || !dull && Math.abs(u - 4.6 + Math.abs(v)) < 1.1 && Math.abs(v) < 3.4 ? DAUB0 : null; } })],
+  // a piece of scrap metal with an arrow in red paint, wired to two crossed sticks
+  () => [limb(V(-7, 0, 0), V(5, 29, 0), 1.2, 1, C.wood), limb(V(7, 0, 0), V(-5, 28, -1), 1.2, 1, C.wood), box(0, 18, 1.8, 10, 5.6, .6, RUST0, { rd: .5, tilt: q * .08, cut: (x, y) => (Math.abs(x) + Math.sin(y * 1.3) * 1.2 - 9.4) * .7, p: (x, y) => { const u = x * q, v = y - 18; return Math.abs(v) < 1.1 && u > -7 && u < 5 || !dull && Math.abs(u - 5.5 + Math.abs(v)) < 1.3 && Math.abs(v) < 4 ? DAUB0.slice(1) : noise(x * .4, y * .4) > .62 ? ZINC0 : null; } })],
+  // the board hangs from one last nail, a rag flutters on top
+  () => [limb(V(-q * 5, 0, 0), V(-q * 5, 31, 0), 1.6, 1.3, C.wood), limb(V(-q * 6, 29, 0), V(q * 9, 29, 0), 1.1, .9, C.wood), limb(V(q * 7, 28, 0), V(q * 7, 24, 1), .5, .5, ZINC0), box(q * 4, 18, 1, 8, 3.4, .8, C.wood, { rd: .3, tilt: q * .62, p: (x, y) => zig(x + y * .6, 3) < .2 ? HC.line : null }), box(-q * 9, 30, 0, 4, 2, .5, RAG0, { rd: .3, cut: (x, y) => (Math.abs(x + q * 9) + Math.sin(y * 2) - 3.4) * .7 })],
+  // a stone with a painted arrow; somebody put the old board against it
+  () => [box(0, 9, 0, 8, 11, 3.4, C.stone, { rd: 2.4, tilt: q * .06, p: (x, y, z) => { const u = x * q, v = y - 12; return z > 2 && (Math.abs(v) < .9 && Math.abs(u) < 4.4 || !dull && Math.abs(u - 4.2 + Math.abs(v)) < 1 && Math.abs(v) < 3) ? DAUB0.slice(1) : null; } }), box(q * 9, 5, 3, 1.8, 8, .8, C.wood, { rd: .3, tilt: q * -.5 }), ball(-q * 8, 0, 3, [4, 2.4, 3], C.stone)],
+  // broken off: the board lies at the foot of its post and still points the right way
+  () => [limb(V(-q * 7, 0, 0), V(-q * 6, 15, 0), 1.6, 1.4, C.wood), limb(V(-q * 6, 14, 0), V(-q * 4.6, 18, .6), 1, .3, C.wood.slice(2)), box(q * 3, 3.4, 5, 10, 3.2, .9, C.wood, { rd: .3, tilt: q * .1, cut: (x, y) => ((x - q * 3) * q - 10 + Math.abs(y - 3.4) * (dull ? 0 : 1.15)) * .7, p: (x, y) => Math.abs(y - 3.4) < .8 && zig(x, 3) > .3 ? HC.line : null }), ball(-q * 7, 0, 1, [4.4, 2, 3.4], C.stone)],
+][i]();
+// benches: 1 half of the back is gone, 2 one leg gave way, 3 only boards are left
+const benches9 = i => i === 1 ? [box(0, 8, 0, 17, 1, 5, C.wood, { cut: (x, y, z) => (x - 11 + Math.sin(z * 1.4) * 1.5 + (z > 1 ? 0 : 9) * -1) * .6 }), box(-6, 15, -5, 11, 3, .9, C.wood, { tilt: -.05, cut: (x, y) => (x - 3 + Math.sin(y * 1.7) * 2) * .7, p: (x, y) => Math.abs(y - 15) < .5 ? HC.line : null }), box(-14, 4, 0, 1.2, 4, 4, C.wood), box(14, 4, 0, 1.2, 4, 4, C.wood), limb(V(14, 8, -5), V(14.6, 13, -5), .9, .4, C.wood), box(9, 1, 8, 7, .7, 1.6, C.wood, { rot: .5 })]
+  : i === 2 ? [box(0, 6.6, 0, 17, 1, 5, C.wood, { tilt: .27, p: (x, y, z) => noise(x * .3, z * .4) > .68 ? HC.line : null }), box(-1, 13.6, -5, 16, 3, .9, C.wood, { tilt: .27, cut: (x, y) => (Math.abs(x - 6) < 2 && y > 13 ? 1.5 : -3), p: (x, y) => Math.abs(y - 13.6 + x * .27) < .5 ? HC.line : null }), box(14, 5, 0, 1.2, 5, 4, C.wood), box(-12, 1, 7, 4, 1, 1.2, C.wood, { rot: -.6 }), ball(-15, 0, 2, [4, 2, 3], C.stone)]
+  : [box(-3, 1.2, 1, 14, .9, 2.4, C.wood, { rot: .12 }), box(5, 2.4, 5, 11, .8, 2, C.wood, { rot: -.35, tilt: .08 }), box(-9, 4, -4, 1.2, 4.4, 4, C.wood, { tilt: -.2 }), box(12, 1.4, -3, 1.2, 1.4, 4, C.wood), box(2, 1, -6, 9, .8, 1.5, C.wood, { rot: .5, cut: x => (x - 7) * .7 })];
+// how a bench of this name is drawn: size and view of its picture, and which states it may be in (one of them by chance)
+const SEATS9 = { bench: [[50, 34, 25, 25], { yaw: .2 }, [0, 1, 1, 2, 2, 3]], bench0: [[50, 34, 25, 25], { yaw: .2 }, [0, 1, 2, 2, 3]], seat: [[60, 42, 30, 30], { zoom: 1.4, yaw: 0 }, [0, 0, 1]], pew: [[60, 60, 30, 42], { yaw: 1.15, zoom: 1.4 }, [0, 0, 1, 2]], slab: [[64, 46, 32, 30], { yaw: 0, zoom: 1.5 }, [0, 1, 2, 2], 1] /* 1: has no back */ };
+function worn(k, x, y, say = '') {
+  if (k === 'sign') { const q = /^(To the west|West|South-west|North-west)/.test(say) ? -1 : 1, dull = q > 0 && !/^(To the east|East|South-east|North-east)/.test(say) ? 1 : 0, i = Math.floor(ih(x + 31, y + 7) * 8), n = 'sign' + i + (q < 0 ? 'l' : dull ? 'd' : ''); SPR[n] ||= sprite(68, 64, 34, 52, signs9(i, q, dull), { yaw: q * -.18, zoom: 1.25 }); return n; }
+  const s = SEATS9[k], l = say ? s[2].filter(i => i < 2) : s[2], i = l[Math.floor(ih(x + 5, y + 77) * l.length)]; if (!i) return k; const n = k + 'w' + i; SPR[n] ||= sprite(...s[0], benches9(i).filter((_, j) => !s[3] || i === 3 || j !== 1 && !(i === 1 && j === 4)), s[1]); return n;
+}
 const NUM = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], C: [7, 4, 4, 4, 7], A: [2, 5, 7, 5, 5] };
 const column = seed => [box(0, 12 + seed * 5, 0, 6.5, 14 + seed * 5, 6, K.rock, { rd: 1, tilt: (seed - 1) * .09, tx: (x, y, z) => (Math.sin(x * 1.6) * .12) + (noise(x * .3 + seed * 7, y * .2) - .5) * .4, cut: (x, y) => y - 22 - seed * 10 + Math.sin(x * .8 + seed) * 2.5 }), box(0, 1, 0, 9.5, 2.6, 8.5, K.rock, { rd: .8 })];
 const cart = [box(0, 9, 0, 14, 3, 8, C.wood, { rd: .4, tilt: .16 }), box(-13, 14, 0, 1.2, 5, 8, C.wood, { tilt: .16 }), ring(3, 6, 9, 6, 1.1, C.wood), limb(V(3, 6, 9), V(3, 12, 9), .6, .6, C.wood), limb(V(-3, 6, 9), V(9, 6, 9), .6, .6, C.wood), limb(V(13, 7, 5), V(27, 2, 6), 1, .8, C.wood)];
@@ -3402,7 +3436,7 @@ const SPR = {}, stones = [], cells = new Map(), HX = Math.ceil((WW + 2 * MX) / C
 // The land is sorted into squares of 256; each square makes up its own rocks, trees, grass and creatures the first time you come near
 function raw(cx, cy) { const k = cy * HX + cx; let c = cells.get(k); if (!c) cells.set(k, c = { cx, cy, e: [], t: [], l: [], m: [], done: 0 }); return c; }
 const home = (x, y) => raw(clamp(Math.floor(x / CS), LX, HX + LX - 1), y / CS | 0);
-const add = (k, x, y, rad = 0, o = {}) => { x = Math.round(x); y = Math.round(y); home(x, y).e.push({ s: SPR[k], x, y, z: yOf(x, y), rad, ph: x * .3, ...o }); };
+const add = (k, x, y, rad = 0, o = {}) => { x = Math.round(x); y = Math.round(y); if (k === 'sign' || SEATS9[k]) k = worn(k, x, y, o.say); home(x, y).e.push({ s: SPR[k], x, y, z: yOf(x, y), rad, ph: x * .3, ...o }); };
 const lamp = (x, y, up, r, a, b, c) => home(x, y).l.push([x, y, up + yOf(x, y), r, a, b, c]);
 const GHOST = { w: 1, h: 1, ax: 0, ay: 0, px: new Uint32Array(1), em: new Uint8Array(1) }, blocker = (x, y, rad) => home(x, y).e.push({ s: GHOST, x, y, z: 0, rad, ph: 0 });
 function gateway(x, y, glow, l, torch) { SPR.cave = sprite(170, 112, 85, 84, caveMouth(glow, torch), { yaw: 0, pitch: .3, zoom: 1.25 }); add('cave', x, y, 0); for (const q of [-1, 1]) { blocker(x + q * 52, y - 4, 30); blocker(x + q * 34, y + 6, 14); } blocker(x, y - 24, 26); lamp(x, y + 26, 14, ...l); }
@@ -5231,7 +5265,7 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
       f.m.hp = Math.min(D9.water, f.m.hp + D9.back); if (f.hearts < D9.hearts) { f.hearts = Math.min(D9.hearts, f.hearts + 3); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } A.rings.push({ x: A.x, y: A.y, t: 0, l: 1.4, r: 230, c: CLEAN9 });
       if (n < WAVES.length - 1) { GUARD9.tell(f, 'Wave ' + (n + 1) + ' is over. The spring washes out some of the violet', D9.pause); yield* wait(D9.pause); }
     }
-    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink. East of here, in the Regression Rift, Stoxel 11 wakes up!'; A.msgT = T + 10; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink. East of here, in the Regression Rift, Stoxel 1 wakes up!'; A.msgT = T + 10; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
   };
   // afterwards healthy animals stand around the water: name, angle, distance, size
   const GUESTS = [['elephant', -2.5, 1.36, 1.4], ['elephant', -2.05, 1.42, .95], ['giraffe', -.95, 1.42, 1.25], ['ostrich', -.35, 1.3, 1.1], ['ostrich', -.12, 1.42, 1], ['bison', 2.75, 1.36, 1.1], ['giraffe', .55, 1.42, 1.1]];
@@ -5581,6 +5615,121 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
     lights(A) { const l = [], k = shine(A), z = yOf(A.x, A.y); if (k > 0) l.push([FORK.x + 70, FORK.y - 20, 190 + z, 300, 1 * k, .74 * k, .36 * k], [FORK.x, FORK.y + 50, 20 + z, 210, .5 * k, .36 * k, .16 * k]); for (const m of A.foes) l.push([m.x, m.y, 30 + z, 80, .16, .26, .46]); if (fight?.A === A) l.push([hero.x, hero.y, 24 + z, 190, .3, .3, .36]); return l; },
   } });
 }
+// ================================================================ The Wild Path (an event of Regression Rift on The Overfitted Path, no boss)
+// Long ago somebody built a path that touches every one of eleven old stones. Around it the ground is gone, and violet curtains close the plain way in the middle,
+// so the hero has to walk every bend. Each stone lights up when the hero steps on it. What gets in the way is noise, and there are two kinds:
+//   a wriggler crawls along the path, swells up and then shoots forward: hit it first, or step back
+//   a residual hangs over the trench, straight above or below the hero, and darts at the path. It gets stuck there for a moment: then it can be hit
+// At the end new stones fall. The wild path misses nearly all of them, the plain way passes close to every one. That is overfitting: to fit the old data
+// so closely that nothing new fits any more. Afterwards the curtains are gone for good, and the plain way is open.
+// The area (things-rift.js) brings trail (points of the wild path from west to east), dots (the stones), yard (the Stoxel) and out (the way out), measured from the middle.
+{
+  const W9 = { hearts: 6, pause: 2.6, touch: 21, see: 82, swell: .8, rush: 250, far: 78, hover: 1.15, lock: .38, dart: 620, reach: 17, stuck: 1.9, high: 104 };
+  // until: how many stones have to shine before the curtain falls; list: w = wriggler from ahead, b = from behind, r = residual; crowd: how many at once; rush: how many wrigglers may swell up at the same time
+  const STAGE = [{ until: 4, list: 'wwwww', crowd: 2, rush: 1, speed: 62, gap: 1.2 }, { until: 8, list: 'rwrwbrwr', crowd: 3, rush: 1, speed: 70, gap: 1.1 }, { until: 11, list: 'wrbrwrbwrr', crowd: 4, rush: 2, speed: 78, gap: .9 }];
+  const TOLD = ['This path touches every single stone. So walk it: every stone has to shine', 'Residuals! They dart at the path from above and below. Step aside, then hit them while they are stuck', 'The last stones. Now the noise comes from both sides'];
+  const VIO = R('#2a1048 #5a24a0 #9448f0 #c890ff #f4e4ff'), NOISE = R('#4a1030 #94204c #e04c78 #ff90a8 #ffe0e0'), GOLDC = R('#7a4a10 #d89428 #ffd468 #fff6cc'), NEW9 = R('#1c4a90 #3878c8 #70b8f0 #e0f6ff'), KIND = 'ghost0', WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
+  // where the new stones land, measured from the middle: all of them near the plain way, and where the wild one is far on the other side
+  const FRESH = [[-330, 17], [-203, 14], [-131, -19], [-2, -16], [70, 20], [200, 18], [331, 14]];
+  const dotAt = (A, i) => ({ x: A.x + A.dots[i][0], y: A.y + A.dots[i][1] }), level = A => yOf(Math.round(A.x + A.dots[0][0]), Math.round(A.y + A.dots[0][1]));
+  const nearest = (A, p) => { let b = 0, d = 1e9; for (let i = 0; i < A.trail.length; i++) { const q = A.trail[i], e = (q[0] - p.x) ** 2 + (q[1] - p.y) ** 2; if (e < d) { d = e; b = i; } } return [b, Math.sqrt(d)]; };
+  const spotOf = (A, at) => { const i = clamp(Math.floor(at), 0, A.trail.length - 2), k = clamp(at - i, 0, 1); return { x: lerp(A.trail[i][0], A.trail[i + 1][0], k), y: lerp(A.trail[i][1], A.trail[i + 1][1], k) }; }, STEP9 = 6; // so far apart are two points of the trail
+  // ---------------------------------------------------------------- the curtains: on the plain way beside every stone, across the wild path, and at the way out
+  const gateAt = (A, n) => { const s = STAGE[n].until - 1, i = nearest(A, dotAt(A, s))[0], to = s + 1 < A.dots.length ? nearest(A, dotAt(A, s + 1))[0] : A.trail.length - 1; return Math.round(lerp(i, to, s + 1 < A.dots.length ? .22 : .5)); };
+  const across = (A, i) => { const a = A.trail[Math.max(0, i - 2)], b = A.trail[Math.min(A.trail.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+  // veils: middle, direction, half length. props: what really stands in the way
+  function close9(A, n) {
+    A.gate = n; A.veils = A.dots.map(([x]) => ({ x: A.x + x, y: A.y, u: .8, v: .6, l: 15 }) /* hung at a slant, else one would only see their edge */); A.props = A.veils.map(q => ({ x: q.x, y: q.y, rad: 16 }));
+    if (n < STAGE.length) { const i = gateAt(A, n), [x, y] = A.trail[i], [u, v] = across(A, i); A.veils.push({ x, y, u, v, l: 16 }); A.props.push({ x, y, rad: 15 }); }
+    const x = A.x + A.out[0], y = A.y + A.out[1]; A.veils.push({ x, y, u: .35, v: .94, l: 28 }); for (const k of [-18, -6, 6, 18]) A.props.push({ x, y: y + k, rad: 15, out: 1 });
+  }
+  const puff = (x, y, c, n = 14) => { for (let i = 0; i < 3; i++) burst(x, y, 6 + i * 12, c.slice(1), n, 70); };
+  // ---------------------------------------------------------------- the noise
+  const make = (A, o) => { const m = { k: KIND, go: 'fly', step: 6, speed: 0, a: 0, ph: Math.random() * 6, dead: 0, size: 1, up: 0, area: A, hide: 1, hold: 0, white: 1, ...o }; m.hits = m.hp; A.foes.push(m); cellKey = ''; return m; };
+  function send(f, c, r) {
+    const { A } = f, i = f.at[0];
+    if (c === 'r') { const side = f.side = -(f.side || 1), m = make(A, { kind: 'r', hp: 2, x: hero.x, y: A.y + side * W9.high, side, st: 'hover', t: .3 }); return puff(m.x, m.y, NOISE, 6); }
+    // never beyond the curtain, and never right in front of the hero; where there is no room on one side it comes from the other
+    const last = A.gate < STAGE.length ? gateAt(A, A.gate) - 4 : A.trail.length - 1, room = [i - 4, last - i], back = (c === 'b' ? room[0] : room[1]) * STEP9 < 110 ? c !== 'b' : c === 'b', at = back ? Math.max(3, i - 34) : Math.min(last, i + 38), p = spotOf(A, at);
+    make(A, { kind: 'w', hp: 2, ...p, at, st: 'crawl', v: r.speed * (.9 + Math.random() * .2) }); puff(p.x, p.y, NOISE, 8);
+  }
+  function wriggle(f, m, dt) {
+    const { A } = f, way = Math.sign(f.at[0] - m.at) || 1, d = farFrom(m, hero); m.ph += dt * 9; m.white = Math.max(0, m.white - dt * 2);
+    if (m.hold > 0) m.hold -= dt;
+    else if (m.st === 'crawl') { if (d < 24) m.at -= way * m.v * .6 * dt / STEP9; /* it does not crawl into the hero */ if (d < W9.see && Math.abs(f.at[0] - m.at) * STEP9 < 130) { if (A.foes.filter(q => q.st === 'swell' || q.st === 'rush').length < STAGE[Math.min(A.gate, 2)].rush) { m.st = 'swell'; m.t = 0; m.way = way; } } else m.at += way * m.v * dt / STEP9; }
+    else if (m.st === 'swell') { m.t += dt; if (m.t > W9.swell) { m.st = 'rush'; m.t = 0; m.way = way; } }
+    else { m.t += W9.rush * dt; m.at += m.way * W9.rush * dt / STEP9; if (Math.random() < dt * 40) burst(m.x, m.y, 4, NOISE.slice(1), 2, 30); if (m.t > W9.far) { m.st = 'crawl'; m.hold = 1; } }
+    m.at = clamp(m.at, 1, (A.gate < STAGE.length ? gateAt(A, A.gate) : A.trail.length) - 2); const p = spotOf(A, m.at); m.x = p.x; m.y = p.y;
+    /* only while it shoots forward does it hurt */ if (m.st === 'rush' && sore <= 0 && farFrom(m, hero) < 18) { hurt(m.x, m.y, .5); m.st = 'crawl'; m.hold = 1.1; m.at = clamp(m.at - way * 5, 1, A.trail.length - 2); }
+  }
+  function residual(f, m, dt) {
+    const { A } = f; m.ph += dt * 5; m.t += dt; m.white = Math.max(0, m.white - dt * 2);
+    if (m.st === 'hover') {
+      // it stays straight above or below the hero; shortly before it darts, it has made up its mind
+      if (m.t < W9.hover - W9.lock) { const k = Math.min(1, dt * 6); m.x += (hero.x - m.x) * k; m.y += (A.y + m.side * W9.high - m.y) * k; m.to = { x: m.x, y: hero.y }; }
+      if (m.t >= W9.hover) { m.st = 'dart'; }
+    } else if (m.st === 'dart') {
+      const s = W9.dart / SQ * dt, g = m.to.y - m.y, n = Math.sign(g) * Math.min(Math.abs(g), s); m.y += n; if (!m.hit && farFrom(m, hero) < W9.reach) { m.hit = 1; hurt(m.x, m.y - m.side * -8, .4); } if (Math.abs(g) <= s) { m.st = 'stuck'; m.t = 0; shake(2); burst(m.x, m.y, 4, NOISE.slice(1), 14, 60); GUARD9.once(f, 'stuck', 'It is stuck in the path. Hit it now!', 2.5); }
+    } else if (m.st === 'stuck') { if (m.t > W9.stuck) { m.st = 'rise'; m.t = 0; m.hit = 0; m.side = -m.side; } }
+    else { const y = A.y + m.side * W9.high; m.y += clamp(y - m.y, -150 * dt, 150 * dt); m.x += (hero.x - m.x) * Math.min(1, dt * 2); if (Math.abs(y - m.y) < 3) { m.st = 'hover'; m.t = -.5 * Math.random(); } }
+  }
+  // ---------------------------------------------------------------- the event itself
+  const title = f => { f.m.hp = f.lit; $('foe').textContent = `The Wild Path: ${f.lit} of ${f.A.dots.length} stones shine`; };
+  const wild = function* (f) {
+    const { A } = f; f.last = true; /* no finale of the usual kind */ f.m.hits = A.dots.length; f.lit = 0; f.open = 1; title(f);
+    for (const [n, r] of STAGE.entries()) {
+      const list = [...r.list]; let next = n ? .6 : 1.6; GUARD9.tell(f, TOLD[n], 5.5);
+      while (f.lit < r.until || list.length || A.foes.length) { const dt = yield; next -= dt; if (list.length && next <= 0 && A.foes.length < r.crowd) { send(f, list.shift(), r); next = r.gap; } if (!list.length && !A.foes.length) GUARD9.once(f, 'on' + n, 'It is quiet. Go on to the next stone', 3); }
+      const q = A.veils[A.dots.length]; puff(q.x, q.y, VIO, 20); shake(3); close9(A, n + 1); if (n < STAGE.length - 1) { if (f.hearts < W9.hearts) { f.hearts = Math.min(W9.hearts, f.hearts + 2); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } GUARD9.tell(f, `The curtain falls. ${WORDS[f.lit][0].toUpperCase() + WORDS[f.lit].slice(1)} stones shine`, W9.pause); yield* wait(W9.pause); }
+    }
+    f.open = 0; GUARD9.tell(f, 'All eleven stones shine. What a long way for a path so short! But look, new stones are falling', 6); yield* wait(1.6); A.fresh = [];
+    for (const [x, y] of FRESH) { const s = { x: A.x + x, y: A.y + y, t: 0 }; A.fresh.push(s); yield* during(.5, k => { s.t = k; }); puff(s.x, s.y, NEW9, 8); }
+    yield* wait(1); AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The wild path bends away from the new stones, the plain way passes close to all of them. To follow the old data too closely is called overfitting. The curtains fall, Stoxel ' + A.guard + ' wakes up!'; A.msgT = T + 12;
+    for (const q of A.veils) puff(q.x, q.y, VIO, 10); for (let i = 0; i < 4; i++) burst(A.x + A.yard[0], A.y + A.yard[1], 10 + i * 16, GOLDC.slice(1), 22, 90); stop(true); A.props = []; A.veils = [];
+  };
+  // ---------------------------------------------------------------- pictures
+  // a ragged ball of noise with one eye; k: how large, hot: about to shoot
+  function blob(A, m) {
+    const X = m.x - camX, Y = m.y - level(A) - camY - (m.kind === 'r' ? (m.st === 'stuck' ? 7 : 12 + Math.sin(m.ph) * 2) : 9 + Math.abs(Math.sin(m.ph)) * 2), hot = m.st === 'swell' ? m.t / W9.swell : m.st === 'rush' || m.st === 'dart' ? 1 : m.st === 'hover' ? clamp(m.t / W9.hover, 0, 1) : 0, r = (m.kind === 'r' ? 9 : 10) * (1 + hot * .3), g = Math.floor(T * 14), white = m.sting > 0 || m.white > bay(X | 0, Y | 0);
+    for (let j = -r * 1.5 | 0; j <= r * 1.5; j++) for (let i = -r * 1.5 | 0; i <= r * 1.5; i++) { const a = Math.atan2(j, i), d = Math.hypot(i, j), e = r * (.82 + .5 * ih(Math.floor((a + Math.PI) / TAU * 13), g + (m.ph | 0))); if (d > e) continue; const k = d / e; px(Math.round(X + i), Math.round(Y + j), white ? NOISE[4] : k > .84 ? NOISE[0] : NOISE[clamp(Math.floor(3.4 - k * 2.6 + hot * .9 - j / r * .6), 1, 4)], k > .84 ? 0 : 1, 255); }
+    const t = Math.atan2(hero.y - m.y, hero.x - m.x), ex = X + Math.cos(t) * 3, ey = Y + Math.sin(t) * 2; if (m.st === 'stuck') { for (const q of [-1, 1]) for (let k = -2; k <= 2; k++) px(Math.round(X + k), Math.round(Y + k * q), NOISE[0], 0, 255); } else { disc(ex, ey, 3.6, NOISE[4], 1); disc(ex + Math.cos(t), ey + Math.sin(t), 1.7, VIO[0], 0); }
+  }
+  // the line from a residual to the path, as in a chart, and where it will land
+  function aimLine(A, m) { if (!m.to) return; const on = m.t > W9.hover - W9.lock || m.st === 'dart', z = level(A) + camY, X = Math.round(m.x - camX), a = Math.round(Math.min(m.y, m.to.y) - z), b = Math.round(Math.max(m.y, m.to.y) - z), C = on ? RED : NOISE; for (let j = a; j <= b; j++) if (on || ((j + T * 40 | 0) % 8 + 8) % 8 < 4) for (let i = 0; i < (on ? 2 : 1); i++) px(X + i, j, C[on ? 3 : 2], 1, 255); for (let k = 0; k < 60; k++) { const g = k / 60 * TAU; if (on || k % 6 < 3) px(Math.round(X + Math.cos(g) * W9.reach), Math.round(m.to.y - z + Math.sin(g) * W9.reach / SQ), C[on ? 3 : 2], 1, 255); } }
+  function veil(q, live) {
+    if (Math.abs(q.x - camX - W / 2) > W / 2 + 40) return; for (const s of q.l > 20 ? [-8, 0, 8] : [-3, 3]) for (let k = -q.l; k <= q.l; k++) { const x = q.x + q.u * k + q.v * s, y = q.y + q.v * k - q.u * s; live.push({ y, f: () => { const X = Math.round(x - camX), Y = Math.round(y - yOf(q.x, q.y) - camY), h = (q.l > 20 ? 44 : q.l > 15 ? 38 : 27) + Math.sin(k * .5 + T * 2) * 3; for (let j = 0; j < h; j++) { const n = noise(k * .13 + 9 + s + q.x, j * .07 - T * 1.1) + (noise(k * .4, j * .2 - T * 2) - .5) * .4, e = j / h; if (n < .14 + e * .36 || e > .6 && bay(X, Y - j) < (e - .6) * 2) continue; px(X, Y - j, VIO[n > .72 ? 4 : n > .58 ? 3 : n > .46 ? 2 : 1], 1, 255); } } }); }
+  }
+  const lights9 = A => A.over ? A.dots.length : fight?.A === A ? fight.lit || 0 : 0;
+  Object.assign(FIGHTS, { overfit: {
+    hits: 11, size: 1, hearts: W9.hearts, guard: 1, event: 1, rest: 'The noise pushed you off the path, and the stones go dark again. Catch your breath and walk it once more!',
+    props(A) { A.fresh = null; close9(A, 0); return A.props; },
+    // it begins at the first stone; whoever was set down in the yard does not start it
+    near(A) { const p = dotAt(A, 0); return hero.x < p.x + 24 && Math.hypot(hero.x - p.x, hero.y - p.y) < 30; },
+    left() { const { A } = fight; return hero.x < A.x - 440 || Math.abs(hero.y - A.y) > 190 || hero.x > A.x + 620; },
+    main: wild,
+    always(f, dt) {
+      if ((f.noteT -= dt) <= 0) f.note = ''; const { A } = f; f.at = nearest(A, hero);
+      if (f.open && f.lit < A.dots.length) { const p = dotAt(A, f.lit); if (Math.hypot(hero.x - p.x, (hero.y - p.y) * 1.25) < W9.touch) { f.lit++; title(f); puff(p.x, p.y, GOLDC, 10); A.lights.push({ x: p.x, y: p.y, r: 170, t: 0, l: .7, c: [1, .75, .3] }); } }
+      for (const m of A.foes.slice()) { m.kind === 'r' ? residual(f, m, dt) : wriggle(f, m, dt); if (fight !== f) return; }
+    },
+    struck(f, m, n) { m.hp -= n; m.sting = .12; burst(m.x, m.y, 12, NOISE.slice(1), 10, 50); if (m.hp <= 0) { drop(f.A.foes, m); cellKey = ''; puff(m.x, m.y, NOISE, 16); return true; } if (m.kind === 'w') { m.at = clamp(m.at - (Math.sign(f.at[0] - m.at) || 1) * 4, 1, f.A.trail.length - 2); m.st = 'crawl'; m.hold = .45; } return true; },
+    // the way out also opens for somebody who stands in the yard already
+    idle(A) { if (A.over) { if (!A.fresh) A.fresh = FRESH.map(([x, y]) => ({ x: A.x + x, y: A.y + y, t: 1 })); return; } const inside = hero.x > A.x + 385 && hero.x < A.x + A.out[0] + 14 && Math.abs(hero.y - A.y) < 118 && fight?.A !== A; for (const p of A.props) if (p.out) p.rad = inside ? 0 : 15; },
+    say(A) {
+      if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; const dx = hero.x - A.x, dy = hero.y - A.y;
+      if (A.over) return Math.hypot(dx - A.yard[0], dy - A.yard[1]) < 60 ? 'The wild path touches every old stone. The plain one is right about the new ones. Level ' + A.guard + ' would start here' : '';
+      if (Math.hypot(dx - A.out[0], dy - A.out[1]) < 60 && dx > A.out[0]) return 'A violet curtain. The path begins on the other side, in the west. Go around the rocks'; return dx < -340 && dx > -430 && Math.abs(dy) < 50 ? 'Curtains close the plain way in the middle. Only the wild path is open' : '';
+    },
+    floor(A) { if (!A.over) for (const q of A.veils || []) { if (Math.abs(q.x - camX - W / 2) > W / 2 + 40) continue; const r = q.l + 8; ground(q.x - r, q.y - r, q.x + r, q.y + r, (X, Y, p) => { const a = X - q.x, b = Y - q.y, w = Math.abs(a * q.u + b * q.v), l = Math.abs(a * q.v - b * q.u); if (w < q.l && l < 9 && Math.abs(yOf(X, Y) - yOf(q.x, q.y)) < 9) glowing(p, VIO[l < 2 ? 3 : 2], (1 - l / 9) * 190 | 0, 1); }); }
+      const n = lights9(A), next = fight?.A === A && fight.open ? fight.lit : -1; A.dots.forEach((_, i) => { if (i >= n && i !== next) return; const p = dotAt(A, i); if (Math.abs(p.x - camX - W / 2) > W / 2 + 20) return; const r = i < n ? 15 : 15 + Math.sin(T * 5) * 2; ground(p.x - r, p.y - r, p.x + r, p.y + r, (X, Y, q) => { const d = Math.hypot(X - p.x, (Y - p.y) * 1.35); if (d < r && d > r - 3 || i < n && d < 6) glowing(q, GOLDC[i < n ? 2 : 1], i < n ? 220 : 150 + 90 * Math.sin(T * 5) | 0, 1); }); }); },
+    draw(A, live) {
+      for (const q of A.veils || []) if (!A.over) veil(q, live); for (const m of A.foes) { live.push({ y: m.kind === 'r' && m.st !== 'stuck' ? 1e8 : m.y + 2, f: () => blob(A, m) }); if (m.kind === 'r' && (m.st === 'hover' && m.t > .1 || m.st === 'dart')) live.push({ y: 1e8 - 1, f: () => aimLine(A, m) }); }
+      // the new stones, and how far each is from the plain way
+      for (const s of A.fresh || []) live.push({ y: s.y + 1, f: () => { const z = level(A) + camY, X = s.x - camX, Y = s.y - z - 5 - (1 - s.t) * 190 + Math.sin(T * 2 + s.x) * 1.2; if (X < -9 || X > W + 9) return; if (s.t >= 1) for (let j = Math.min(s.y, A.y); j < Math.max(s.y, A.y); j += 3) px(Math.round(X), Math.round(j - z), NEW9[3], 1, 255); for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const d = Math.abs(i) + Math.abs(j) * 1.1; if (d < 7) px(Math.round(X + i), Math.round(Y + j), NEW9[d < 2 ? 3 : d < 4.5 ? 2 : j > 2 ? 0 : 1], 1, 255); } } });
+    },
+    lights(A) { const l = [], z = level(A), n = lights9(A); for (let i = 0; i < n; i++) { const p = dotAt(A, i); l.push([p.x, p.y, 14 + z, 74, .5, .34, .12]); } if (fight?.A === A) { l.push([hero.x, hero.y, 26 + z, 190, .32, .3, .32]); for (const m of A.foes) l.push([m.x, m.y, 12 + z, 64, .6, .16, .26]); } for (const s of A.fresh || []) if (s.t >= 1) l.push([s.x, s.y, 12 + z, 44, .1, .24, .44]); if (!A.over) l.push([A.x + A.out[0], A.y + A.out[1], 22 + z, 100, .4, .16, .7]); return l; },
+  } });
+}
 // ---------------------------------------------------------------- drawing one frame
 const cv = $('view'), cx = cv.getContext('2d'), lo = mk(W, H), lx = lo.getContext('2d'), img = lx.createImageData(W, H), fb = new Uint32Array(img.data.buffer), gl = mk(W, H), gx = gl.getContext('2d'), gimg = gx.createImageData(W, H), gb = new Uint32Array(gimg.data.buffer), sm = mk(W / 4, H / 4), sx = sm.getContext('2d');
 const lit = new Uint8Array(W * H), emi = new Uint8Array(W * H), dyn = new Uint8Array(W * H), wG = new Uint32Array(W * H), wD = new Uint16Array(W * H), wL = new Uint8Array(W * H), wS = new Uint8Array(W * H), LW = W >> 1, LH = H >> 1, lights = new Float32Array(LW * LH * 3), MOTE = K.vio.slice(1), GLOW = new Set([HC.mStox, HC.mSyla, HC.mTrix, MOTE]);
@@ -5625,7 +5774,7 @@ function draw() {
   // land and buildings that hide the hero turn see-through where he stands
   { const X0 = Math.round(hero.x) - hs.ax - camX, Y0 = Math.round(hy0) - hs.ay - camY; for (let j = 0; j < hs.h; j++) for (let i = (Y0 + j & 1); i < hs.w; i += 2) { const c = hs.px[j * hs.w + i], a = X0 + i, b = Y0 + j; if (c && a >= 0 && b >= 0 && a < W && b < H && wD[b * W + a] > hero.y + 9) px(a, b, c, hs.em[j * hs.w + i], 255); } }
   for (const p of parts) { const c = p.c[clamp(Math.floor((1 - p.t / p.l) * p.c.length), 0, p.c.length - 1)], x = Math.round(p.x - camX + (p.c === MOTE ? Math.sin(T * 2 + p.y) * 3 : 0)), y = Math.round(p.y - yOf(p.x, p.y) - p.z - camY), e = GLOW.has(p.c) ? 1 : 0; px(x, y, c, e, 255); if (p.c !== MOTE && p.t < p.l * .6) { px(x + 1, y, c, e, 255); px(x, y + 1, c, e, 255); } }
-  shade(); post2();
+  shade(); drawWeather(); post2();
 }
 const cloudT = new Uint8Array(65536); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) cloudT[y << 8 | x] = clamp((fbm(x / 32, y / 32, 8) - .36) * 5, 0, 1) * 85 + 170;
 function drawFire(o) {
@@ -5639,11 +5788,11 @@ function drawFire(o) {
 let glows = 0;
 function shade() {
   glows = 0;
-  const m = mood, tg = TIME[target]; for (const k of ['a', 's', 'k']) for (let i = 0; i < 3; i++) m[k][i] += (tg[k][i] - m[k][i]) * .06; m.g += (tg.g - m.g) * .06; m.au += (tg.au - m.au) * .06;
+  const m = mood, tg = lightNow(); for (const k of ['a', 's', 'k']) for (let i = 0; i < 3; i++) m[k][i] += (tg[k][i] - m[k][i]) * .06; m.g += (tg.g - m.g) * .06; m.au += (tg.au - m.au) * .06;
   const near = l => l[0] > camX - l[3] && l[0] < camX + W + l[3], list = [[hero.x, hero.y, 16 + yOf(hero.x, hero.y), 50, .22, .19, .16], ...FIRES.map(f => [f.x, f.y, f.up + 34 + yOf(f.x, f.y), (f.l?.[0] || 170) + Math.sin(T * 9) * 5, ...(f.l?.slice(1) || [.5, .72, 1.05])])];
   for (const s of shots) { if (s.dim) continue; const c = s.c[1]; list.push([s.x, s.y, 12 + yOf(s.x, s.y), 62, (c & 255) / 170, (c >> 8 & 255) / 190, (c >> 16 & 255) / 170]); } for (const l of [...areaLights(), ...relayLights()]) list.push(l); lights.fill(0);
   for (const s of list.concat(...here9.map(c => c.l))) { if (!near(s)) continue; const [X, Y, up, r, cr, cg, cb] = s, x0 = (X - camX) / 2, y0 = (Y - up - camY) / 2, rr = r / 2; for (let j = Math.max(0, y0 - rr | 0); j < Math.min(LH, y0 + rr); j++) for (let i = Math.max(0, x0 - rr | 0); i < Math.min(LW, x0 + rr); i++) { let d = 1 - Math.hypot(i - x0, (j - y0) * 1.3) / rr; if (d <= 0) continue; d = Math.max(0, Math.floor((d * d + bay(i, j) * .07) * 12) / 12) * m.g; const q = (j * LW + i) * 3; lights[q] += cr * d; lights[q + 1] += cg * d; lights[q + 2] += cb * d; } }
-  const [ar, ag, ab] = m.a.map(v => v * gloom), [sr, sg, sb] = m.s.map(v => v * gloom);
+  const [ar, ag, ab] = m.a.map(v => v * gloom * dim9(0)), [sr, sg, sb] = m.s.map(v => v * gloom * dim9(1));
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const q = j * W + i, c = fb[q], e = emi[q]; gb[q] = 0; if (e === 1) { gb[q] = c; glows++; continue; }
     let r, g, b; if (e === 3) { r = m.k[0]; g = m.k[1]; b = m.k[2]; } else if (e === 4) { r = g = b = .74; } else { const l = lit[q] / 255, k = ((j >> 1) * LW + (i >> 1)) * 3; r = ar + sr * l + lights[k]; g = ag + sg * l + lights[k + 1]; b = ab + sb * l + lights[k + 2]; }
@@ -5730,11 +5879,14 @@ const CAVE9 = { 'distribution-den.html': 'Gate to Distribution Den', 'vortex-of-
 const keeper = (w, m) => ATLAS.worlds.flatMap(v => v.marks).find(A => A.frees?.[0] === w.id && A.frees[1] === m.t && !AWAKE.has(A.boss)) || w.marks.find(A => A.k === 'area' && A.guard === m.t && !AWAKE.has(A.boss) && Math.hypot(A.x - m.x, A.y - m.y) < 700);
 const SIGN9 = {
   stone(g, X, Y, m, w, k) { const dull = keeper(w, m); g.beginPath(); g.arc(X, Y, 13 * k, 0, TAU); g.fillStyle = dull ? '#66616e' : +m.t ? '#7a3cd8' : '#d8902a'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = dull ? '#a8c468' : '#fff'; g.stroke(); if (k < .6) return; g.fillStyle = '#fff'; g.font = `700 ${16 * k}px "Segoe UI", sans-serif`; g.fillText(m.t, X, Y + 1); },
-  area(g, X, Y, m, w, k) { const won = AWAKE.has(m.boss); g.beginPath(); for (const [a, b] of [[0, -15], [15, 0], [0, 15], [-15, 0]]) g.lineTo(X + a * k, Y + b * k); g.closePath(); g.fillStyle = won ? '#3c8c44' : '#c02c38'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = '#ffe0a0'; g.stroke(); if (k < .6) return; g.fillStyle = '#fff'; g.font = `700 ${18 * k}px "Segoe UI", sans-serif`; g.fillText(won ? '\u2713' : '!', X, Y + 1); },
+  area(g, X, Y, m, w, k) { const won = AWAKE.has(m.boss); g.beginPath(); for (const [a, b] of [[0, -15], [15, 0], [0, 15], [-15, 0]]) g.lineTo(X + a * k, Y + b * k); g.closePath(); g.fillStyle = won ? '#3c8c44' : m.task ? '#12889c' : '#c02c38'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = '#ffe0a0'; g.stroke(); if (k < .6) return; g.fillStyle = '#fff'; g.font = `700 ${18 * k}px "Segoe UI", sans-serif`; g.fillText(won ? '\u2713' : m.task ? '\u2605' : '!', X, Y + 1); },
   gate(g, X, Y, m, w, k) { g.fillStyle = '#120c18'; g.strokeStyle = '#ffc878'; g.lineWidth = 3 * k; g.beginPath(); g.arc(X, Y - k, 10 * k, Math.PI, 0); g.lineTo(X + 10 * k, Y + 10 * k); g.lineTo(X - 10 * k, Y + 10 * k); g.closePath(); g.fill(); g.stroke(); },
   // an Entangler: a ball with its equator and its needle, grey while it sleeps
   relay(g, X, Y, m, w, k) { const on = LINKED.has(m.t), r = 13 * k; g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fillStyle = on ? '#1c56b0' : '#3c4350'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = on ? '#c8f0ff' : '#8c949e'; g.stroke(); g.lineWidth = 1.6 * k; g.beginPath(); g.ellipse(X, Y, r, r * .36, 0, 0, TAU); g.stroke(); g.strokeStyle = on ? '#ffc850' : '#b0b6be'; g.lineWidth = 3 * k; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + r * .5, Y - r * .72); g.stroke(); },
   place(g, X, Y, m, w, k) { g.beginPath(); g.arc(X, Y, 5 * k, 0, TAU); g.fillStyle = '#fbeecb'; g.fill(); g.lineWidth = 2.5 * k; g.strokeStyle = '#1c1024'; g.stroke(); } };
+// Bosses (red) and events (teal) are on the large maps from the start, pale as long as nobody has been there. tally9: how many a world has
+const met9 = (w, m) => seenAt(w.page, m.x, m.r), tally9 = w => { const l = w.marks.filter(m => m.k === 'area'), e = l.filter(m => m.task).length, b = l.length - e; return [b && b + (b > 1 ? ' bosses' : ' boss'), e && e + (e > 1 ? ' events' : ' event')].filter(Boolean).join(', ') || 'no boss, no event'; };
+const pale9 = (g, w, m, fn) => { g.globalAlpha = m.k !== 'area' || met9(w, m) ? 1 : .62; fn(); g.globalAlpha = 1; };
 function wordsOf(w, m) {
   if (m.k === 'place') return m.t; if (m.k === 'relay') return LINKED.has(m.t) ? 'Entangler, linked with you' : 'Entangler, still asleep'; if (m.k === 'gate') return CAVE9[m.t] || 'A cave'; if (m.k === 'stone') { const A = keeper(w, m), n = +m.t ? 'Stoxel ' + m.t : m.t === 'C' ? 'The Convergence Trial' : 'The Ascension Trial'; return A ? `${n}, asleep. ${A.frees ? 'It wakes up after ' + A.t + ' at the waterhole' : A.task ? 'It wakes up after ' + A.t : A.t + ' guards it'}` : n; }
   return AWAKE.has(m.boss) ? m.t + (m.task ? ' is over' : ' is beaten') : m.t + (m.task || (m.guard ? ', guardian of ' + (m.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + m.guard) : ', a boss'));
@@ -5765,12 +5917,12 @@ function paintWorld(g) {
   drawLand(g, V, w.col === undefined ? [w] : JOINT, 'small', .985);
   // a little darker, so that the signs stand out; the neighbours much darker
   g.fillStyle = 'rgba(12,8,22,.2)'; g.fillRect(0, 0, MW, MH); const [x0, y0] = P(w.x, w.y), [x1, y1] = P(w.x + w.w, w.y + w.h); g.fillStyle = 'rgba(10,6,18,.62)'; g.beginPath(); g.rect(0, 0, MW, MH); g.rect(x0, y0, x1 - x0, y1 - y0); g.fill('evenodd'); g.strokeStyle = 'rgba(251,238,203,.35)'; g.lineWidth = 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
-  const told = [], list = w.marks.filter(q => seenAt(w.page, q.x, q.r)).map(q => ({ q, p: P(q.x, q.r) })).filter(({ p }) => p[0] > -20 && p[1] > -20 && p[0] < MW + 20 && p[1] < MH + 20), order = { place: 0, gate: 1, area: 2, stone: 3, relay: 4 }; list.sort((a, b) => order[a.q.k] - order[b.q.k]);
-  for (const { q, p } of list) { told.push([p[0], p[1], 15, 15]); SPOTS9.push({ X: p[0], Y: p[1], reach: q.k === 'place' ? 11 : 17, say: wordsOf(w, q), go: q }); }
+  const told = [], list = w.marks.filter(q => q.k === 'area' || seenAt(w.page, q.x, q.r)).map(q => ({ q, p: P(q.x, q.r) })).filter(({ p }) => p[0] > -20 && p[1] > -20 && p[0] < MW + 20 && p[1] < MH + 20), order = { place: 0, gate: 1, area: 2, stone: 3, relay: 4 }; list.sort((a, b) => order[a.q.k] - order[b.q.k]);
+  for (const { q, p } of list) { told.push([p[0], p[1], 15, 15]); SPOTS9.push({ X: p[0], Y: p[1], reach: q.k === 'place' ? 11 : 17, say: wordsOf(w, q), go: met9(w, q) ? q : undefined }); }
   const own = w === worldHere(), at = stoodAt(), me = own ? P(at.x, rowAt(at.x, at.y)) : null; if (me) told.push([me[0] + 50, me[1], 70, 18]);
   const free = (x, y, k) => x - k > 4 && x + k < MW - 4 && y > 16 && y < MH - 16 && !told.some(t => Math.abs(t[0] - x) < t[2] + k && Math.abs(t[1] - y) < t[3] + 13);
   if (names9) { g.font = '600 17px Georgia, serif'; for (const { q, p } of list) if (q.k === 'place') { const k = g.measureText(q.t).width / 2 + 10; for (const [a, b] of [[0, 28], [0, -28], [k + 14, 0], [-k - 14, 0], [k * .6, 48], [-k * .6, -48], [0, 66], [0, -66]]) if (free(p[0] + a, p[1] + b, k)) { told.push([p[0] + a, p[1] + b, k, 14]); plaque(g, q.t, p[0] + a, p[1] + b); break; } } }
-  for (const { q, p } of list) SIGN9[q.k](g, p[0], p[1], q, w, 1);
+  for (const { q, p } of list) pale9(g, w, q, () => SIGN9[q.k](g, p[0], p[1], q, w, 1));
   // the ways to the neighbours stand at the edges
   if (w.col !== undefined) { g.font = '600 18px Georgia, serif'; for (const [i, j, X, Y] of [[-1, 0, 0, MH / 2], [1, 0, MW, MH / 2], [0, -1, MW / 2, 20], [0, 1, MW / 2, MH - 20]]) { const o = JOINT.find(q => q.col === w.col + i && q.row === w.row + j), /* only while that edge is in the picture */ seen = i < 0 ? x0 >= 0 : i ? x1 <= MW : j < 0 ? y0 >= 0 : y1 <= MH; if (!o || !seen) continue; const t = i < 0 ? '\u25c0 ' + o.name : i ? o.name + ' \u25b6' : (j < 0 ? '\u25b2 ' : '\u25bc ') + o.name, k = g.measureText(t).width / 2 + 10, x = clamp(X, k + 8, MW - k - 8); plaque(g, t, x, Y, { back: 'rgba(18,42,58,.94)', edge: '#6cb8d8', ink: '#dff4ff', h: 15 }); SPOTS9.push({ X: x, Y, reach: k, high: 16, say: 'Open the map of ' + o.name, open: o }); } }
   if (me && me[0] > 0 && me[1] > 0 && me[0] < MW && me[1] < MH) markMe(...me);
@@ -5780,8 +5932,8 @@ function paintAll(g) {
   view9 = null; const x0 = Math.min(...JOINT.map(w => w.x)), x1 = Math.max(...JOINT.map(w => w.x + w.w)), y0 = Math.min(...JOINT.map(w => w.y)), y1 = Math.max(...JOINT.map(w => w.y + w.h)), top = 6, bh = 566, s = Math.max((x1 - x0) / (MW - 12), (y1 - y0) / bh), lw = (x1 - x0) / s, V = { a: (MW - lw) / 2, b: top, w: lw, h: (y1 - y0) / s, s, x: x0, r: y0 };
   drawLand(g, V, JOINT, 'tiny', .93); const home = worldHere(), known = w => !foggy || visited(w), at = stoodAt();
   const relay9 = w => w.marks.find(m => m.k === 'relay'), ends = w => LINKED.has(w.id) && w !== home;
-  const frame = (w, X, Y, W9, H9, words) => { if (relayFrom && !ends(w)) { g.fillStyle = 'rgba(8,6,16,.55)'; g.fillRect(X, Y, W9, H9); } const mine = w === home, hot = hover?.open === w; g.lineWidth = mine ? 4 : 1.5; g.strokeStyle = mine ? '#ffd050' : hot ? '#fff' : 'rgba(251,238,203,.3)'; if (hot) { g.fillStyle = 'rgba(255,240,200,.12)'; g.fillRect(X, Y, W9, H9); } g.strokeRect(X + 1, Y + 1, W9 - 2, H9 - 2); g.font = `600 ${W9 < 300 ? 18 : 19}px Georgia, serif`; plaque(g, titled(w), X + W9 / 2, words, { h: 16, edge: mine ? '#ffd050' : known(w) ? undefined : '#4c4560', ink: known(w) ? undefined : '#a89cb0' }); SPOTS9.push({ X: X + W9 / 2, Y: Y + H9 / 2, reach: W9 / 2, high: H9 / 2, ...(relayFrom ? { say: w === home ? 'You are here' : ends(w) ? 'Travel to ' + w.name : 'You are not linked with the Entangler of ' + w.name + ' yet', open: ends(w) ? w : null, dark: !ends(w) } : { say: (known(w) ? '' : 'Not visited yet. ') + 'Click to open the map of ' + w.name, open: w }) }); };
-  const sign9 = (w, v) => { const m = relay9(w); if (m && (LINKED.has(w.id) || seenAt(w.page, m.x, m.r))) SIGN9.relay(g, v.a + (m.x - v.x) / v.s, v.b + (m.r - v.r) / v.s, m, w, relayFrom && ends(w) ? 1.15 : .8); };
+  const frame = (w, X, Y, W9, H9, words) => { if (relayFrom && !ends(w)) { g.fillStyle = 'rgba(8,6,16,.55)'; g.fillRect(X, Y, W9, H9); } const mine = w === home, hot = hover?.open === w; g.lineWidth = mine ? 4 : 1.5; g.strokeStyle = mine ? '#ffd050' : hot ? '#fff' : 'rgba(251,238,203,.3)'; if (hot) { g.fillStyle = 'rgba(255,240,200,.12)'; g.fillRect(X, Y, W9, H9); } g.strokeRect(X + 1, Y + 1, W9 - 2, H9 - 2); g.font = `600 ${W9 < 300 ? 18 : 19}px Georgia, serif`; plaque(g, titled(w), X + W9 / 2, words, { h: 16, edge: mine ? '#ffd050' : known(w) ? undefined : '#4c4560', ink: known(w) ? undefined : '#a89cb0' }); if (!relayFrom) { const t = tally9(w), none = t[0] === 'n'; g.font = '600 13px "Segoe UI", sans-serif'; plaque(g, t, X + W9 / 2, words + (w.col === undefined ? -27 : 27), { h: 10, edge: none ? '#c8862c' : 'rgba(0,0,0,0)', ink: none ? '#ffc878' : '#d8ccd8' }); } SPOTS9.push({ X: X + W9 / 2, Y: Y + H9 / 2, reach: W9 / 2, high: H9 / 2, ...(relayFrom ? { say: w === home ? 'You are here' : ends(w) ? 'Travel to ' + w.name : 'You are not linked with the Entangler of ' + w.name + ' yet', open: ends(w) ? w : null, dark: !ends(w) } : { say: (known(w) ? '' : 'Not visited yet. ') + 'Click to open the map of ' + w.name, open: w }) }); };
+  const sign9 = (w, v) => { if (!relayFrom) for (const q of w.marks) if (q.k === 'area') { const X = v.a + (q.x - v.x) / v.s, Y = v.b + (q.r - v.r) / v.s; pale9(g, w, q, () => SIGN9.area(g, X, Y, q, w, .78)); SPOTS9.push({ X, Y, reach: 13, say: wordsOf(w, q), open: w }); } const m = relay9(w); if (m && (LINKED.has(w.id) || seenAt(w.page, m.x, m.r))) SIGN9.relay(g, v.a + (m.x - v.x) / v.s, v.b + (m.r - v.r) / v.s, m, w, relayFrom && ends(w) ? 1.15 : .8); };
   let me = null; for (const pass of [0, 1]) for (const w of JOINT) { if ((w === home) !== !!pass) continue; const X = V.a + (w.col * 6656 - x0) / s, Y = V.b + (w.oy + 560 - y0) / s, last = !JOINT.some(q => q.col === w.col && q.row === w.row + 1), a = w.col ? X : V.a, b = JOINT.some(q => q.col > w.col) ? V.a + ((w.col + 1) * 6656 - x0) / s : V.a + V.w, H9 = last ? V.b + V.h - Y : 3840 / s; frame(w, a, Y, b - a, H9, Y + 24); }
   for (const w of JOINT) sign9(w, V); if (home?.col !== undefined) me = [V.a + (at.x - x0) / s, V.b + (rowAt(at.x, at.y) - y0) / s];
   const W9 = 286, H9 = W9 * .585, gap = 40, X0 = MW / 2 - (BELOW9.length * (W9 + gap) - gap) / 2 + 70, Y0 = MH - H9 - 6; g.font = 'italic 18px Georgia, serif'; g.fillStyle = '#c8bcc8'; g.fillText('Below the ground', X0 - 110, Y0 + H9 / 2);
@@ -5956,11 +6108,83 @@ const relayLights = () => RELAYS.filter(R => R.lit > .05 && Math.abs(R.x - hero.
 function relaySay() { if (beam) return ''; const R = relayNear(110); if (!R) return ''; if (!LINKED.has(R.id)) return 'An Entangler, asleep. Step onto it to wake it'; if (R.lit < 1 || !relayNear(60)) return R.lit < 1 ? 'The Entangler wakes up. You are linked with it now' : ''; return LINKED.size > 1 ? 'Press E to travel to another Entangler' : 'You are linked with this Entangler. Find a second one, then you can travel between them'; }
 function relayKey() { const R = relayNear(60); if (!R || beam || onMap || R.lit < 1 || LINKED.size < 2) return; openMap(true, null); relayFrom = R; paintMap(); tellMap(null); }
 $('say').onclick = relayKey;
-function names(dt) { nameT = fight ? -1 : nameT - dt; let p = '', bd = 1; for (const q of PLACES) { const d = Math.hypot(hero.x - q[1], (hero.y - q[2]) * 1.2) / q[3]; if (d < bd) { bd = d; p = q[0]; } } if (p && p !== here) { here = p; $('name').textContent = p; $('name').style.opacity = 1; nameT = 3; } if (nameT < 0) $('name').style.opacity = 0; let s = ''; for (const c of here9) for (const e of c.e) if (e.say && Math.hypot(hero.x - e.x, hero.y - e.y) < 38) s = e.door ? e.door.say : e.say; for (const A of nearAreas()) s = FIGHTS[A.play].say?.(A) || s; s = relaySay() || s; if ($('say').textContent !== s) $('say').textContent = s; }
+// ---------------------------------------------------------------- time of day and weather
+// The day passes by itself (a whole one takes DAY9 seconds) as long as "Passing" is chosen below the picture. Fights stop the clock.
+// Every world has its own kinds of weather; each spell lasts SPELL9 seconds, and which one comes is fixed by the time and the world.
+// Below the ground there is neither. The pictures of the world map are taken without both (auto9 and sky9 are switched off there).
+const DAY9 = 540, SPELL9 = 75, DEEP9 = /den|caves/.test(PAGE), CALM9 = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const WEATHER9 = { clear: 'Clear', rain: 'Cold rain', ash: 'Falling ash', snow: 'Grey snow', dust: 'Dust storm', fog: 'Fog', rift: 'Rift storm' };
+const HABIT9 = { outpost: ['rain', 'fog', 'ash'], peaks: ['snow', 'fog', 'snow'], savanna: ['dust', 'ash', 'dust'], vortex: ['rift'], rift: ['rift', 'dust', 'ash'], forest: ['rain', 'fog', 'ash'], stocha: ['ash', 'rain', 'ash'], hinter: ['fog', 'dust', 'ash'], delta: ['fog', 'rain'], plains: ['dust', 'fog', 'ash'], void: ['fog', 'ash'], bay: ['rain', 'fog', 'rain'], plateau: ['dust', 'rain', 'ash'], nexus: ['rift', 'ash'] };
+let auto9 = !DEEP9, age9 = DAY9 * .2, sky9 = DEEP9 ? 'clear' : 'auto', bolt9 = 0, saved9 = 0; const wet9 = { k: 'clear', s: 0 };
+if (!DEEP9) try { const o = JSON.parse(localStorage.getItem('statistica-clock') || '{}'); if (o.age >= 0) age9 = o.age; if (o.still in TIME) { auto9 = false; target = o.still; } if (WEATHER9[o.sky]) sky9 = o.sky; } catch { /* a new day */ }
+const keepClock = () => { if (!DEEP9) try { localStorage.setItem('statistica-clock', JSON.stringify({ age: Math.round(age9), still: auto9 ? '' : target, sky: sky9 })); } catch { /* only for this visit */ } };
+// the light of the moment: [from when, which light]; between two entries it changes slowly
+const HOURS9 = [[0, 'day'], [.42, 'day'], [.52, 'dusk'], [.58, 'dusk'], [.68, 'night'], [.86, 'night'], [.93, 'dusk'], [1, 'day']];
+function lightNow() {
+  // nights that come by themselves are a little lighter than the button, so that walking on stays easy
+  const at = t => { if (t !== 'night') return TIME[t]; const a = TIME.night, b = TIME.dusk, f = (p, q) => lerp(p, q, .24); return { g: a.g, au: a.au, k: a.k, a: a.a.map((v, i) => f(v, b.a[i])), s: a.s.map((v, i) => f(v, b.s[i])) }; };
+  if (!auto9) return TIME[target]; const c = age9 / DAY9 % 1, i = HOURS9.findIndex(h => h[0] > c), [a, x] = HOURS9[i - 1], [b, y] = HOURS9[i]; if (x === y) return at(x);
+  const k = smooth01(a, b, c), P = at(x), Q = at(y), m = (p, q) => lerp(p, q, k), o = { g: m(P.g, Q.g), au: m(P.au, Q.au) }; for (const q of ['a', 's', 'k']) o[q] = P[q].map((v, n) => m(v, Q[q][n])); return o;
+}
+// what the weather should be now
+function forecast9() {
+  if (DEEP9 || fight || inHouse()) return 'clear'; if (sky9 !== 'auto') return sky9; const w = worldHere(), l = HABIT9[w?.id]; if (!l) return 'clear';
+  const r = ih(Math.floor(age9 / SPELL9) * 7 + 3, w.nr * 13 + 1); return r < .45 ? 'clear' : l[Math.floor((r - .45) / .55 * l.length)];
+}
+let want9 = 'clear';
+function passTime(dt) {
+  if (!fight) age9 += dt; if ((saved9 += dt) > 5) { saved9 = 0; keepClock(); } if (frameNo % 15 === 0) want9 = forecast9();
+  if (inHouse()) wet9.s = 0; if (wet9.k === want9) wet9.s = Math.min(want9 === 'clear' ? 0 : 1, wet9.s + dt / 5); else if ((wet9.s -= dt / 2.5) <= 0) { wet9.s = 0; wet9.k = want9; }
+  // far lightning lights up the land for a moment
+  bolt9 = Math.max(0, bolt9 - dt * 3.4); if (!CALM9 && wet9.s > .7 && (wet9.k === 'rift' || wet9.k === 'rain' && here9x() === 'bay') && Math.random() < dt / 8) bolt9 = .8 + Math.random() * .2;
+}
+const here9x = () => worldHere()?.id;
+// how much of the light comes through: [all around, from the sun]
+const DIM9 = { rain: [.88, .5], ash: [.9, .6], snow: [.96, .65], dust: [.96, .7], fog: [1, .55], rift: [.84, .5] };
+const dim9 = n => { const d = DIM9[wet9.k]; return (d ? lerp(1, d[n], wet9.s * Math.min(1, mood.a[1] / .5)) : 1) * (1 + bolt9 * (n ? .2 : .55)); };
+// a veil over the whole picture, in soft clouds that move with the wind; around the hero it is thinner. R, G, B: its colour in full light
+function haze9(r, g, b, most, vx, vy) {
+  const l = Math.min(1, mood.a[1] + mood.s[1] * .55) * gloom, C = (255 << 24 | Math.min(255, b * l) << 16 | Math.min(255, g * l) << 8 | Math.min(255, r * l)) >>> 0, c1 = C & 0xff00ff, c2 = C >> 8 & 255, a = Math.round(T * vx), d = Math.round(T * vy), top = most * wet9.s * 16;
+  for (let j = 0; j < LH; j++) { const Y = (j * 2 + camY) >> 1, r1 = (Y + d & 255) << 8, r2 = ((Y >> 1) - d + 90 & 255) << 8; for (let i = 0; i < LW; i++) {
+    const X = (i * 2 + camX) >> 1, v = ((cloudT[r1 | X - a & 255] - 170) * .6 + (cloudT[r2 | (X >> 1) - (a >> 1) + 40 & 255] - 170) * .4) / 85, near = Math.min(1, .35 + ((i - LW / 2) ** 2 + ((j - LH / 2 - 8) * 1.3) ** 2) / 9000), q = Math.floor(top * (.25 + v * .75) * near + bay(i, j)); if (q <= 0) continue;
+    for (let n = 0; n < 4; n++) { const o = (j * 2 + (n >> 1)) * W + i * 2 + (n & 1), f = fb[o]; fb[o] = (255 << 24 | ((f & 0xff00ff) * (16 - q) + c1 * q >>> 4) & 0xff00ff | ((f >> 8 & 255) * (16 - q) + c2 * q >> 4) << 8) >>> 0; } } }
+}
+function drawWeather() {
+  const { k, s } = wet9; if (s <= 0) return; const l = Math.min(1, .25 + (mood.a[1] + mood.s[1] * .55) * .85) * gloom, paint = (r, g, b) => (255 << 24 | b * l << 16 | g * l << 8 | r * l) >>> 0, wrap = (v, n) => ((v % n) + n) % n;
+  const dot = (x, y, c, a) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; const q = y * W + x; fb[q] = a >= 1 ? c : mixc(fb[q], c, a); };
+  if (k === 'rain') {
+    haze9(112, 126, 148, .3, 22, 4); const c = paint(176, 196, 216); for (let i = 0; i < 430 * s; i++) { const v = 560 + ih(i, 3) * 200, y = wrap(ih(i, 1) * 900 + T * v - camY, H + 24) - 12, x = wrap(ih(i, 2) * 1500 - T * v * .2 - camX, W + 24) - 12, n = 5 + (i & 3) * 2; for (let q = 0; q < n; q++) dot(x + q * .2, y - q, c, .42 - q * .03); }
+    // drops that burst on the ground
+    for (let i = 0; i < 110 * s; i++) { const t = T * 3.2 + ih(i, 8) * 9, n = Math.floor(t), f = t - n, x = wrap(ih(i, n) * W - camX, W) | 0, y = wrap(ih(n, i + 50) * H - camY, H) | 0; if (!wG[y * W + x]) continue; const r = 1 + f * 2.4; dot(x - r, y - (f < .5 ? 1 : 0), c, .6 * (1 - f)); dot(x + r, y - (f < .5 ? 1 : 0), c, .6 * (1 - f)); if (f < .35) dot(x, y - 2, c, .6); }
+  } else if (k === 'ash' || k === 'snow') {
+    const A = k === 'ash', N = (A ? 460 : 480) * s, C = A ? [paint(186, 178, 176), paint(122, 114, 118), paint(224, 216, 210)] : [paint(214, 216, 224), paint(166, 170, 184), paint(236, 236, 240)]; haze9(A ? 128 : 168, A ? 118 : 174, A ? 120 : 190, A ? .44 : .36, A ? 7 : 16, 2);
+    for (let i = 0; i < N; i++) { const v = (A ? 22 : 44) + ih(i, 3) * 26, y = wrap(ih(i, 1) * 900 + T * v - camY, H + 8) - 4, x = wrap(ih(i, 2) * 1500 + T * (A ? 9 : 26) + Math.sin(T * (.6 + ih(i, 5)) + i) * (A ? 14 : 8) - camX, W + 8) - 4, c = C[i % 3]; dot(x, y, c, .9); if (A || i % 3 === 0) { dot(x + 1, y, c, .9); dot(x, y + 1, C[1], .8); } if (i % 5 === 0) { dot(x + 1, y + 1, c, .8); if (Math.sin(T * 3 + i) > 0) dot(x + 2, y + 1, c, .7); else dot(x - 1, y, c, .7); } }
+    // a few flakes of the ash still glow
+    if (A) for (let i = 0; i < 16 * s; i++) { const y = wrap(ih(i, 31) * 900 + T * 30 - camY, H), x = wrap(ih(i, 32) * 1500 + T * 12 + Math.sin(T + i) * 18 - camX, W); if (Math.sin(T * 2.3 + i * 2) > -.2) dot(x, y, K.fire[1], .9), dot(x + 1, y, K.fire[0], .9); }
+  } else if (k === 'dust') {
+    haze9(206, 158, 104, .78, 120, 6); const c = [paint(232, 196, 140), paint(150, 112, 76)]; for (let i = 0; i < 260 * s; i++) { const v = 330 + ih(i, 3) * 260, x = wrap(ih(i, 2) * 1500 + T * v - camX, W + 30) - 15, y = wrap(ih(i, 1) * 900 + Math.sin(T * 2 + i) * 7 + T * 24 - camY, H), n = 3 + i % 8; for (let q = 0; q < n; q++) dot(x - q, y, c[i & 1], .85 - q * .07); }
+  } else if (k === 'fog') { haze9(182, 188, 200, .74, 9, 1.5); }
+  else if (k === 'rift') {
+    haze9(126, 70, 196, .42, 46, -9); for (let i = 0; i < 90 * s; i++) { const v = 40 + ih(i, 3) * 70, y = wrap(ih(i, 1) * 900 - T * v - camY, H), x = wrap(ih(i, 2) * 1500 + T * 60 + Math.sin(T * 1.4 + i) * 16 - camX, W), c = K.vio[1 + (i + (T * 3 | 0)) % 3]; dot(x, y, c, .95); dot(x, y - 1, c, .8); if (i % 3 === 0) { dot(x - 1, y + 1, K.vio[1], .6); dot(x + 1, y, c, .7); } }
+  }
+}
+// ---------------------------------------------------------------- the name of the world, shown to everybody who walks into it
+let inWorld9 = '', newWorld9 = 0, titleT9 = 0;
+function worldName(dt) {
+  titleT9 -= dt; const e = $('world'); if (titleT9 <= 1 || fight) e.style.opacity = 0; // faded out before the name of the place follows
+   if (inWorld9 && frameNo % 6) return; const w = worldHere(); if (!w || w.id === inWorld9 || fight) { newWorld9 = T; return; }
+  // not at once: whoever only steps over the edge and back again sees nothing
+  if (inWorld9 && T - newWorld9 < .7) return; inWorld9 = w.id; titleT9 = 5.4; nameT = 0; $('name').style.opacity = 0; e.replaceChildren(Object.assign(document.createElement('small'), { textContent: w.nr && w.id !== 'caves' ? 'World ' + w.nr : w.nr ? 'Below the ground' : 'Where it begins' }), Object.assign(document.createElement('b'), { textContent: w.name })); e.style.opacity = 1;
+}
+// ---------------------------------------------------------------- the buttons below the picture
+if (DEEP9) { $('weather').style.display = 'none'; $('times').querySelector('[data-time=auto]').remove(); }
+else { $('sky').append(new Option('By itself', 'auto'), ...Object.entries(WEATHER9).map(([k, n]) => new Option(n, k))); $('sky').value = sky9; $('sky').onchange = e => { sky9 = e.target.value; want9 = forecast9(); keepClock(); e.target.blur(); }; }
+const showTime = () => { for (const q of $('times').children) q.setAttribute('aria-pressed', q.dataset.time === (auto9 ? 'auto' : target)); }; showTime();
+function names(dt) { nameT = fight ? -1 : nameT - dt; let p = '', bd = 1; for (const q of PLACES) { const d = Math.hypot(hero.x - q[1], (hero.y - q[2]) * 1.2) / q[3]; if (d < bd) { bd = d; p = q[0]; } } if (p && p !== here && titleT9 <= 0 /* the name of a new world comes first */) { here = p; $('name').textContent = p; $('name').style.opacity = 1; nameT = 3; } if (nameT < 0) $('name').style.opacity = 0; let s = ''; for (const c of here9) for (const e of c.e) if (e.say && Math.hypot(hero.x - e.x, hero.y - e.y) < 38) s = e.door ? e.door.say : e.say; for (const A of nearAreas()) s = FIGHTS[A.play].say?.(A) || s; s = relaySay() || s; if ($('say').textContent !== s) $('say').textContent = s; }
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (e.target.tagName === 'SELECT') return; if (/^(arrow\w+|[wasd])$/.test(k)) { keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); } if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); keys.add(' '); attack(); } if (k === 'm' && !beam) openMap(!onMap); if (k === 'e' && !e.repeat) relayKey(); if (k === 'tab' && !/^(BUTTON|A|INPUT)$/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat && !onMap) switchOver(); } if (k === 'escape') onMap ? openMap(false) : switchOver(false); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 $('full').onclick = e => { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen(); e.target.blur(); };
-for (const b of $('times').children) b.onclick = () => { target = b.dataset.time; for (const q of $('times').children) q.setAttribute('aria-pressed', q === b); b.blur(); };
+for (const b of $('times').children) b.onclick = () => { auto9 = b.dataset.time === 'auto'; if (!auto9) target = b.dataset.time; showTime(); keepClock(); b.blur(); };
 // the buttons below the picture: first a world is chosen, then only the places of that world are shown. The list follows the hero into the next world
 const groupOf = (l, words) => { const g = document.createElement('optgroup'); g.label = words; g.append(...l); return g; }, byNr = l => [...l].sort((a, b) => a.nr - b.nr);
 function showPlaces(w) {
@@ -5992,7 +6216,7 @@ const stats = window.stats = { ms: 0, worst: 0 };
   (function loop(now) {
     const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = performance.now(); frameNo++; const miss = wish();
     // wait for the land after a jump; while walking it is always ready ahead of you
-    if (miss && !pass && (first || miss > 5 && !beam)) { $('load').style.display = 'grid'; draw(true); } else { if (first) { first = false; stats.load = performance.now() - t0; } $('load').style.display = 'none'; if (!onMap) { update(dt); draw(); names(dt); } nearZones(); mapsLive(); followPlaces(); }
+    if (miss && !pass && (first || miss > 5 && !beam)) { $('load').style.display = 'grid'; draw(true); } else { if (first) { first = false; stats.load = performance.now() - t0; } $('load').style.display = 'none'; if (!onMap) { update(dt); passTime(dt); draw(); worldName(dt); names(dt); } nearZones(); mapsLive(); followPlaces(); }
     const ms = performance.now() - t; stats.ms = lerp(stats.ms, ms, .05); stats.worst = Math.max(stats.worst * .995, ms); stats.miss = miss; requestAnimationFrame(loop);
   })(t0);
 }

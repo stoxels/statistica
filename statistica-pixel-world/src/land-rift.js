@@ -17,7 +17,7 @@ const POLE9 = [R('#4a1a14 #8c3020 #d8502c #ff8a50 #ffd0a0'), R('#14284a #205088 
 // name, centre, size, arrival point
 const PLACES = [
   ['Prediction Plateau', 4800, 1420, 800, 4759, 1510], ['The OLS Observatory', 4640, 2060, 420, 4620, 2200], ['Correlation Canyon', 4480, 3625, 260, 4480, 3700], ['Outlier Obsidian Obelisk', 6180, 3060, 400, 6060, 3130], ['The Sum of Squares Spire', 5640, 3650, 440, 5560, 3740],
-  ['The Avenue of Generations', 3660, 2010, 300, 3660, 2130], ['The Colony of Vors', 6232, 1872, 300, 6226, 1960], ['The Pier Beyond the Data', 5700, 2860, 260, 5700, 2960], ['The Overfitted Path', 1565, 1300, 460, 1565, 1302], ['The Fall That Rises', 3350, 3310, 200, 3290, 3400],
+  ['The Avenue of Generations', 3660, 2010, 300, 3660, 2130], ['The Colony of Vors', 6232, 1872, 300, 6226, 1960], ['The Pier Beyond the Data', 5700, 2860, 260, 5700, 2960], ['The Overfitted Path', 1565, 1300, 460, 1090, 1306], ['The Fall That Rises', 3350, 3310, 200, 3290, 3400],
   ['Gradient Descent Gorge', 3150, 2700, 620, 3190, 2720], ['Least Squares Lake', 1500, 2150, 860, 2330, 2130], ['Residual Ravine', 1700, 3040, 620, 1640, 3160], ['The Leverage Point', MAGNET9.x, MAGNET9.y, 340, 1950, 3445],
 ];
 const ROAD = lines([curve([[3660, 1770, 24], [3900, 1890, 24], [4125, 1950, 26], [4400, 2140, 26], [4673, 2225, 34], [4950, 2130, 24], [5130, 2010, 24]])]);
@@ -49,7 +49,7 @@ const rot = (x, y) => { let b = 0; for (const p of at(SPOT, x, y)) b = Math.max(
 const FITS = [[1080, 2190], [1230, 2120], [1700, 2250], [1390, 2050], [1590, 2020], [1700, 1950], [1890, 1980]], STARL = [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6]].map(([a, b]) => [...FITS[a], ...FITS[b]]);
 const line = (x, y, a, b, c, d) => { const dx = c - a, dy = d - b, t = clamp(((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - a - dx * t, y - b - dy * t); };
 // ---------------------------------------------------------------- the observatory, and the empty houses of the colony
-const PARTS = [], part = (t, x, y, o) => PARTS.push({ t, x, y, id: PARTS.length, ...o }); part('gable', OBS.x, OBS.y, { w: 104, d: 60, h: 66, g: .95 });
+const PARTS = [], part = (t, x, y, o) => PARTS.push({ t, x, y, id: PARTS.length, ...o }); part('gable', OBS.x, OBS.y, { w: 128, d: 60, h: 66, g: .95, wins: [-104, -74, -44, 44, 74, 104] });
 for (const [x, y] of [[4060, 1760], [5480, 2380], [5820, 2300], [2560, 2360], [1980, 2640], [1180, 3380], [1940, 3580], [4960, 3960], [4480, 4180], [3780, 2360], [700, 2420], [5880, 4120], [3560, 2900]]) part('ruin', x, y, { w: 50, d: 34, h: 34, door: ih(x, 3) * 36 - 18 });
 const partBox = p => [p.x - p.w - 12, p.y - p.d - 12, p.x + p.w + 12, p.y + p.d + 12]; let BUILT = index(PARTS, partBox);
 function built(x, y) {
@@ -70,26 +70,34 @@ const CRAG = (() => { const r = rng(5252), o = []; for (let t = 0; t < 2600 && o
   if (NORTH) T5 = [...TRAIL0, curve([[-491, 2560, 15], [-306, 2600, 15], [-96, 2560, 15], [114, 2480, 15], [314, 2400, 15], [420, 2300, 14]]), curve([[-426, 4160, 20], [-256, 3900, 18], [-96, 3620, 18], [100, 3420, 17], [420, 3395, 16], [760, 3260, 16]]), curve([[2792, 360, 20], [2800, 490, 19], [2750, 640, 18], [2600, 820, 18], [2450, 1020, 18], [2380, 1190, 17], [2380, 1310, 16]]), curve([[3140, 1300, 16], [3130, 1160, 16], [3120, 1000, 16], [3060, 820, 16], [2920, 680, 16], [2800, 540, 16]]), curve([[5130, 350, 18], [5150, 500, 18], [5110, 680, 18], [5060, 860, 18], [5020, 1060, 18], [5000, 1260, 17], [4980, 1490, 17]])];
   // the ways to the places of the Stoxels; three old ones run differently now
   TRAIL = lines([...T5.filter(l => ![TRAIL0[4], TRAIL0[5], TRAIL0[10]].includes(l)), ...[[[3660, 1770, 20], [3660, 1960, 20], [3660, 2130, 20]], [[3660, 2106, 18], [3590, 2102, 18], [3500, 2092, 18], [3230, 2050, 18], [3165, 2050, 17]], [[3660, 2110, 16], [3820, 2130, 16], [3980, 2050, 16], [4125, 1950, 18]], [[4640, 2130, 18], [4640, 2330, 18], [4640, 2540, 18]], [[5600, 2200, 16], [5630, 2380, 16], [5700, 2540, 16], [5700, 2680, 16]], [[6180, 2200, 16], [6216, 2060, 16], [6230, 1905, 16]], [[4480, 3770, 17], [4480, 3660, 17], [4480, 3550, 17]], [[5300, 3720, 15], [5420, 3800, 15], [5500, 3870, 15]], [[1850, 2528, 15], [1850, 2440, 15]],
-    [[3215, 2700, 17], [2985, 2730, 18], [2610, 2650, 18], [2400, 2560, 17], [2140, 2490, 18], [2330, 2120, 18], [2440, 1780, 18], [2380, 1660, 17], [2380, 1310, 17], [2150, 1296, 15], [1900, 1300, 14], [1560, 1300, 14], [1230, 1300, 14], [1130, 1290, 15]]].map(curve)]);
+    [[3215, 2700, 17], [2985, 2730, 18], [2610, 2650, 18], [2400, 2560, 17], [2140, 2490, 18], [2330, 2120, 18], [2440, 1780, 18], [2380, 1660, 17], [2380, 1310, 17], [2250, 1298, 15], [2040, 1298, 15]],
+    // from the west up the cliff to the beginning of the overfitted path
+    [[330, 1800, 14], [560, 1745, 14], [700, 1722, 15], [758, 1690, 15], [760, 1560, 15], [762, 1440, 15], [850, 1350, 15], [970, 1306, 15], [1080, 1300, 15], [1172, 1300, 14]]].map(curve)]);
   return o.filter(c => lineD(TRAIL, c[0], c[1]) > c[2] + 24 && magnetE(c[0], c[1]) > 1.35); })();
 const blockBox = c => [c[0] - c[2] - 90, c[1] - c[3] - 90, c[0] + c[2] + 90, c[1] + c[3] + 90]; let BLOCKS = index([...MESAS.map(m => [...m, 5]), ...CRAG], blockBox);
 // ---------------------------------------------------------------- the places of the Stoxels, and the two gates. They came later: everything scattered by chance above keeps its place
-// AVE5: avenue of the generations (1). YARD5: lamps in front of the observatory (2). RAIN5: garden on the plateau (3). PIER5: planks into the unknown (4). CROWD5: the many small stones (5).
-// COURT5: squares of light (6). TWIN5: Correlation Canyon (7). BOWL5: bowl of small steps (8). FALL5: the fall that rises (9). DRY5: the dry spring (11). JETTY5: in the lake (12). OVER5: the overfitted path (13). SEED5: where everything runs together (C)
+// AVE5: avenue of the generations (12). YARD5: lamps in front of the observatory (11). RAIN5: garden on the plateau (13). PIER5: planks into the unknown (10). CROWD5: the many small stones (9).
+// COURT5: squares of light (8). TWIN5: Correlation Canyon (7). BOWL5: bowl of small steps (5). FALL5: the fall that rises (6). DRY5: the dry spring (1). JETTY5: in the lake (3). OVER5: the overfitted path (2). SEED5: where everything runs together (C)
+const TOWER5 = 168, HALLS5 = [[4436, 2026, 72, 44, 48, 1, [-48, 48]], [4884, 2000, 62, 42, 46, 2, [-40, 40]], [4990, 1872, 64, 42, 48, 3, [-42, 42]]], GRAVES5 = { x: 4500, y: 1838 };
 const AVE5 = { x: 3660, y: 2205, gen: [1868, 1916, 1964, 2012, 2060], w: 62 }, YARD5 = { x: OBS.x, y: 2590, a: 96, b: 64, rows: [2290, 2346, 2402, 2458, 2514] }, RAIN5 = { x: 4700, y: 1405, a: 204, b: 86 }, PIER5 = { x: 5700, y0: 2660, y1: 3010, h: 166 }, COLONY5 = { x: 6232, y: 1872 }, CROWD5 = { x: 6030, y: 3062, a: 124, b: 84 }, COURT5 = { x: SPIRE.x, y: 3880, a: 224, b: 116 },
   TWIN5 = { x: 4480, y: 3625, d: 120, a: 72, b: 98, h: 92 }, BOWL5 = { x: 3262, y: 4060, a: 172, b: 114 }, FALL5 = { x: 3385, y: 3290, a: 62, b: 30 }, DRY5 = { x: 475, y: 2735, a: 116, b: 70 }, JETTY5 = { x: 1850, y0: 2450, y1: 2275, a: 56, b: 40 }, OVER5 = { x0: 1230, x1: 1900, y: 1300 }, SEED5 = { x: 3122, y: 2191, a: 128, b: 84 }, MOUND5 = [[GATE.x, 1606, 196, 66, 128]];
 const MOSS5 = R('#1e2c1a #2e4626 #446436 #64864a #8eac62'), WOOD5 = R('#22160f #3c2818 #5c4028 #80603c #a68454 #c8a878'), QUARTZ5 = R('#5c5470 #8c84a0 #b8b0c4 #dcd6e0 #f6f2f4');
 const inside5 = (o, x, y) => Math.hypot((x - o.x) / o.a, (y - o.y) / o.b);
-// the eleven stones of the overfitted path, and the path itself, which touches every single one of them
-const DOTS5 = [-34, 58, -70, 22, 74, -62, -16, 66, -74, 40, -28].map((d, i) => [OVER5.x1 - i * 67, OVER5.y + d]), WILD5 = curve([[OVER5.x1 + 62, OVER5.y, 6], ...DOTS5.map(p => [...p, 6]), [OVER5.x0 - 64, OVER5.y, 6]]), WILDI5 = lines([WILD5]);
+// the eleven stones of the overfitted path from west to east, and the path itself, which touches every single one of them
+const DOTS5 = [-60, 66, -74, 58, -64, 76, -58, 70, -76, 60, -66].map((d, i) => [OVER5.x0 + i * 67, OVER5.y + d]), WILD5 = curve([[OVER5.x0 - 64, OVER5.y, 11], ...DOTS5.map(p => [...p, 11]), [OVER5.x1 + 62, OVER5.y, 11]]), WILDI5 = lines([WILD5]);
+// It lies in a trench between two ridges of rock: whoever comes from the west has to walk along it, there is no way around. Behind it a small yard with the Stoxel,
+// open to the east. r: from the middle line to the foot of the rock, w: how thick the rock is, gap: half width of the way out
+const WALL5 = { x0: 1190, x1: 2000, r: 112, w: 46, gap: 24, pit0: 1196, pit1: 1940, deep: 78 };
 // flat ground under the places: middle, half width, half depth, how high
-const FLAT5 = [[3660, 2010, 130, 260, 160], [YARD5.x, 2400, 150, 280, 160], [RAIN5.x, RAIN5.y, 250, 112, 274], [PIER5.x, 2620, 60, 70, 160], [COLONY5.x, COLONY5.y, 250, 165, 161], [CROWD5.x + 40, CROWD5.y, 210, 110, 45], [COURT5.x, COURT5.y - 40, 260, 180, 45], [TWIN5.x, TWIN5.y, 240, 150, 45], [1565, OVER5.y, 480, 112, 270]], FLATI5 = index(FLAT5, q => [q[0] - q[2] * 1.4, q[1] - q[3] * 1.4, q[0] + q[2] * 1.4, q[1] + q[3] * 1.4]);
+const FLAT5 = [[4630, 1960, 330, 170, 160], [3660, 2010, 130, 260, 160], [YARD5.x, 2400, 150, 280, 160], [RAIN5.x, RAIN5.y, 250, 112, 274], [PIER5.x, 2620, 60, 70, 160], [COLONY5.x, COLONY5.y, 250, 165, 161], [CROWD5.x + 40, CROWD5.y, 210, 110, 45], [COURT5.x, COURT5.y - 40, 260, 180, 45], [TWIN5.x, TWIN5.y, 240, 150, 45], [1610, OVER5.y, 560, 140, 270]], FLATI5 = index(FLAT5, q => [q[0] - q[2] * 1.4, q[1] - q[3] * 1.4, q[0] + q[2] * 1.4, q[1] + q[3] * 1.4]);
 // where nothing wild grows, and no creature lives
-const CLEAR5 = [[3660, 2000, 120, 290], [YARD5.x, 2440, 130, 240], [YARD5.x, YARD5.y, 190, 120], [RAIN5.x, RAIN5.y, 236, 112], [PIER5.x, 2650, 70, 90], [PIER5.x, 3010, 90, 190], [COLONY5.x, COLONY5.y, 130, 96], [CROWD5.x, CROWD5.y, 150, 106], [COURT5.x, COURT5.y - 30, 250, 170], [TWIN5.x, TWIN5.y, 290, 200], [BOWL5.x, BOWL5.y, 210, 142], [FALL5.x - 30, FALL5.y + 30, 130, 90], [DRY5.x, DRY5.y, 130, 82], [JETTY5.x, 2430, 80, 130], [1565, OVER5.y, 500, 122], [SEED5.x, SEED5.y, 120, 80], [GATE.x, 1660, 220, 130]];
+const CLEAR5 = [[4620, 1960, 440, 196], [3660, 2000, 120, 290], [YARD5.x, 2440, 130, 240], [YARD5.x, YARD5.y, 190, 120], [RAIN5.x, RAIN5.y, 236, 112], [PIER5.x, 2650, 70, 90], [PIER5.x, 3010, 90, 190], [COLONY5.x, COLONY5.y, 130, 96], [CROWD5.x, CROWD5.y, 150, 106], [COURT5.x, COURT5.y - 30, 250, 170], [TWIN5.x, TWIN5.y, 290, 200], [BOWL5.x, BOWL5.y, 210, 142], [FALL5.x - 30, FALL5.y + 30, 130, 90], [DRY5.x, DRY5.y, 130, 82], [JETTY5.x, 2430, 80, 130], [1565, OVER5.y, 620, 240], [1130, OVER5.y, 150, 110], [SEED5.x, SEED5.y, 120, 80], [GATE.x, 1660, 220, 130]];
 const clear5 = (x, y, k = 1) => CLEAR5.every(q => Math.hypot((x - q[0]) / q[2], (y - q[1]) / q[3]) > k);
 BLOCKS = index([...MESAS.map(m => [...m, 5]), ...CRAG.filter(c => CLEAR5.every(q => Math.hypot((c[0] - q[0]) / (q[2] + c[2]), (c[1] - q[1]) / (q[3] + c[2])) > 1.05))], blockBox);
 CHASM = lines(CHASM0.filter((l, i) => i !== 2));
-for (const [x, y] of [[-160, -74], [0, -112], [160, -74], [-186, 46], [186, 46]]) part('ruin', COLONY5.x + x, COLONY5.y + y, { w: 50, d: 34, h: 34, door: 0 }); part('dome', OBS.x, OBS.y - 4, { w: 50, d: 50, h: 88 }); BUILT = index(PARTS, partBox);
+for (const [x, y] of [[-160, -74], [0, -112], [160, -74], [-186, 46], [186, 46]]) part('ruin', COLONY5.x + x, COLONY5.y + y, { w: 50, d: 34, h: 34, door: 0 }); part('dome', OBS.x, OBS.y - 4, { w: 58, d: 58, h: TOWER5 });
+// the houses around the observatory: where the gauges hang, where Trix slept, where the logbooks lie (s: kind of roof); and the walls of huts that nobody mended
+for (const [x, y, w, d, h, s, wins] of HALLS5) part('gable', x, y, { w, d, h, g: .9, s, wins }); for (const [x, y, door] of [[4262, 1936, 10], [4330, 1826, -12], [4800, 1846, 0], [4176, 1850, 6]]) part('ruin', x, y, { w: 46, d: 32, h: 32, door }); BUILT = index(PARTS, partBox);
 // gives the height at one of the places, or null. m goes to shape5.m
 function shape5(x, y, h, m, base) {
   shape5.m = m; let X, Y, E;
@@ -98,6 +106,12 @@ function shape5(x, y, h, m, base) {
   for (const q of MOUND5) { X = Math.abs(x - q[0]); Y = y - q[1]; if (X > q[2] + 40 || Math.abs(Y) > q[3] + 50) continue; const dx = X - q[2], dy = Math.abs(Y) - q[3], d = (dx > 0 && dy > 0 ? Math.hypot(dx, dy) : Math.max(dx, dy)) + (noise(X * .03 + 5, y * .03) - .5) * 30 * smooth01(40, 90, X) + (noise(X * .09, y * .08 + 9) - .5) * 9, k = cliff(12 - d); if (k <= 0) continue; h += q[4] * k * (1 - .5 * Math.exp(-((X / 30) ** 2)) + .12 * Math.exp(-(((X - 74) / 34) ** 2))); if (k < .985 || X < 70) shape5.m = 5; }
   // Correlation Canyon: two walls with a way between them
   X = Math.abs(Math.abs(x - TWIN5.x) - TWIN5.d); Y = Math.abs(y - TWIN5.y); if (X < TWIN5.a + 30 && Y < TWIN5.b + 30) { const u = Math.abs(x - TWIN5.x), d = Math.max(X - TWIN5.a, Y - TWIN5.b) + Math.max(0, X + Y - TWIN5.a - TWIN5.b + 30) * .5 + (noise(u * .05 + 3, y * .035) - .5) * 20, k = cliff(10 - d); if (k > 0) { h += TWIN5.h * k; if (k < .985) shape5.m = 5; } }
+  // the overfitted path: a trench with the paths left standing in it, and the ridges around it
+  if (x > 1100 && x < 2240 && Math.abs(y - OVER5.y) < 230) {
+    const d = Math.hypot(x - clamp(x, WALL5.x0, WALL5.x1), y - OVER5.y) - WALL5.r, rough = (noise(x * .035 + 3, y * .04) - .5) * 14 + (noise(x * .11, y * .1 + 7) - .5) * 6;
+    if (d < 6 && x > WALL5.pit0 && x < WALL5.pit1) { const e = Math.min(lineD(WILDI5, x, y), Math.abs(y - OVER5.y) - 11, ...DOTS5.map(p => Math.hypot(x - p[0], (y - p[1]) * 1.25) - 17)), k = smooth01(0, 5, Math.min(e, x - WALL5.pit0, WALL5.pit1 - x)); if (k > 0) { h -= WALL5.deep * k; shape5.m = 11; } }
+    const way = x > WALL5.x1 ? Math.abs(y - OVER5.y + 2) - WALL5.gap : 99, k = smooth01(0, 9, Math.min(d, WALL5.w + rough - d, x - WALL5.x0 + 14 + rough, way)); if (k > 0) { h = lerp(h, 270 + lerp(66, 26, smooth01(1170, 1420, y)) + rough * 1.2, k); shape5.m = 5; }
+  }
   // the dry spring
   if (x < 640 && y > 2600 && y < 2880) { E = inside5(DRY5, x, y) + (noise(x * .04, y * .05) - .5) * .12; if (E < 1.12) h -= 9 * smooth01(1.12, .7, E); }
   // in the gorge: the bowl with its rings of steps, and the pool of the rising fall
@@ -115,20 +129,20 @@ function paint5(x, y, m, li, n, fine, pick, light) {
     E = inside5(SEED5, x, y); if (E < 1) { const a = Math.atan2(y - SEED5.y, x - SEED5.x) / TAU * 12 + .5, w = Math.abs(a - Math.floor(a) - .5) * E * 62; if (E > .3 && w < 1.1 + (1 - E) * 1.4) return light(K.vio, E < .55 ? 3 : E < .8 ? 2 : 1, 2); if (E < .34) return stone(K.ash, 13, .5); if (E > .96) return K.rock[1]; }
     E = inside5({ x: FALL5.x, y: FALL5.y, a: FALL5.a + 22, b: FALL5.b + 16 }, x, y); if (E < 1) return stone(K.ash, 12, .5); return 0;
   }
-  // 1
+  // 12
   if (y > 1760 && y < 2290 && Math.abs(X) < 100) { if (Math.abs(X) < 37 && y < 2160 && y > 1766) return Math.abs(X) > 32 ? pick(K.brick, .5 + fine + (((y % 14) + 14) % 14 < 1.4 ? -.25 : 0)) : stone(K.road, 15, .6); E = Math.hypot(X / 92, (y - AVE5.y) / 64); if (E < 1) return E > .93 ? pick(K.brick, .52 + fine) : E > .7 && E < .75 ? pick(K.gold, .3) : stone(K.road, 15, .6); }
-  // 2
+  // 11
   X = x - YARD5.x; if (Math.abs(X) < 100 && y > 2124 && y < 2670) { E = inside5(YARD5, x, y); if (E < 1) return E > .92 ? pick(K.brick, .6 + fine) : E > .68 && E < .73 ? K.slate[1] : stone(K.ash, 16, .55); if (Math.abs(X) < 25 && y < 2560) return Math.abs(X) > 21 ? pick(K.brick, .5 + fine) : stone(K.ash, 14, .55); }
-  // 3
+  // 13
   E = inside5(RAIN5, x, y); if (E < 1.02) { if (E > .94) return pick(K.brick, .5 + fine + (((x + y) % 13) < 1.3 ? -.2 : 0)); const c = Math.hypot((x - RAIN5.x) / 52, (y - RAIN5.y - 2) / 35); if (c < 1) return stone(K.road, 13, .6); const row = ((y % 11) + 11) % 11, g = noise(x * .05, y * .07) + (noise(x * .3, y * .3) - .5) * .5; return g > .56 ? pick(MOSS5, .36 + fine * 2 + (n - .5) * .4) : pick(K.clay, .2 + (row < 3 ? -.08 : .04) + fine + (n - .5) * .16); }
-  // 5: dark paving, and a way over to the one that is different
+  // 9: dark paving, and a way over to the one that is different
   E = inside5(CROWD5, x, y); if (E < 1) return E > .94 ? light(K.vio, 1, 2) : stone(K.slate, 18, .5); if (x > CROWD5.x + 100 && x < STONE5.x - 30 && Math.abs(y - CROWD5.y) < 15) return stone(K.slate, 13, .5);
-  // 6: square tiles
+  // 8: square tiles
   E = inside5(COURT5, x, y); if (E < 1) { if (E > .95) return pick(K.brick, .6 + fine); const u = ((x - COURT5.x) % 24 + 24) % 24, v = ((y - COURT5.y) % 24 + 24) % 24; return u < 1 || v < 1 ? K.slate[2] : pick(K.slate, .36 + (ih(Math.floor((x - COURT5.x) / 24), Math.floor((y - COURT5.y) / 24)) - .5) * .16 + (li - .72) * .6 + fine * .7); }
-  // 11: mud that has dried up
+  // 1: mud that has dried up
   if (x < 640 && y > 2600) { E = inside5(DRY5, x, y) + (noise(x * .04, y * .05) - .5) * .12; if (E < 1) { const p = plates(x, y * 1.5, 24); return p < 2.2 ? K.sand[0] : pick(K.clay, .34 + E * .3 + (p < 4 ? -.08 : 0) + (li - .72) * .9 + (plates.id - .5) * .1 + fine); } if (E < 1.09) { const p = plates(x, y * 1.4, 15); return pick(K.tan, p < 2 ? .2 : .6 + (li - .72) + (plates.id - .5) * .3 + fine); } }
-  // 13: the wild path touches every stone, the plain one goes right through the middle
-  if (y < 1420 && x < 2000) { if (Math.abs(y - OVER5.y) < 12 && x > OVER5.x0 - 70 && x < OVER5.x1 + 74) return Math.abs(y - OVER5.y) > 9.6 ? K.tan[1] : stone(K.road, 13, .8); for (const [a, b] of DOTS5) { const d = Math.hypot(x - a, (y - b) * 1.35); if (d < 13) return d < 5 ? light(K.pink, 1, 1) : d > 10.6 ? K.tan[1] : pick(K.ash, .6 + fine); } E = lineD(WILDI5, x, y); if (E < 0) return E > -1.6 ? K.tan[2] : stone(K.ash, 9, .55); }
+  // 2: the wild path touches every stone, the plain one goes right through the middle
+  if (y < 1420 && x < 2000) { if (Math.abs(y - OVER5.y) < 11.5 && x > OVER5.x0 - 70 && x < OVER5.x1 + 74) return Math.abs(y - OVER5.y) > 9.4 ? K.tan[1] : stone(K.road, 13, .8); for (const [a, b] of DOTS5) { const d = Math.hypot(x - a, (y - b) * 1.35); if (d < 17) return d < 6 ? light(K.pink, 1, 1) : d > 14.4 ? K.tan[1] : pick(K.ash, .6 + fine); } E = lineD(WILDI5, x, y); if (E < 0) return E > -1.6 ? K.tan[2] : stone(K.ash, 9, .55); }
   return 0;
 }
 // planks of the two decks: seen from above, and their posts seen from the front
@@ -137,7 +151,7 @@ function deck5(x, y, row, face, up, pick) {
   const top = (pier ? PIER5.h : 158) - up; if (top < 7) return pick(WOOD5, top < 1.5 ? .8 : .5 + fine); const u = ((X + 60) % 30 + 30) % 30, s = ((top % 46) + 46) % 46; if (u < 6) return pick(WOOD5, .34 + (u < 2 ? .16 : 0) + fine - top * .0012); if (s < 4) return pick(WOOD5, .4 + fine); if (Math.abs(u - 6 - s * .55) < 2) return pick(WOOD5, .26 + fine); return pick(K.tan, .3 + fine + (noise(x * .05, top * .05) - .5) * .2 + Math.min(.2, top * .0016));
 }
 // ramps: from, to, half width
-const RAMP = [[5130, 1960, 5130, 1570, 30], [6250, 2450, 6250, 2810, 30], [3900, 3768, 3380, 3805, 34], [3580, 2100, 3220, 2050, 32], [3024, 2735, 2590, 2645, 32], [2400, 3905, 2810, 3935, 32], [2380, 1680, 2380, 1330, 28]], FAR = 1010;
+const RAMP = [[5130, 1960, 5130, 1570, 30], [6250, 2450, 6250, 2810, 30], [3900, 3768, 3380, 3805, 34], [3580, 2100, 3220, 2050, 32], [3024, 2735, 2590, 2645, 32], [2400, 3905, 2810, 3935, 32], [2380, 1680, 2380, 1330, 28], [758, 1692, 762, 1430, 26]], FAR = 1010;
 const cliff = d => .4 * smooth01(0, 5, d) + .6 * smooth01(20, 26, d); // two steps with a ledge between them
 function rawHeight(x, y) {
   if (!NORTH && y < FAR + (noise(x * .012, 8) - .5) * 44) { rawHeight.m = 1; return 0; }
@@ -204,7 +218,7 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   const pick = (r, v) => r[clamp(Math.floor((v + dit) * r.length), 0, r.length - 1)], light = (r, v, e = 1) => { out.e = e; return r[clamp(v, 0, r.length - 1)]; }, fog = c => { const k = !NORTH && y < 1130 ? Math.round(smooth01(1130, FAR, y) * 5) / 5 : 0; return k ? mixc(c, HAZE, k * .75) : c; };
   if (m === 9) return moving(x, y, 0);
   if (m === 19) { for (const p of FITS) { const d = Math.hypot(x - p[0], y - p[1]); if (d < 4.4) return light(K.blue, d < 2 ? 3 : 1); } return ih(x >> 1, y >> 1) > .9988 ? light(K.blue, 2, 2) : light(K.blue, 0); }
-  if (m === 11) { const deep = clamp((160 - up - (y > 2900 ? 76 : 0)) / 60, 0, 1) + (noise(x * .1, up * .08) - .5) * .5; if (deep > .74) { out.e = 1; return K.hole[clamp(Math.floor(2 + (deep - .74) * 9 + noise(x * .07, y * .1) * 2 + bay(x, row) * .6), 2, 6)]; } return strata(x, up, .6 - deep * .5, dit); }
+  if (m === 11) { const deep = clamp((y < 1450 && x < 2100 ? 270 - up : 160 - up - (y > 2900 ? 76 : 0)) / (y < 1450 && x < 2100 ? 84 : 60), 0, 1) + (noise(x * .1, up * .08) - .5) * .5; if (deep > .74) { out.e = 1; return K.hole[clamp(Math.floor(2 + (deep - .74) * 9 + noise(x * .07, y * .1) * 2 + bay(x, row) * .6), 2, 6)]; } return strata(x, up, .6 - deep * .5, dit); }
   if (m === 4) return paintBuilt(x, y, row, face, up - (y > 2900 ? x < 3090 ? 84 : 44 : 160), h, li, pick, light);
   if (m === 21) return deck5(x, y, row, face, up, pick);
   if (m === 2) return pick(K.tan, .5 + (li - .66) + (noise(x * .2, row * .2) - .5) * .26 + (noise(x * .05, row * .16) - .5) * .2);
@@ -231,17 +245,20 @@ function paint(x, y, row, face, slope, h, m, dx, dy) {
   if (e < 1 && noise(x * .009 + 7, y * .012 + 3) > .4 && slope < 4) return fog(pick(K.sand, s - .3)); const o = noise(x * .005 + 70, y * .007) + (noise(x * .06, y * .08) - .5) * .16 + (bay(x, y) - .5) * .06; return fog(pick(o > .6 ? K.clay : bad + (noise(x * .014 + 40, y * .02) - .5) * .9 + (noise(x * .07, y * .09) - .5) * .4 + (bay(x, y) - .5) * .1 > .86 ? K.ash : K.sand, s - (o > .6 ? .04 : 0) + (id - .5) * .08));
 }
 // the observatory: stone walls, a wooden roof with a hole in it
+const GILT5 = R('#2a1c1c #4c3424 #74502a #a47832 #cca044 #ecd080'), ROOFS5 = [0, K.slate, K.cloth, K.dead];
 function paintBuilt(x, y, row, face, up, h, li, pick, light) {
   built(x, y); const p = built.p; if (!p) return K.brick[3]; const X = x - p.x, Y = y - p.y, fine = (noise(x * .3, row * .35) - .5) * .16, r = Math.floor(up / 8), u = x + (r & 1) * 7, br = ((up % 8) + 8) % 8 < 1 || ((u % 14) + 14) % 14 < 1 ? -.18 : (ih(Math.floor(u / 14), r) - .5) * .22;
   if (p.t === 'ruin') return pick(K.brick, .54 + br + fine); const top = p.h;
   if (p.t === 'dome') { // the dome over the door: a wall of stones, a golden ring, plates of metal, and the slit for the telescope
-    const a = Math.abs(X); if (up < 88) return up > 82 ? pick(K.gold, .2 + fine) : pick(K.brick, .6 + br + fine - X / 50 * .12); if (a < 10 - (up > 128 ? 3 : 0) && Y > -12) return a > 7.6 ? K.gold[0] : K.hole[0]; const q = Math.floor((Math.atan2(Y, X) / TAU + .5) * 18), e = (Math.atan2(Y, X) / TAU + .5) * 18 - q; if (ih(q, Math.floor(up / 15)) > .9) return K.dead[1]; return pick(K.slate, .66 - X / 50 * .3 + (ih(q, 4) - .5) * .12 - (e < .08 || ((up % 15) + 15) % 15 < 1 ? .24 : 0) + fine); }
-  if (!face || up > top) { const t = p.d - Math.abs(Y) + up * .4, q = Math.floor((x + 400) / 11), hole = Math.hypot((X - 74 + noise(up * .2, 3) * 12) / 24, (up - top - 26) / 15) + (ih(q, 3) - .5) * .5; if (Y > -8 && hole < 1) return hole > .8 ? K.dead[4] : (q & 1) && ih(q, 8) > .4 ? K.dead[2] : K.hole[0]; return pick(K.roof, .5 + (ih(q, Math.floor(t / 26)) - .5) * .3 + (((x + 400) % 11) < 1 || t % 26 < 1 ? -.24 : 0) + fine + (up < top + 3 ? -.2 : 0)); }
-  const door = Math.abs(X); if (door < 21 && up < 46) return door > 17.5 || up > 42.5 ? pick(K.dead, .74 + fine) : up < 22 && door < 9 ? light(K.lamp, up < 10 ? 1 : 0) : K.hole[0]; for (const w of [-74, -42, 42, 74]) { const a = Math.abs(X - w), b = Math.abs(up - 32); if (a < 11 && b < 11) return a > 8.6 || b > 8.6 || a < .8 || b < .8 ? pick(K.dead, .7) : ih(w, x >> 3) > .3 ? light(K.lamp, 1) : K.hole[1]; }
+    const a = Math.abs(X); if (up < top) { // rings of pale stone, narrow lit windows, and cracks where the ground shook
+      const v = top - up; if (v < 7) return pick(K.gold, .2 + fine); if (v < 13 || Math.abs(v - 74) < 3) return pick(K.tan, .62 + fine - X / 58 * .14); for (const w of [-30, 0, 30]) { const q = Math.abs(X - w), U = Math.abs(v - 42 - (w ? 0 : 6)); if (q < 6 && U < 15) return q > 4 || U > 12.6 ? pick(K.dead, .7) : U < .8 || q < .7 ? K.dead[1] : light(K.lamp, v > 46 ? 1 : 2); } if (Math.abs(X - 17 - Math.sin(up * .09) * 9 - noise(up * .13, 7) * 9) < 1.2 && v > 16 && v < 66) return K.hole[1];
+      return pick(K.brick, .6 + br + fine - X / 58 * .16); } if (a < 11 - (up > top + 44 ? 4 : 0) && Y > -12) return a > 8.4 ? K.gold[0] : K.hole[0]; const q = Math.floor((Math.atan2(Y, X) / TAU + .5) * 18), e = (Math.atan2(Y, X) / TAU + .5) * 18 - q; if (ih(q, Math.floor(up / 15)) > .9) return K.dead[1]; return pick(GILT5, .62 - X / 58 * .3 + (ih(q, 4) - .5) * .14 - (e < .08 || ((up % 15) + 15) % 15 < 1 ? .24 : 0) + fine); }
+  if (!face || up > top) { const t = p.d - Math.abs(Y) + up * .4, q = Math.floor((x + 400) / 11), hole = Math.hypot((X - 74 + noise(up * .2, 3) * 12) / 24, (up - top - 26) / 15) + (ih(q, 3) - .5) * .5; if (Y > -8 && hole < 1) return hole > .8 ? K.dead[4] : (q & 1) && ih(q, 8) > .4 ? K.dead[2] : K.hole[0]; return pick(ROOFS5[p.s || 0] || K.roof, .5 + (ih(q, Math.floor(t / 26)) - .5) * .3 + (((x + 400) % 11) < 1 || t % 26 < 1 ? -.24 : 0) + fine + (up < top + 3 ? -.2 : 0)); }
+  const door = Math.abs(X); if (door < 21 && up < 46) return door > 17.5 || up > 42.5 ? pick(K.dead, .74 + fine) : up < 22 && door < 9 ? light(K.lamp, up < 10 ? 1 : 0) : K.hole[0]; for (const w of p.wins) { const a = Math.abs(X - w), b = Math.abs(up - 32); if (a < 11 && b < 11) return a > 8.6 || b > 8.6 || a < .8 || b < .8 ? pick(K.dead, .7) : ih(w, x >> 3) > .3 ? light(K.lamp, 1) : K.hole[1]; }
   return pick(K.brick, .58 + br + fine - X / p.w * .1 - (up < 6 ? .14 : 0));
 }
 // how high things can reach up here: this much land south of a square has to be looked at too
-function tallest(X0, R0) { return R0 < 1700 ? 400 : X0 < 1500 && R0 > 3000 ? 290 : 350; }
+function tallest(X0, R0) { if (X0 > OBS.x - 340 && X0 < OBS.x + 90 && R0 > 1400 && R0 < 2150) return 420; return R0 < 1700 ? 400 : X0 < 1500 && R0 > 3000 ? 290 : 350; }
 const MOVES = new Set([9]); // river and lake
 // ---------------------------------------------------------------- where you can walk
 const CLIMB = [0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1];

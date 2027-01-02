@@ -58,12 +58,14 @@ const FURN = [];
 // ---------------------------------------------------------------- inside the houses of Lanternfoot
 // The rooms lie far south of the land, in the dark (local y above INNER), and are reached through the doors (DOORS in the things file).
 // h: number of the house in HOUSES, w: half width, d: depth; y0 is the foot of the back wall
-const INNER = 5632, HOMES = [{ id: 'bake', h: 3, w: 200, d: 190, name: 'The Bakery' }, { id: 'forge', h: 4, w: 210, d: 200, name: 'The Smithy' }, { id: 'trade', h: 5, w: 205, d: 190, name: "The Trader's Storehouse" }, { id: 'family', h: 6, w: 215, d: 200, name: "The Weaver's Cottage" },
+const RIFT9 = 3 * WW,  INNER = 5632, HOMES = [{ id: 'bake', h: 3, w: 200, d: 190, name: 'The Bakery' }, { id: 'forge', h: 4, w: 210, d: 200, name: 'The Smithy' }, { id: 'trade', h: 5, w: 205, d: 190, name: "The Trader's Storehouse" }, { id: 'family', h: 6, w: 215, d: 200, name: "The Weaver's Cottage" },
   { id: 'herbs', h: 7, w: 190, d: 190, name: 'The Herb House' }, { id: 'lights', h: 8, w: 185, d: 185, name: 'The Lantern Workshop' }, { id: 'tavern', h: 9, w: 270, d: 230, name: 'The Last Lantern Inn' }, { id: 'stars', h: 10, w: 230, d: 210, name: "The Stargazer's Dome" },
   // the cellar under the Trial Hall in Probability Peaks: at is the place of its door, measured from the corner of the Outpost
   { id: 'cellar', w: 240, d: 230, name: 'The Cellar of the Fifteenth Attempt', at: [WW + 1200, 3216] },
   // the cave in the summit of the Bell Curve Massif, also in the Peaks
-  { id: 'apex', w: 290, d: 270, cave: 1, name: 'The Cave in the Summit', at: [WW + 4300, 1216] }].map((r, i) => ({ ...r, n: i, inside: 1, cx: 512 + i % 4 * 1024, y0: 6656 + (i >> 2) * 1024 }));
+  { id: 'apex', w: 290, d: 270, cave: 1, name: 'The Cave in the Summit', at: [WW + 4300, 1216] },
+  // the OLS Observatory in the Regression Rift, where Trix grew up: the hall under the dome and three houses next to it
+  { id: 'dome5', w: 270, d: 230, name: 'The OLS Observatory', at: [RIFT9 + 4640, 2120] }, { id: 'gauges', w: 225, d: 190, name: 'The Hall of Gauges', at: [RIFT9 + 4436, 2070] }, { id: 'trix', w: 215, d: 195, name: "Trix's Room", at: [RIFT9 + 4884, 2042] }, { id: 'logs', w: 205, d: 185, name: 'The Logbook Room', at: [RIFT9 + 4990, 1914] }].map((r, i) => ({ ...r, n: i, inside: 1, cx: 512 + i % 4 * 1024, y0: 6656 + (i >> 2) * 1024 }));
 { const [B, F, T, W, G, L, I, Z, Q] = HOMES, f = (r, t, X, Y, w, d, h, o) => FURN.push({ t, x: r.cx + X, y: r.y0 + Y, w, d, h, id: FURN.length, f: GY[0], ...o }), dine = (r, X, Y, w) => { f(r, 'board', X, Y, w, 14, 17); for (const q of [-29, 29]) f(r, 'bench', X, Y + q, w - 8, 5, 8); };
   f(B, 'counter', 72, 72, 92, 13, 21, { ware: 'bread' }); f(B, 'counter', -112, 104, 50, 15, 19, { ware: 'dough' });
   f(F, 'counter', 104, 62, 72, 13, 20, { ware: 'tools' });
@@ -73,7 +75,10 @@ const INNER = 5632, HOMES = [{ id: 'bake', h: 3, w: 200, d: 190, name: 'The Bake
   f(L, 'counter', -66, 78, 84, 14, 20, { ware: 'glass' });
   f(Z, 'desk', -146, 96, 52, 18, 19); f(Z, 'desk', 156, 128, 44, 16, 19); f(Z, 'stage', 16, 92, 62, 34, 6);
   f(Q, 'desk', -172, 128, 44, 16, 19); f(Q, 'shelf', 206, 60, 26, 10, 60);
-  f(I, 'counter', -138, 66, 112, 13, 22, { ware: 'mugs' }); dine(I, -146, 166, 84); dine(I, 146, 166, 84); for (const r of HOMES) r.furn = FURN.filter(p => p.y > INNER && Math.abs(p.x - r.cx) < 500 && Math.abs(p.y - r.y0 - 100) < 400); }
+  f(I, 'counter', -138, 66, 112, 13, 22, { ware: 'mugs' }); dine(I, -146, 166, 84); dine(I, 146, 166, 84); { const [D5, G5, X5, N5] = HOMES.slice(10); f(D5, 'stage', 20, 98, 66, 38, 6); f(D5, 'desk', -186, 120, 46, 15, 19); f(D5, 'shelf', 232, 70, 26, 10, 60); f(D5, 'desk', 176, 168, 44, 14, 19);
+    f(G5, 'desk', -128, 112, 46, 15, 19); f(G5, 'bench', 120, 128, 40, 6, 9); f(X5, 'desk', 92, 60, 84, 14, 20); f(X5, 'bed', -166, 62, 22, 36, 14, { k: 4 }); f(X5, 'shelf', 188, 104, 20, 9, 52);
+    f(N5, 'desk', 6, 100, 64, 17, 19); f(N5, 'shelf', -170, 74, 26, 9, 56); f(N5, 'shelf', -170, 128, 26, 9, 56); }
+  for (const r of HOMES) r.furn = FURN.filter(p => p.y > INNER && Math.abs(p.x - r.cx) < 500 && Math.abs(p.y - r.y0 - 100) < 400); }
 const homeAt = (x, y) => { const c = Math.floor(x / 1024), r = Math.floor((y - 6144) / 1024); return c < 0 || c > 3 || r < 0 ? undefined : HOMES[r * 4 + c]; };
 // 1 dark, 4 wall, 5 floor (and 3 furniture); the door is a gap in the front, where the floor goes on a little
 // a cave has no straight walls: how far a spot lies inside the rock
@@ -356,7 +361,7 @@ function backWall(r, X, x, up, row, pick, light, fine) {
 const CRUST = R('#6a3818 #96561f #c08034 #e0ac5c #f4d694'), DOUGH = R('#b8a688 #d8c8a8 #efe4cc #fbf6e8'), CLAY9 = K.stucco.map((v, i) => mixc(v, K.lamp[0], .34)), GLASS = [K.lamp, K.teal.slice(1), K.vio.slice(1), K.leaf.slice(1).map(v => mixc(v, K.lamp[2], .35)), K.red.slice(1), K.blue];
 const loaf = (u, v, k) => { const w = k > .6 ? 5.6 : 4.2, h = k > .6 ? 3.4 : 4, e = Math.hypot(u / w, (v - h) / h); return e < 1 ? CRUST[v > h && Math.abs(mod(u + v * .6 + 30, 3.6) - 1.8) < .5 ? 4 : clamp(Math.floor(1.2 + v / h * 1.6 - (u > 0 ? .5 : 0)), 1, 3)] : 0; };
 function homeWall(r, X, x, up, { win, lan, tor, pic, shelfAt, hearth, beam, pick, light, fine, br, a }) {
-  const id = r.id; let c = 0; if (a > r.w - 7) return beam(.44);
+  const id = r.id; let c = 0; if (a > r.w - 7) return beam(.44); if (r.n > 9) return vorsWall(r, X, x, up, { lan, pic, shelfAt, beam, pick, light, fine, br, a });
   // a wall shelf: middle, half width, lowest board, boards, distance, width of one thing, what stands on it
   const rack = (cx, hw, lo, n, st, cw, fn) => { const d = X - cx, U = up - lo; if (Math.abs(d) > hw || U < 0 || U > n * st + 3) return 0; const v = mod(U, st); if (Math.abs(d) > hw - 2.5 || v < 3) return beam(.78); const i = Math.floor((d + hw) / cw), q = Math.floor(U / st); return fn(mod(d + hw, cw) - cw / 2, v - 3, ih(i + cx + 700, q + r.n * 7 + 3), i) || beam(.24); };
   const jar = (R9, t = 11) => (u, v, k) => { const top = t * (.55 + k * .45), w = v < top - 3 ? 3.4 : 1.7; return k > .1 && Math.abs(u) < w && v < top ? v > top - 1.6 ? K.plank[4] : u < -1.8 ? K.stucco[5] : R9[k * 41 % R9.length | 0] : 0; };
@@ -420,6 +425,42 @@ function homeWall(r, X, x, up, { win, lan, tor, pic, shelfAt, hearth, beam, pick
   if (c = win(230, 18, 38, 90, K.night, 3)) return c; if (c = lan(-18, 72) || lan(94, 72) || lan(200, 72)) return c; if (Math.hypot(X - 150, (up - 82) * 1.2) < 13) return Math.hypot(X - 150, (up - 82) * 1.2) > 10.6 ? K.gold[0] : pick(K.banner, .6);
   return up < 34 ? beam(.5 + (mod(X, 18) < 1 ? -.24 : 0)) : a % 128 < 7 ? beam(.5) : pick(K.stucco, .54 + br * .5 + fine);
 }
+// ---------------------------------------------------------------- the observatory of the Vors from inside
+const SIGNS5 = { V: [17, 17, 17, 10, 4], O: [14, 17, 17, 17, 14], R: [30, 17, 30, 18, 17], S: [15, 16, 14, 1, 30] };
+// the land outside: a torn sky, table mountains and the glowing gorge (u from the middle, v up from the middle, both for a window of half height s)
+const gorge5 = (u, v, s, light) => { const X = u / s, Y = v / s, n = fbm(u * .05 + 3, v * .09 + 8); if (Y > .05 + (noise(u * .09, 31) > .5 ? .16 : 0) + (noise(u * .2, 12) > .62 ? .1 : 0)) { if (Math.abs(X + .5 - Y * .3 - Math.sin(v * .5) * .03) < .035 && Y > .4) return light(K.vio, 3); return Y < .5 && n > .5 ? light(K.vio, 1, 2) : K.night[clamp(1 + n * 4 + bay(u | 0, v | 0) * .6 - .4 | 0, 0, 4)]; }
+  const c = X * .9 + .1 + Math.sin(Y * 5) * .2, w = .1 - Y * .28; if (Math.abs(c) < w * .45) return light(K.vio, 3); if (Math.abs(c) < w) return light(K.vio, 1); return Math.abs(c) < w + .07 ? K.hole[2] : K.dead[clamp(1 + n * 3.4 - .5 - Y * .6 | 0, 0, 4)]; };
+// a gauge: k says how far the needle has moved away from zero (0 to 1); dark ones have lost their light
+const gauge5 = (u, v, r, k, lit, light) => { const d = Math.hypot(u, v); if (d > r) return 0; if (d > r - Math.max(1.4, r * .1)) return lit ? K.gold[d > r - .8 ? 0 : 1] : K.iron[4]; const a = mod(Math.atan2(u, v) + Math.PI * .78, TAU) / (Math.PI * 1.56), g = -Math.PI * .78 + k * Math.PI * 1.56, p = u * Math.sin(g) + v * Math.cos(g), q = Math.abs(u * Math.cos(g) - v * Math.sin(g)), F = lit ? i => light(K.lamp, i - 1, 2) : i => K.paper[i];
+  if (d < r * .14) return K.iron[1]; if (p > 0 && p < r * .78 && q < Math.max(.7, r * .05)) return K.red[lit ? 3 : 2]; if (a < 1 && d > r * .66) { if (a < .14) return K.red[2]; if (Math.abs(mod(a * 10, 1) - .5) > .5 - 3 / r) return K.iron[1]; } return F(lit ? d < r * .6 ? 3 : 2 : d < r * .6 ? 2 : 1); };
+// a piece of the wall is missing; outside there is the Rift. Returns 0 where the wall still stands
+const breach5 = (u, v, w, h, light) => { const e = Math.hypot(u / w, v / h) + (noise(u * .13 + 40, v * .13) - .5) * .5; return e > 1.08 ? 0 : e > .96 ? K.brick[1] : gorge5(u, v, h * 1.1, light); };
+// a wall full of stars, with a name on a board: the best line runs through them
+const starmap5 = (u, v, w, h, s, fall, light) => { if (Math.abs(u) > w || Math.abs(v) > h) return 0; if (Math.abs(u) > w - 2.5 || Math.abs(v) > h - 2.5) return K.plank[4]; const line = fall ? -u / w * h * .62 - h * .02 : u / w * h * .5; for (let i = 0; i < 17; i++) { const x = (i + .5) / 17 * 2 * w * .88 - w * .88, y = (fall ? -x / w * h * .62 : x / w * h * .5) + (ih(i, s) - .5) * h * .5; if (Math.hypot(u - x, v - y) < 1.7) return fall ? K.red[3] : light(K.gold, 2); } if (Math.abs(v - line) < .8) return fall ? K.plank[1] : light(K.vio, 2); return fall ? K.paper[3 + (noise(u * .2, v * .2) > .6 ? 1 : 0)] : ih(u >> 1, v >> 1) > .97 ? K.stucco[4] : K.night[noise(u * .05, v * .07) > .5 ? 2 : 1]; };
+function vorsWall(r, X, x, up, { lan, pic, shelfAt, beam, pick, light, fine, br, a }) {
+  const id = r.id; let c = 0; const wall = (v = .5) => pick(K.brick, v + br + fine), crack = (cx, lo, hi) => up > lo && up < hi && Math.abs(X - cx - Math.sin(up * .11) * 7 - noise(up * .12, cx) * 10) < 1.1;
+  if (id === 'dome5') {
+    // the round window, and in front of it stands the great telescope
+    { const u = X - 20, v = up - 58, d = Math.hypot(u, v); if (d < 46) return d > 43 ? K.gold[0] : Math.abs(u) < 1.1 || Math.abs(v) < 1.1 || Math.abs(d - 24) < 1 ? K.iron[1] : gorge5(u, v, 44, light); if (d < 52) return pick(K.cream, .7 + (mod(Math.atan2(v, u) * 9, 2) < .3 ? -.25 : 0) + fine); }
+    if (c = starmap5(X + 118, up - 62, 44, 27, 3, 0, light)) return c; if (c = shelfAt(-216, 40, 90, 6)) return c;
+    // the old machine: pipes, two dials, a lamp that stays dark
+    { const d = X - 128; if (Math.abs(d) < 32 && up < 62) { if (c = gauge5(d + 14, up - 44, 10, .03, 0, light) || gauge5(d - 14, up - 44, 10, .06, 0, light)) return c; if (Math.hypot(d, up - 22) < 7) return Math.hypot(d, up - 22) > 5 ? K.iron[5] : K.red[1]; return Math.abs(d) > 29 || up > 59 ? K.iron[4] : mod(up, 10) < 1 ? K.iron[1] : pick(K.iron, .46 + fine); } if (Math.abs(Math.abs(d) - 22) < 3.4 && up >= 62) return K.iron[d < 0 ? 4 : 3]; }
+    if (c = lan(-52, 74) || lan(184, 74)) return c; if (crack(-164, 20, 96)) return K.hole[1]; return up < 20 ? beam(.44) : a % 150 < 6 ? pick(K.cream, .56 + fine) : wall(.5);
+  }
+  if (id === 'gauges') {
+    // the wall of gauges: every needle has slid to zero. The great one in the middle shows the variance
+    if (c = gauge5(X, up - 58, 39, .035, 1, light)) return c; if (Math.hypot(X, up - 58) < 43) return pick(K.plank, .8 + fine); { const i = Math.round(X / 31), j = Math.round((up - 28) / 30), u = X - i * 31, v = up - 28 - j * 30; if (Math.abs(i) > 1 && Math.abs(i) < 7 && j >= 0 && j < 3) { const k = ih(i + 9, j + 4); if (c = gauge5(u, v, k > .6 ? 13 : 11, k * .09, k > .55, light)) return c; } if (up > 12 && up < 102 && Math.abs(i) < 7 && (Math.abs(u) < 1.8 || Math.abs(v) < 1.8)) return K.iron[Math.abs(u) < .8 || Math.abs(v) < .8 ? 5 : 3]; }
+    return up < 12 ? beam(.5) : pick(K.slate, .36 + br * .6 + fine);
+  }
+  if (id === 'logs') {
+    if (c = breach5(X - 142, up - 52, 46, 46, light)) return c; if (c = starmap5(X + 8, up - 62, 62, 30, 11, 1, light)) return c; if (c = shelfAt(-166, 34, 92, 14) || shelfAt(-100, 24, 60, 9)) return c; if (c = lan(-76, 78)) return c; if (crack(88, 10, 100)) return K.hole[1]; return up < 20 ? beam(.42 + (mod(X, 17) < 1 ? -.2 : 0)) : wall(.5);
+  }
+  // Trix's room: the missing wall, the name of the family, the map of the Rift, and a hook where a lantern used to hang
+  if (c = breach5(X + 84, up - 50, 44, 44, light)) return c;
+  { const u = X - 4, v = up - 78; if (Math.abs(u) < 30 && Math.abs(v) < 11) { if (Math.abs(u) > 28 || Math.abs(v) > 9) return K.gold[0]; const i = Math.floor((u + 24) / 12), p = Math.floor((mod(u + 24, 12) - 1) / 2), q = Math.floor((5 - v) / 2); if (i >= 0 && i < 4 && p >= 0 && p < 5 && q >= 0 && q < 5 && SIGNS5['VORS'[i]][q] >> 4 - p & 1) return light(K.gold, 1, 2); return pick(K.plank, .4 + fine); } }
+  if (c = starmap5(X - 82, up - 66, 40, 26, 5, 0, light) || pic(164, 64, 32, 22, 0, 6)) return c; { const d = X + 20, v = up - 56; if (v > 0 && v < 9 && Math.abs(d) < 1 || Math.abs(Math.hypot(d, v) - 3.4) < .8 && (d > 0 || v < 0)) return K.iron[5]; } if (c = shelfAt(-178, 26, 62, 21)) return c;
+  if (crack(-30, 12, 104) || crack(128, 60, 104)) return K.hole[1]; return up < 24 ? beam(.5 + (mod(X, 15) < 1 ? -.22 : 0)) : a % 140 < 6 ? beam(.46) : pick(K.stucco, .44 + br * .6 + fine);
+}
 // the cave in the summit: dark rock, crystals that grow out of the walls, and cracks in the floor that all lead to the middle
 function cavePaint(r, x, y, row, face, pick, light, fine) {
   const X = x - r.cx, Y = y - r.y0, a = Math.abs(X), up = y - row - GY[0], wall = Y < 0 || face || caveEdge(a, Y, x, y, r) > 0;
@@ -442,6 +483,11 @@ function homePaint(x, y, row, face, pick, light, fine) {
   // a round rug, plaited in rings
   const plait = (rx, ry, w, l) => { const d = Math.hypot(X - rx, (Y - ry) * 1.5); return d > w ? 0 : pick(l[Math.floor(d / 9) % l.length], .56 + (mod(Math.atan2((Y - ry) * 1.5, X - rx) * d / 5, 1) < .24 ? -.16 : 0) + (mod(d, 9) < 1 ? -.2 : 0) + fine); };
   if (id === 'cellar') { const Q = Y - 126, d = Math.hypot(X, Q * 1.45), an = mod(Math.atan2(Q * 1.45, X) - Math.PI / 2, TAU) / TAU * 15, i = Math.round(an) % 15, off = Math.abs(an - Math.round(an)) / 15 * TAU * d; if (Math.abs(d - 104) < 2 || Math.abs(d - 58) < 1.4) return light(K.vio, 2, 2); if (d > 62 && d < 100 && off < 5) return !i ? light(K.gold, 1, 2) : off < 3.4 ? pick(K.brick, .26 + fine) : K.brick[1]; return mixc(slab(K.brick, .5, 36, 25), K.vio[1], d < 170 ? .22 * (1 - d / 170) : 0); }
+  // the observatory: a compass under the dome, dust that came in through the roof, and the light that falls through the hole
+  if (id === 'dome5') { const d = Math.hypot(X - 20, (Y - 150) * 1.4); if (d < 92) return Math.abs(d - 88) < 2.4 || Math.abs(d - 74) < 1 ? pick(K.gold, .3) : star(X - 20, (Y - 150) * 1.4, 70) ? pick(K.cream, .5) : pick(K.slate, .44 + fine); return slab(K.brick, .5, 44, 28); }
+  if (id === 'gauges') return rug(0, 118, 46, 46, K.red, .44) || slab(K.slate, .46, 34, 22);
+  if (id === 'logs') { const s = noise(x * .05, y * .07) + Math.exp(-(((X - 142) / 70) ** 2)) * .3 > .84 ? .2 : 0; return s ? pick(K.brown, .7 + n + fine) : planks(K.plank, .46); }
+  if (id === 'trix') { const d = Math.hypot(X + 52, (Y - 124) * 1.5), c = plait(70, 130, 46, [K.purple, K.paper, K.purple, K.gold.slice(0, 1).concat(K.lamp[2])]) || planks(K.plank, .52); return d < 66 ? mixc(c, K.sky[2], d < 50 + noise(x * .1, y * .1) * 16 ? .34 : .16) : c; }
   if (id === 'bake') { const s = noise(x * .06, y * .09) + noise(x * .5, y * .6) * .3 > .92 - (Math.hypot(X + 112, (Y - 108) * 1.4) < 105 ? .26 : 0) ? .16 : 0; return slab(CLAY9, .54 + s, 26, 18); }
   if (id === 'stars') { const d = Math.hypot(X, (Y - 140) * 1.4); if (d < 74) return Math.abs(d - 70) < 2.4 || Math.abs(d - 60) < 1 ? pick(K.gold, .3) : star(X, (Y - 140) * 1.4, 56) ? pick(K.gold, star(X, (Y - 140) * 1.4, 56) === 2 ? .5 : .2) : pick(K.night, .5 + fine); return planks(K.plank, .52); }
   if (id === 'forge') { const s = Math.hypot(X + 80, (Y - 60) * 1.4) < 60 + noise(x * .1, y * .1) * 40 ? -.14 : 0; return slab(K.brick, .52 + s, 38, 24); }

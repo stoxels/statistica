@@ -48,6 +48,37 @@ const obelisk = [box(0, 14, 0, 14, 22, 13, K.rock, { rot: .15, tilt: .07, rd: .6
 const post = (g, h) => [box(0, h / 2, 0, 2, h / 2, 1.8, g ? K.gold : C.wood, { rd: .3, tip: 1.2, e: g })];
 const bench = [box(0, 8, 0, 17, 1, 5, C.wood), box(0, 15, -5, 17, 3, .9, C.wood, { p: (x, y) => Math.abs(y - 15) < .5 ? HC.line : null }), box(-14, 4, 0, 1.2, 4, 4, C.wood), box(14, 4, 0, 1.2, 4, 4, C.wood)];
 const signP = [limb(V(0, 0, 0), V(0, 24, 0), 1.5, 1.3, C.wood), box(4, 20, 1.6, 11, 3.6, .9, C.wood, { rd: .4, p: (x, y) => Math.abs(y - 20) < .8 && x > -4 && x < 11 && zig(x, 3) > .3 ? HC.line : null })];
+// Signposts and benches have been through a lot: add() picks one of these for every sign and every bench, always the same one at the same place.
+// signs9(i, q, dull): i = which kind, q = 1 points to the right, -1 to the left; dull: a board without an arrow, for words that lead nowhere or north and south
+const RUST0 = R('#2e1712 #5e2c1a #8e4622 #b86c34 #d89c5c'), ZINC0 = R('#22242c #3e424c #626872 #8a9096 #b4b8b4'), DAUB0 = R('#5a1418 #a8302a #d8583c'), RAG0 = R('#3a2030 #6a3444 #98505a #c07c74');
+const arrow0 = (y, l, q, m, o = {}) => box(q * 4, y, 1.6, l, 3.5, .9, m, { rd: .3, tilt: o.tilt || 0, cut: (x, Y) => { const u = (x - q * 4) * q, v = Y - y; return Math.max(u - l + Math.abs(v) * (o.dull ? 0 : 1.15), o.torn ? -u - l + 3 + Math.sin(v * 2.1) * 1.6 : -99) * .7; }, p: (x, Y) => { const u = (x - q * 4) * q, v = Y - y; return Math.abs(v) < .8 && u > -l * .6 && u < l * .55 && zig(x, 3) > .3 ? HC.line : o.paint && (Math.abs(v) < .9 && Math.abs(u) < l * .5 || Math.abs(u - l * .42 + Math.abs(v)) < 1 && Math.abs(v) < 2.6) ? o.paint : noise(x * .5 + y, Y * .6) > .74 ? HC.line : null; } });
+const signs9 = (i, q, dull = 0) => [
+  () => [limb(V(0, 0, 0), V(0, 24, 0), 1.5, 1.3, C.wood), arrow0(20, 11, q, C.wood, { dull })],
+  // leans over, the arrow is torn at the back
+  () => [limb(V(-3, 0, 0), V(2, 27, 0), 1.6, 1.2, C.wood), arrow0(21, 12, q, C.wood, { tilt: q * -.16, torn: 1, dull }), ball(-3, 0, 1, [4, 2, 3], C.stone)],
+  // two boards, and the lower one has lost its end
+  () => [limb(V(0, 0, 0), V(0, 31, 0), 1.6, 1.3, C.wood), arrow0(26, 11, q, C.wood, { tilt: q * .05, dull }), arrow0(17.5, 7.5, -q, C.wood.slice(0, 5), { tilt: q * .2, torn: 1, dull })],
+  // a road sign from before: bent pole, rusty plate, holes
+  () => [limb(V(0, 0, 0), V(0, 16, 0), 1, 1, ZINC0), limb(V(0, 16, 0), V(q * 2.5, 30, 0), 1, 1, ZINC0), box(q * 2, 26, 1.4, 9, 6, .6, ZINC0, { rd: .6, tilt: q * -.14, cut: (x, y) => Math.max(1.5 - Math.hypot(x - 5, y - 28), 1.1 - Math.hypot(x + 3, y - 23.5), (x * q > 7 && y > 29 ? x * q + y - 38 : -9)) , p: (x, y) => { const u = (x - q * 2) * q, v = y - 26; return noise(x * .3 + 4, y * .34) > .56 ? RUST0 : Math.abs(v) < 1.1 && Math.abs(u) < 5 || !dull && Math.abs(u - 4.6 + Math.abs(v)) < 1.1 && Math.abs(v) < 3.4 ? DAUB0 : null; } })],
+  // a piece of scrap metal with an arrow in red paint, wired to two crossed sticks
+  () => [limb(V(-7, 0, 0), V(5, 29, 0), 1.2, 1, C.wood), limb(V(7, 0, 0), V(-5, 28, -1), 1.2, 1, C.wood), box(0, 18, 1.8, 10, 5.6, .6, RUST0, { rd: .5, tilt: q * .08, cut: (x, y) => (Math.abs(x) + Math.sin(y * 1.3) * 1.2 - 9.4) * .7, p: (x, y) => { const u = x * q, v = y - 18; return Math.abs(v) < 1.1 && u > -7 && u < 5 || !dull && Math.abs(u - 5.5 + Math.abs(v)) < 1.3 && Math.abs(v) < 4 ? DAUB0.slice(1) : noise(x * .4, y * .4) > .62 ? ZINC0 : null; } })],
+  // the board hangs from one last nail, a rag flutters on top
+  () => [limb(V(-q * 5, 0, 0), V(-q * 5, 31, 0), 1.6, 1.3, C.wood), limb(V(-q * 6, 29, 0), V(q * 9, 29, 0), 1.1, .9, C.wood), limb(V(q * 7, 28, 0), V(q * 7, 24, 1), .5, .5, ZINC0), box(q * 4, 18, 1, 8, 3.4, .8, C.wood, { rd: .3, tilt: q * .62, p: (x, y) => zig(x + y * .6, 3) < .2 ? HC.line : null }), box(-q * 9, 30, 0, 4, 2, .5, RAG0, { rd: .3, cut: (x, y) => (Math.abs(x + q * 9) + Math.sin(y * 2) - 3.4) * .7 })],
+  // a stone with a painted arrow; somebody put the old board against it
+  () => [box(0, 9, 0, 8, 11, 3.4, C.stone, { rd: 2.4, tilt: q * .06, p: (x, y, z) => { const u = x * q, v = y - 12; return z > 2 && (Math.abs(v) < .9 && Math.abs(u) < 4.4 || !dull && Math.abs(u - 4.2 + Math.abs(v)) < 1 && Math.abs(v) < 3) ? DAUB0.slice(1) : null; } }), box(q * 9, 5, 3, 1.8, 8, .8, C.wood, { rd: .3, tilt: q * -.5 }), ball(-q * 8, 0, 3, [4, 2.4, 3], C.stone)],
+  // broken off: the board lies at the foot of its post and still points the right way
+  () => [limb(V(-q * 7, 0, 0), V(-q * 6, 15, 0), 1.6, 1.4, C.wood), limb(V(-q * 6, 14, 0), V(-q * 4.6, 18, .6), 1, .3, C.wood.slice(2)), box(q * 3, 3.4, 5, 10, 3.2, .9, C.wood, { rd: .3, tilt: q * .1, cut: (x, y) => ((x - q * 3) * q - 10 + Math.abs(y - 3.4) * (dull ? 0 : 1.15)) * .7, p: (x, y) => Math.abs(y - 3.4) < .8 && zig(x, 3) > .3 ? HC.line : null }), ball(-q * 7, 0, 1, [4.4, 2, 3.4], C.stone)],
+][i]();
+// benches: 1 half of the back is gone, 2 one leg gave way, 3 only boards are left
+const benches9 = i => i === 1 ? [box(0, 8, 0, 17, 1, 5, C.wood, { cut: (x, y, z) => (x - 11 + Math.sin(z * 1.4) * 1.5 + (z > 1 ? 0 : 9) * -1) * .6 }), box(-6, 15, -5, 11, 3, .9, C.wood, { tilt: -.05, cut: (x, y) => (x - 3 + Math.sin(y * 1.7) * 2) * .7, p: (x, y) => Math.abs(y - 15) < .5 ? HC.line : null }), box(-14, 4, 0, 1.2, 4, 4, C.wood), box(14, 4, 0, 1.2, 4, 4, C.wood), limb(V(14, 8, -5), V(14.6, 13, -5), .9, .4, C.wood), box(9, 1, 8, 7, .7, 1.6, C.wood, { rot: .5 })]
+  : i === 2 ? [box(0, 6.6, 0, 17, 1, 5, C.wood, { tilt: .27, p: (x, y, z) => noise(x * .3, z * .4) > .68 ? HC.line : null }), box(-1, 13.6, -5, 16, 3, .9, C.wood, { tilt: .27, cut: (x, y) => (Math.abs(x - 6) < 2 && y > 13 ? 1.5 : -3), p: (x, y) => Math.abs(y - 13.6 + x * .27) < .5 ? HC.line : null }), box(14, 5, 0, 1.2, 5, 4, C.wood), box(-12, 1, 7, 4, 1, 1.2, C.wood, { rot: -.6 }), ball(-15, 0, 2, [4, 2, 3], C.stone)]
+  : [box(-3, 1.2, 1, 14, .9, 2.4, C.wood, { rot: .12 }), box(5, 2.4, 5, 11, .8, 2, C.wood, { rot: -.35, tilt: .08 }), box(-9, 4, -4, 1.2, 4.4, 4, C.wood, { tilt: -.2 }), box(12, 1.4, -3, 1.2, 1.4, 4, C.wood), box(2, 1, -6, 9, .8, 1.5, C.wood, { rot: .5, cut: x => (x - 7) * .7 })];
+// how a bench of this name is drawn: size and view of its picture, and which states it may be in (one of them by chance)
+const SEATS9 = { bench: [[50, 34, 25, 25], { yaw: .2 }, [0, 1, 1, 2, 2, 3]], bench0: [[50, 34, 25, 25], { yaw: .2 }, [0, 1, 2, 2, 3]], seat: [[60, 42, 30, 30], { zoom: 1.4, yaw: 0 }, [0, 0, 1]], pew: [[60, 60, 30, 42], { yaw: 1.15, zoom: 1.4 }, [0, 0, 1, 2]], slab: [[64, 46, 32, 30], { yaw: 0, zoom: 1.5 }, [0, 1, 2, 2], 1] /* 1: has no back */ };
+function worn(k, x, y, say = '') {
+  if (k === 'sign') { const q = /^(To the west|West|South-west|North-west)/.test(say) ? -1 : 1, dull = q > 0 && !/^(To the east|East|South-east|North-east)/.test(say) ? 1 : 0, i = Math.floor(ih(x + 31, y + 7) * 8), n = 'sign' + i + (q < 0 ? 'l' : dull ? 'd' : ''); SPR[n] ||= sprite(68, 64, 34, 52, signs9(i, q, dull), { yaw: q * -.18, zoom: 1.25 }); return n; }
+  const s = SEATS9[k], l = say ? s[2].filter(i => i < 2) : s[2], i = l[Math.floor(ih(x + 5, y + 77) * l.length)]; if (!i) return k; const n = k + 'w' + i; SPR[n] ||= sprite(...s[0], benches9(i).filter((_, j) => !s[3] || i === 3 || j !== 1 && !(i === 1 && j === 4)), s[1]); return n;
+}
 const NUM = { 0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1], 5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7], C: [7, 4, 4, 4, 7], A: [2, 5, 7, 5, 5] };
 const column = seed => [box(0, 12 + seed * 5, 0, 6.5, 14 + seed * 5, 6, K.rock, { rd: 1, tilt: (seed - 1) * .09, tx: (x, y, z) => (Math.sin(x * 1.6) * .12) + (noise(x * .3 + seed * 7, y * .2) - .5) * .4, cut: (x, y) => y - 22 - seed * 10 + Math.sin(x * .8 + seed) * 2.5 }), box(0, 1, 0, 9.5, 2.6, 8.5, K.rock, { rd: .8 })];
 const cart = [box(0, 9, 0, 14, 3, 8, C.wood, { rd: .4, tilt: .16 }), box(-13, 14, 0, 1.2, 5, 8, C.wood, { tilt: .16 }), ring(3, 6, 9, 6, 1.1, C.wood), limb(V(3, 6, 9), V(3, 12, 9), .6, .6, C.wood), limb(V(-3, 6, 9), V(9, 6, 9), .6, .6, C.wood), limb(V(13, 7, 5), V(27, 2, 6), 1, .8, C.wood)];
@@ -59,7 +90,7 @@ const SPR = {}, stones = [], cells = new Map(), HX = Math.ceil((WW + 2 * MX) / C
 // The land is sorted into squares of 256; each square makes up its own rocks, trees, grass and creatures the first time you come near
 function raw(cx, cy) { const k = cy * HX + cx; let c = cells.get(k); if (!c) cells.set(k, c = { cx, cy, e: [], t: [], l: [], m: [], done: 0 }); return c; }
 const home = (x, y) => raw(clamp(Math.floor(x / CS), LX, HX + LX - 1), y / CS | 0);
-const add = (k, x, y, rad = 0, o = {}) => { x = Math.round(x); y = Math.round(y); home(x, y).e.push({ s: SPR[k], x, y, z: yOf(x, y), rad, ph: x * .3, ...o }); };
+const add = (k, x, y, rad = 0, o = {}) => { x = Math.round(x); y = Math.round(y); if (k === 'sign' || SEATS9[k]) k = worn(k, x, y, o.say); home(x, y).e.push({ s: SPR[k], x, y, z: yOf(x, y), rad, ph: x * .3, ...o }); };
 const lamp = (x, y, up, r, a, b, c) => home(x, y).l.push([x, y, up + yOf(x, y), r, a, b, c]);
 const GHOST = { w: 1, h: 1, ax: 0, ay: 0, px: new Uint32Array(1), em: new Uint8Array(1) }, blocker = (x, y, rad) => home(x, y).e.push({ s: GHOST, x, y, z: 0, rad, ph: 0 });
 function gateway(x, y, glow, l, torch) { SPR.cave = sprite(170, 112, 85, 84, caveMouth(glow, torch), { yaw: 0, pitch: .3, zoom: 1.25 }); add('cave', x, y, 0); for (const q of [-1, 1]) { blocker(x + q * 52, y - 4, 30); blocker(x + q * 34, y + 6, 14); } blocker(x, y - 24, 26); lamp(x, y + 26, 14, ...l); }
@@ -217,7 +248,7 @@ function draw() {
   // land and buildings that hide the hero turn see-through where he stands
   { const X0 = Math.round(hero.x) - hs.ax - camX, Y0 = Math.round(hy0) - hs.ay - camY; for (let j = 0; j < hs.h; j++) for (let i = (Y0 + j & 1); i < hs.w; i += 2) { const c = hs.px[j * hs.w + i], a = X0 + i, b = Y0 + j; if (c && a >= 0 && b >= 0 && a < W && b < H && wD[b * W + a] > hero.y + 9) px(a, b, c, hs.em[j * hs.w + i], 255); } }
   for (const p of parts) { const c = p.c[clamp(Math.floor((1 - p.t / p.l) * p.c.length), 0, p.c.length - 1)], x = Math.round(p.x - camX + (p.c === MOTE ? Math.sin(T * 2 + p.y) * 3 : 0)), y = Math.round(p.y - yOf(p.x, p.y) - p.z - camY), e = GLOW.has(p.c) ? 1 : 0; px(x, y, c, e, 255); if (p.c !== MOTE && p.t < p.l * .6) { px(x + 1, y, c, e, 255); px(x, y + 1, c, e, 255); } }
-  shade(); post2();
+  shade(); drawWeather(); post2();
 }
 const cloudT = new Uint8Array(65536); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) cloudT[y << 8 | x] = clamp((fbm(x / 32, y / 32, 8) - .36) * 5, 0, 1) * 85 + 170;
 function drawFire(o) {
@@ -231,11 +262,11 @@ function drawFire(o) {
 let glows = 0;
 function shade() {
   glows = 0;
-  const m = mood, tg = TIME[target]; for (const k of ['a', 's', 'k']) for (let i = 0; i < 3; i++) m[k][i] += (tg[k][i] - m[k][i]) * .06; m.g += (tg.g - m.g) * .06; m.au += (tg.au - m.au) * .06;
+  const m = mood, tg = lightNow(); for (const k of ['a', 's', 'k']) for (let i = 0; i < 3; i++) m[k][i] += (tg[k][i] - m[k][i]) * .06; m.g += (tg.g - m.g) * .06; m.au += (tg.au - m.au) * .06;
   const near = l => l[0] > camX - l[3] && l[0] < camX + W + l[3], list = [[hero.x, hero.y, 16 + yOf(hero.x, hero.y), 50, .22, .19, .16], ...FIRES.map(f => [f.x, f.y, f.up + 34 + yOf(f.x, f.y), (f.l?.[0] || 170) + Math.sin(T * 9) * 5, ...(f.l?.slice(1) || [.5, .72, 1.05])])];
   for (const s of shots) { if (s.dim) continue; const c = s.c[1]; list.push([s.x, s.y, 12 + yOf(s.x, s.y), 62, (c & 255) / 170, (c >> 8 & 255) / 190, (c >> 16 & 255) / 170]); } for (const l of [...areaLights(), ...relayLights()]) list.push(l); lights.fill(0);
   for (const s of list.concat(...here9.map(c => c.l))) { if (!near(s)) continue; const [X, Y, up, r, cr, cg, cb] = s, x0 = (X - camX) / 2, y0 = (Y - up - camY) / 2, rr = r / 2; for (let j = Math.max(0, y0 - rr | 0); j < Math.min(LH, y0 + rr); j++) for (let i = Math.max(0, x0 - rr | 0); i < Math.min(LW, x0 + rr); i++) { let d = 1 - Math.hypot(i - x0, (j - y0) * 1.3) / rr; if (d <= 0) continue; d = Math.max(0, Math.floor((d * d + bay(i, j) * .07) * 12) / 12) * m.g; const q = (j * LW + i) * 3; lights[q] += cr * d; lights[q + 1] += cg * d; lights[q + 2] += cb * d; } }
-  const [ar, ag, ab] = m.a.map(v => v * gloom), [sr, sg, sb] = m.s.map(v => v * gloom);
+  const [ar, ag, ab] = m.a.map(v => v * gloom * dim9(0)), [sr, sg, sb] = m.s.map(v => v * gloom * dim9(1));
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const q = j * W + i, c = fb[q], e = emi[q]; gb[q] = 0; if (e === 1) { gb[q] = c; glows++; continue; }
     let r, g, b; if (e === 3) { r = m.k[0]; g = m.k[1]; b = m.k[2]; } else if (e === 4) { r = g = b = .74; } else { const l = lit[q] / 255, k = ((j >> 1) * LW + (i >> 1)) * 3; r = ar + sr * l + lights[k]; g = ag + sg * l + lights[k + 1]; b = ab + sb * l + lights[k + 2]; }
@@ -258,11 +289,11 @@ function drawHearts() {
 // ---------------------------------------------------------------- map, names, controls
 let here = '', nameT = 0;
 // @maps
-function names(dt) { nameT = fight ? -1 : nameT - dt; let p = '', bd = 1; for (const q of PLACES) { const d = Math.hypot(hero.x - q[1], (hero.y - q[2]) * 1.2) / q[3]; if (d < bd) { bd = d; p = q[0]; } } if (p && p !== here) { here = p; $('name').textContent = p; $('name').style.opacity = 1; nameT = 3; } if (nameT < 0) $('name').style.opacity = 0; let s = ''; for (const c of here9) for (const e of c.e) if (e.say && Math.hypot(hero.x - e.x, hero.y - e.y) < 38) s = e.door ? e.door.say : e.say; for (const A of nearAreas()) s = FIGHTS[A.play].say?.(A) || s; s = relaySay() || s; if ($('say').textContent !== s) $('say').textContent = s; }
+function names(dt) { nameT = fight ? -1 : nameT - dt; let p = '', bd = 1; for (const q of PLACES) { const d = Math.hypot(hero.x - q[1], (hero.y - q[2]) * 1.2) / q[3]; if (d < bd) { bd = d; p = q[0]; } } if (p && p !== here && titleT9 <= 0 /* the name of a new world comes first */) { here = p; $('name').textContent = p; $('name').style.opacity = 1; nameT = 3; } if (nameT < 0) $('name').style.opacity = 0; let s = ''; for (const c of here9) for (const e of c.e) if (e.say && Math.hypot(hero.x - e.x, hero.y - e.y) < 38) s = e.door ? e.door.say : e.say; for (const A of nearAreas()) s = FIGHTS[A.play].say?.(A) || s; s = relaySay() || s; if ($('say').textContent !== s) $('say').textContent = s; }
 addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (e.target.tagName === 'SELECT') return; if (/^(arrow\w+|[wasd])$/.test(k)) { keys.add(k); if (k.startsWith('arrow')) e.preventDefault(); } if (k === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); keys.add(' '); attack(); } if (k === 'm' && !beam) openMap(!onMap); if (k === 'e' && !e.repeat) relayKey(); if (k === 'tab' && !/^(BUTTON|A|INPUT)$/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat && !onMap) switchOver(); } if (k === 'escape') onMap ? openMap(false) : switchOver(false); });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
 $('full').onclick = e => { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen(); e.target.blur(); };
-for (const b of $('times').children) b.onclick = () => { target = b.dataset.time; for (const q of $('times').children) q.setAttribute('aria-pressed', q === b); b.blur(); };
+for (const b of $('times').children) b.onclick = () => { auto9 = b.dataset.time === 'auto'; if (!auto9) target = b.dataset.time; showTime(); keepClock(); b.blur(); };
 // the buttons below the picture: first a world is chosen, then only the places of that world are shown. The list follows the hero into the next world
 const groupOf = (l, words) => { const g = document.createElement('optgroup'); g.label = words; g.append(...l); return g; }, byNr = l => [...l].sort((a, b) => a.nr - b.nr);
 function showPlaces(w) {
@@ -294,7 +325,7 @@ const stats = window.stats = { ms: 0, worst: 0 };
   (function loop(now) {
     const dt = clamp((now - last) / 1000, 0, .05); last = now; const t = performance.now(); frameNo++; const miss = wish();
     // wait for the land after a jump; while walking it is always ready ahead of you
-    if (miss && !pass && (first || miss > 5 && !beam)) { $('load').style.display = 'grid'; draw(true); } else { if (first) { first = false; stats.load = performance.now() - t0; } $('load').style.display = 'none'; if (!onMap) { update(dt); draw(); names(dt); } nearZones(); mapsLive(); followPlaces(); }
+    if (miss && !pass && (first || miss > 5 && !beam)) { $('load').style.display = 'grid'; draw(true); } else { if (first) { first = false; stats.load = performance.now() - t0; } $('load').style.display = 'none'; if (!onMap) { update(dt); passTime(dt); draw(); worldName(dt); names(dt); } nearZones(); mapsLive(); followPlaces(); }
     const ms = performance.now() - t; stats.ms = lerp(stats.ms, ms, .05); stats.worst = Math.max(stats.worst * .995, ms); stats.miss = miss; requestAnimationFrame(loop);
   })(t0);
 }

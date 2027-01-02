@@ -74,7 +74,7 @@
       f.m.hp = Math.min(D9.water, f.m.hp + D9.back); if (f.hearts < D9.hearts) { f.hearts = Math.min(D9.hearts, f.hearts + 3); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } A.rings.push({ x: A.x, y: A.y, t: 0, l: 1.4, r: 230, c: CLEAN9 });
       if (n < WAVES.length - 1) { GUARD9.tell(f, 'Wave ' + (n + 1) + ' is over. The spring washes out some of the violet', D9.pause); yield* wait(D9.pause); }
     }
-    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink. East of here, in the Regression Rift, Stoxel 11 wakes up!'; A.msgT = T + 10; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .4; A.msg = 'The dry season is over. The water stays clean, and the herds come back to drink. East of here, in the Regression Rift, Stoxel 1 wakes up!'; A.msgT = T + 10; for (let i = 0; i < 6; i++) burst(A.x + (i - 2.5) * 60, A.y, 8, CLEAN9.slice(1), 22, 90); stop(true); A.props = [];
   };
   // afterwards healthy animals stand around the water: name, angle, distance, size
   const GUESTS = [['elephant', -2.5, 1.36, 1.4], ['elephant', -2.05, 1.42, .95], ['giraffe', -.95, 1.42, 1.25], ['ostrich', -.35, 1.3, 1.1], ['ostrich', -.12, 1.42, 1], ['bison', 2.75, 1.36, 1.1], ['giraffe', .55, 1.42, 1.1]];
