@@ -22,7 +22,8 @@ const citizen = (seed, c) => [cone(0, 17, 6.2, 3, .4, c, { tx: (x, y) => Math.si
 const plate7 = (t, c, f = 11) => { if (typeof document === 'undefined') return null; /* a helper only draws the big pictures */ const m = mk(8, 8).getContext('2d'); m.font = `bold ${f}px Georgia, serif`; const w = Math.ceil(m.measureText(t).width) + 10, h = f + 6, q = mk(w, h), g = q.getContext('2d'); g.font = m.font; g.fillStyle = '#fff'; g.fillText(t, 5, f + 1); const d = g.getImageData(0, 0, w, h).data, s = { w, h, ax: w >> 1, ay: h - 1, px: new Uint32Array(w * h), em: new Uint8Array(w * h) }; for (let i = 0; i < w * h; i++) { const x = i % w, y = i / w | 0, e = !x || !y || x === w - 1 || y === h - 1; s.px[i] = d[i * 4 + 3] > 110 ? c : e ? K.plank[3] : K.dark[0]; s.em[i] = d[i * 4 + 3] > 110 ? 1 : 0; } return s; };
 // ---------------------------------------------------------------- creatures and small things
 // The Weaver and The Executioner are the two trial bosses of this world in the game
-const AREAS = [{ boss: 'boss_executioner0', play: 'executioner', ...VERD, start: .8, visit: [VERD.x - 80, VERD.y - VERD.b - 28] }, { boss: 'boss_weaver0', door: 1, x: CELLAR.x, y: CELLAR.y, visit: [CELLAR.x + 6, CELLAR.y + 80] }]; // where the two trial bosses of this world are (areas.js, fights-city.js)
+// and the event in the arena (fights-reader.js)
+const AREAS = [{ boss: 'reader_stocha0', guard: '4', play: 'reader', name: 'The Mind Reader', task: ', an event: be hard to predict', x: ARENA.x, y: ARENA.y, a: 313, b: 185, start: .8, visit: [ARENA.x + 452, ARENA.y + 20] }, { boss: 'boss_executioner0', play: 'executioner', ...VERD, start: .8, visit: [VERD.x - 80, VERD.y - VERD.b - 28] }, { boss: 'boss_weaver0', door: 1, x: CELLAR.x, y: CELLAR.y, visit: [CELLAR.x + 6, CELLAR.y + 80] }]; // where the two trial bosses of this world are (areas.js, fights-city.js)
 const EXIT8 = { x: 1250, y: 4180 }; // the cave to world 8
 const FAUNA = [['rat', 'zombie', 'ghost', 'spider', 'golem', 'bat', 'skull'], ['ghost', 'wizard', 'moth', 'eye', 'golem'], ['golem_iron', 'golem', 'beetle', 'rat', 'slime', 'demon'], ['werewolf', 'owl', 'bat', 'spider'], ['ghost', 'eye', 'crystal', 'starspawn', 'skull'], ['rat', 'scorpion', 'beetle', 'bat']], HAUNTS = [[968, 3676, 420, ['lion', 'tiger', 'gorilla', 'troll', 'bison', 'ogre']], [5600, 3850, 460, ['frog', 'rat', 'snake', 'slime']], [3340, 2620, 420, ['demon', 'vampire', 'eye', 'wizard']], [1010, 2600, 420, ['rat', 'spider', 'ghost']]];
 function cell(cx, cy) {
@@ -44,6 +45,8 @@ function cell(cx, cy) {
   put(6, 34, (x, y, t) => { if (t) return Math.hypot(x - 3343, y - 4270) > 330 && r() < .38; const h = HAUNTS.find(q => Math.hypot(q[0] - x, (q[1] - y) * 1.3) < q[2]), l = (h ? h[3] : FAUNA[zone(x, y)]).filter(k => MON.LIST[k]); live(look(local('stocha', l[(noise(x * .003, y * .003) * 1.6 + r() * .6) * l.length % l.length | 0], x, y, solid)), x, y); }, (x, y, g) => { yOf(x, y); return (heightAt.m === 0 || heightAt.m === 6) && even(x, y) && freeAt(x, y) && apart(x, y, g); });
   // nothing grows on the Place of Verdicts, and no tree stands in front of it
   if (Math.abs((cx + .5) * CS - VERD.x) < 600 && Math.abs((cy + .5) * CS - VERD.y) < 560) { const off = (x, y, tall) => inE(VERD, x, y) < 1.34 || tall && Math.abs(x - VERD.x) < 330 && y > VERD.y && y < VERD.y + VERD.b + 180; for (const e of c.e.slice()) if (!had.has(e) && off(e.x, e.y, e.sway)) drop(c.e, e); for (const l of c.l.slice()) if (!litBefore.has(l) && off(l[0], l[1])) drop(c.l, l); c.t = c.t.filter(q => !off(q.x, q.y)); c.m = c.m.filter(q => inE(VERD, q.x, q.y) > 1.7); }
+  // the floor of The Payoff Matrix Arena stays free for the game
+  if (Math.abs((cx + .5) * CS - ARENA.x) < 480 && Math.abs((cy + .5) * CS - ARENA.y) < 360) { const on = (x, y) => Math.hypot((x - ARENA.x) / 320, (y - ARENA.y) / 192) < 1 || x > ARENA.x && x < ARENA.x + 480 && Math.abs(y - ARENA.y - 20) < 60; for (const e of c.e.slice()) if (!had.has(e) && on(e.x, e.y)) drop(c.e, e); for (const l of c.l.slice()) if (!litBefore.has(l) && on(l[0], l[1])) drop(c.l, l); c.m = c.m.filter(q => !on(q.x, q.y)); }
   return c;
 }
 const BANNERS = [], FIRES9 = [];
@@ -76,7 +79,8 @@ function furnish() {
   // shop signs and name plates on the walls: text, colour, wall position, height above the street
   [['P(A|B)', K.gold[1], 4800, 3240], ['P(A)', K.gold[1], 5240, 3240], ['P(B|A)', K.gold[1], 5020, 3640]].forEach(([t, c, x, y], i) => { SPR['pl' + i] = plate7(t, c); const p = PARTS.filter(q => q.t === 'gable').sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; BANNERS.push([SPR['pl' + i], p.x, p.y + p.d + 1, 46, base(p.x, p.y)]); });
   SPR.pLoom = plate7('P(A|B) = P(B|A)·P(A) / P(B)', K.teal[3], 12); if (SYMBOLS) BANNERS.push([SPR.pLoom, LOOM.x + 130, LOOM.y + 101, 54, base(LOOM.x + 130, LOOM.y + 30)]); SPR.pVal = plate7('P-VALUE PLAZA', K.gold[2], 12); BANNERS.push([SPR.pVal, PVAL.x + 40, PVAL.y - 70, 96, yOf(PVAL.x + 40, PVAL.y - 74)]); SPR.pArena = plate7('PAYOFF MATRIX', K.lamp[2], 12);
-  placeStoxels();
+  blocker(ARENA.x, ARENA.y - 118, 30); // the machine
+  placeStoxels({ by: { 4: 'reader_stocha0' }, cover: K.slab.slice(1, 5), asleep: { 4: 'Stoxel 4 is asleep. The machine behind it has won it from somebody, and it plays for it against everybody' } });
 }
 // ---------------------------------------------------------------- light, stormy sky over the roofs and moving extras
 const TIME = {

@@ -3485,7 +3485,7 @@ function placeStoxels(put = {}, say = n => 'Level ' + n + ' would start here') {
   const O = { yaw: .785, pitch: .5, zoom: 1.45 };
   SPR.lvS = sprite(98, 74, 49, 44, slabP, O); SPR.lvC = sprite(80, 60, 40, 36, discP, { ...O, zoom: 1.55 }); SPR.lvA = sprite(112, 96, 56, 60, stepsP, { ...O, zoom: 1.4 }); for (const k of ['lvS', 'lvC', 'lvA']) { SPR[k] = snug(SPR[k]); SPR[k].front = 26; }
   // a Stoxel that a guardian still keeps asleep: no light, no movement, slime (or what else the world puts in cover) all over it
-  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; if (put.asleep.A) { SPR.lvAz = snug(sprite(112, 96, 56, 60, dulled(stepsP, GREYZ), { ...O, zoom: 1.4 })); SPR.starz = snug(sprite(76, 100, 38, 50, dulled(starP, GREYZ), { yaw: .2, pitch: .22, zoom: 2.5 })); SPR.lvAz.front = 26; } }
+  if (put.asleep) { SPR.lvSz = snug(sprite(98, 74, 49, 44, dulled(slabP, put.cover), O)); SPR.knotz = snug(sprite(100, 100, 50, 50, dulled(knotP, put.cover), { yaw: .5, pitch: .3, zoom: 2.05 })); SPR.lvSz.front = 26; if (put.asleep.A) { SPR.lvAz = snug(sprite(112, 96, 56, 60, dulled(stepsP, GREYZ), { ...O, zoom: 1.4 })); SPR.starz = snug(sprite(76, 100, 38, 50, dulled(starP, GREYZ), { yaw: .2, pitch: .22, zoom: 2.5 })); SPR.lvAz.front = 26; } if (put.asleep.C) { SPR.lvCz = snug(sprite(80, 60, 40, 36, dulled(discP, put.cover), { ...O, zoom: 1.55 })); SPR.seedz = snug(sprite(104, 118, 52, 92, dulled([...seedP, ...looseP(0)], put.cover), { yaw: .3, pitch: .32, zoom: 2 })); SPR.lvCz.front = 26; } }
   // a Stoxel with a crust of its own
   for (const n in put.covers) { SPR['lvSz' + n] = snug(sprite(98, 74, 49, 44, dulled(slabP, put.covers[n]), O)); SPR['lvSz' + n].front = 26; SPR['knotz' + n] = snug(sprite(100, 100, 50, 50, dulled(knotP, put.covers[n]), { yaw: .5, pitch: .3, zoom: 2.05 })); }
   sxKnot = spinner(12, k => [100, 100, 50, 50, knotP, { yaw: k / 12 * TAU, pitch: .3, zoom: 2.05 }]);
@@ -3515,7 +3515,7 @@ function drawStoxels(live) {
     const z = yOf(s.x, s.y), X = s.x - camX, Y = Math.round(s.y - z - camY); if (X < -90 || X > W + 90 || Y < -70 || Y > H + 250) continue; const q = s.x * .013;
     const dot = (a, b, c, l = 255) => { if (a >= 0 && b >= 0 && a < W && b < H && !(wD[b * W + a] > s.y + 9)) px(a, b, c, 1, l); };
     const up9 = s.dull && AWAKE.has(s.by); if (up9) { s.rise = Math.min(1, (s.rise ?? 0) + .012); s.up = 34 + 28 * s.rise; live.push({ y: s.y + .5, f: () => blit(SPR['lv' + s.k], s.x, s.y, 0, 240, 0, z) }); } else if (s.dull) s.rise = 0; // its guardian is beaten: it rises and shines like the others
-    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => s.k === 'A' ? blit(SPR.starz, s.x, s.y, 0, 245, 44, z) : blit(SPR['knotz' + s.own], s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
+    if (s.dull && !up9) live.push({ y: s.y + 1, f: () => s.k === 'A' ? blit(SPR.starz, s.x, s.y, 0, 245, 44, z) : s.k === 'C' ? blit(SPR.seedz, s.x, s.y, 0, 245, 8, z) : blit(SPR['knotz' + s.own], s.x, s.y, 0, 245, 34, z) }); else if (s.k === 'S') live.push({ y: s.y + (s.slab ? 1 : 17), f: () => {
       const up = Math.round(s.up) + Math.round(Math.sin(T * 1.6 + q) * 3), cy = Y - up; blit(sxKnot(T * 4 + q, true), s.x, s.y, 0, 235, up, z);
       // lightning crackles around the tangle, small splinters drift beside it
       const g = Math.floor(T * 9 + q * 7); for (let i = 0; i < 4; i++) { if (ih(g, i + 2) < .3) continue; let a = ih(g, i * 3) * TAU, r = 34 + ih(g, i + 9) * 6, u = X + Math.cos(a) * r, v = cy + Math.sin(a) * r; for (let k = 1; k < 5; k++) { const a2 = a + k * .17, r2 = r + (ih(g + k, i * 5) - .4) * 11, u2 = X + Math.cos(a2) * r2, v2 = cy + Math.sin(a2) * r2; for (let t = 0; t <= 6; t++) { const A = Math.round(lerp(u, u2, t / 6)), B = Math.round(lerp(v, v2, t / 6)); dot(A, B, SX.bolt[k & 1 ? 2 : 1]); if (k < 3) dot(A + 1, B, SX.bolt[0]); } u = u2; v = v2; } }
@@ -4454,10 +4454,10 @@ const GUARD9 = (() => {
   // stars that turn above a dizzy head, h over the ground at x, y
   const starsAt = (live, x0, y0, h) => { for (let i = 0; i < 4; i++) { const a = T * 4 + i * TAU / 4, x = x0 + Math.cos(a) * 34; live.push({ y: y0 + 50, f: () => { const X = Math.round(x - camX), Y = Math.round(y0 - yOf(x0, y0) - camY - h + Math.sin(a) * 10); for (let k = -4; k <= 4; k++) for (const [u, v] of [[k, 0], [0, k]]) px(X + u, Y + v, FLAME[Math.abs(k) < 2 ? 3 : 2], 1, 255); disc(X, Y, 1.8, FLAME[3], 1); } }); } };
   // what it guards, in words: a Stoxel, or the Ascension Trial
-  const nrOf = A => A.frees?.[1] || A.guard, wards = A => A.guard === 'A' ? 'the Ascension Trial' : 'Stoxel ' + nrOf(A), Upper = s => s[0].toUpperCase() + s.slice(1);
+  const nrOf = A => A.frees?.[1] || A.guard, wards = A => A.guard === 'A' ? 'the Ascension Trial' : A.guard === 'C' ? 'the Convergence Trial' : 'Stoxel ' + nrOf(A), Upper = s => s[0].toUpperCase() + s.slice(1);
   // beaten for good: kept in this browser, and the Stoxel wakes up
   const beaten = A => { AWAKE.add(A.boss); keepAwake(); A.won = T; A.marks = []; A.msg = MON.LIST[A.boss.slice(0, -1)][0] + ' is beaten. Behind it, ' + wards(A) + ' wakes up!'; A.msgT = T + 7; const s = stoneOf(A); flash = .6; for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, K.vio.slice(1), 22, 90); };
-  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? Upper(wards(A)) + ' is awake. ' + (A.guard === 'A' ? 'It' : 'Level ' + nrOf(A)) + ' would start here' : ''; };
+  const sayAfter = A => { const s = stoneOf(A); return Math.hypot(hero.x - s.x, hero.y - s.y) < 60 ? Upper(wards(A)) + ' is awake. ' + (+nrOf(A) ? 'Level ' + nrOf(A) : 'It') + ' would start here' : ''; };
   const stoneLight = A => { const s = stoneOf(A), k = Math.min(1, (T - (A.won ?? -9)) / 2); return [[s.x, s.y + 14, 48 + yOf(s.x, s.y), 130, .62 * k, .16 * k, .46 * k], [s.x, s.y + 6, 12 + yOf(s.x, s.y), 74, .06 * k, .4 * k, .38 * k]]; };
   return { half, tell, once, rough, blotch, stoneOf, shown, shadow, starsAt, beaten, sayAfter, stoneLight };
 })();
@@ -5728,6 +5728,188 @@ let field9 = null; // the area with the burnt grass, for the tufts (world.js)
       for (const s of A.fresh || []) live.push({ y: s.y + 1, f: () => { const z = level(A) + camY, X = s.x - camX, Y = s.y - z - 5 - (1 - s.t) * 190 + Math.sin(T * 2 + s.x) * 1.2; if (X < -9 || X > W + 9) return; if (s.t >= 1) for (let j = Math.min(s.y, A.y); j < Math.max(s.y, A.y); j += 3) px(Math.round(X), Math.round(j - z), NEW9[3], 1, 255); for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) { const d = Math.abs(i) + Math.abs(j) * 1.1; if (d < 7) px(Math.round(X + i), Math.round(Y + j), NEW9[d < 2 ? 3 : d < 4.5 ? 2 : j > 2 ? 0 : 1], 1, 255); } } });
     },
     lights(A) { const l = [], z = level(A), n = lights9(A); for (let i = 0; i < n; i++) { const p = dotAt(A, i); l.push([p.x, p.y, 14 + z, 74, .5, .34, .12]); } if (fight?.A === A) { l.push([hero.x, hero.y, 26 + z, 190, .32, .3, .32]); for (const m of A.foes) l.push([m.x, m.y, 12 + z, 64, .6, .16, .26]); } for (const s of A.fresh || []) if (s.t >= 1) l.push([s.x, s.y, 12 + z, 44, .1, .24, .44]); if (!A.over) l.push([A.x + A.out[0], A.y + A.out[1], 22 + z, 100, .4, .16, .7]); return l; },
+  } });
+}
+// ================================================================ The Great Sorting (an event of Frequency Forest in the yard of Histo-Hold, no boss)
+// The seven bars of the stronghold are empty: their lights have run away and fly around in the yard. A hit sends a light back into the bar of its colour.
+// Dashed lines on the bars show how many belong into each one this time. A light whose bar is full already wears a dark ring: leave it alone, or its bar spills over.
+// Every colour comes as often as its bar is high. One light alone says nothing, but sorted and counted they show a shape: that is a frequency distribution.
+// Three ways to attack: red, gold and yellow lights rush along a lane, green and pink ones burst in a circle, blue and violet ones throw sparks.
+{
+  const S9 = { hearts: 6, aim: .8, rush: 330, far: 190, burst: 1.15, burstR: 48, touch: 19, spark: 105, stay: 8, pause: 2.8 };
+  const COL = ['#4a0c10 #8a1820 #d02c30 #f05848 #ffa088', '#0c3a14 #18701f #2cb434 #64dc5c #b8f8a0', '#101e5c #2038a4 #3460e4 #6c98f8 #b8d4ff', '#5c3408 #a86010 #ec9820 #ffc050 #ffe4a8', '#4c0c4c #8c1c88 #d03cc4 #f078e4 #ffc0f8', '#5c5408 #a89c14 #ecdc28 #fff860 #fffed0', '#2c1058 #5424a0 #8844dc #b478f8 #e0c0ff'].map(R);
+  // the bars: where (from the middle of the yard), how high; and how many lights each one holds
+  const BAR = [[-300, 330], [-196, 236], [-92, 160], [12, 128], [116, 92], [220, 300], [324, 214]], FULL = [8, 6, 4, 3, 2, 7, 5], FRONT = -200, HALF = 38, DEEP = 44, SHADE = R('#1a141e')[0];
+  // goal: how many every bar has to hold at the end of a round; crowd: how many lights at once; rush: how many may attack at the same time; extra: how often a light comes that nobody needs
+  const ROUND = [{ goal: [2, 2, 1, 1, 0, 2, 1], crowd: 4, rush: 1, every: 1, extra: .2 }, { goal: [5, 4, 2, 2, 1, 4, 3], crowd: 5, rush: 2, every: .9, extra: .45 }, { goal: FULL, crowd: 6, rush: 2, every: .8, extra: .5 }];
+  const TOLD = ['The lights have left the bars! Hit one, and it flies back to its own colour. Fill every bar up to its dashed line', 'More lights. Those with a dark ring have no place left in their bar: leave them alone', 'The last round. Now every bar gets what belongs to it'], KIND = 'ghost0', WAY = ['rush', 'burst', 'spark', 'rush', 'burst', 'rush', 'spark'];
+  const sum = l => l.reduce((a, b) => a + b, 0), wanted = (f, c) => f.fill[c] < f.goal[c], puff = (x, y, c, n = 14) => { for (let i = 0; i < 3; i++) burst(x, y, 8 + i * 10, COL[c].slice(1), n, 70); };
+  const keepIn = (A, m) => { m.x = clamp(m.x, A.x - 450, A.x + 450); m.y = clamp(m.y, A.y - 125, A.y + 130); };
+  // ---------------------------------------------------------------- the lights
+  // which colour comes next: mostly one that is still missing, the common ones more often
+  function choose(f, r) {
+    const here = c => f.A.foes.filter(m => m.c === c).length, miss = FULL.map((_, c) => Math.max(0, f.goal[c] - f.fill[c] - here(c))), full = FULL.map((n, c) => wanted(f, c) || here(c) ? 0 : n);
+    const l = sum(full) && f.A.foes.some(m => wanted(f, m.c)) && (Math.random() < r.extra || !sum(miss)) ? full : miss; let u = Math.random() * sum(l); if (!sum(l)) return -1; return l.findIndex(n => (u -= n) < 0);
+  }
+  function come(f, c) {
+    const { A } = f; let x, y; for (let i = 0; i < 20; i++) { x = clamp(hero.x + (Math.random() - .5) * 560, A.x - 430, A.x + 430); y = A.y - 110 + Math.random() * 220; if (Math.hypot(x - hero.x, (y - hero.y) * SQ) > 130) break; }
+    const m = { k: KIND, go: 'fly', step: 6, speed: 0, a: 0, ph: Math.random() * 6, dead: 0, size: 1, up: 0, area: A, hide: 1, hits: 1, hp: 1, c, x, y, st: 'roam', t: 0, cd: 1.4 + Math.random() * 1.8, age: 0, side: Math.random() * TAU, white: 1 }; A.foes.push(m); cellKey = ''; puff(x, y, c, 5);
+  }
+  function gone(A, m) { if (m.mark) drop(A.marks, m.mark); drop(A.foes, m); cellKey = ''; }
+  function step(f, m, dt) {
+    const { A } = f, way = WAY[m.c]; m.ph += dt * 5; m.t += dt; m.age += dt; m.white = Math.max(0, m.white - dt * 2);
+    if (m.st === 'roam') {
+      // it circles around the hero, not too close
+      m.side += dt * (m.ph % 2 > 1 ? .5 : .35); const gx = hero.x + Math.cos(m.side) * 125, gy = hero.y + Math.sin(m.side) * 84, d = Math.hypot(gx - m.x, gy - m.y) || 1, v = Math.min(d, 74 * dt); m.x += (gx - m.x) / d * v; m.y += (gy - m.y) / d * v; keepIn(A, m);
+      if (!wanted(f, m.c) && m.age > S9.stay) { puff(m.x, m.y, m.c, 5); return gone(A, m); }
+      if ((m.cd -= dt) < 0 && f.calm <= 0 && farFrom(m, hero) < 230 && A.foes.filter(q => q.st !== 'roam').length < f.rush) {
+        m.t = 0; m.st = way; if (way === 'rush') { m.g = aim(m, hero); m.mark = { type: 'lane', x: m.x, y: m.y, g: m.g, u0: 8, len: S9.far, w: 13, dash: 1 }; } else if (way === 'burst') m.mark = { type: 'pie', x: hero.x, y: hero.y, r: S9.burstR, k: 0 }; if (m.mark) A.marks.push(m.mark);
+      }
+    } else if (way === 'rush') {
+      if (m.t < S9.aim) { if (m.t < S9.aim * .55) m.g = m.mark.g = aim(m, hero); else m.mark.dash = 0; return; } if (m.mark) { drop(A.marks, m.mark); m.mark = null; }
+      const p = ahead(m, m.g, S9.rush * dt); m.x = p.x; m.y = p.y; keepIn(A, m); if (Math.random() < dt * 40) burst(m.x, m.y, 8, COL[m.c].slice(1), 2, 30); if (farFrom(m, hero) < S9.touch) { hurt(m.x, m.y, .6); m.t = 9; } if (m.t > S9.aim + S9.far / S9.rush) rest(m);
+    } else if (way === 'burst') {
+      m.mark.k = clamp(m.t / S9.burst, 0, 1); if (m.t > .45) { const k = Math.min(1, dt * 7); m.x = lerp(m.x, m.mark.x, k); m.y = lerp(m.y, m.mark.y, k); } if (m.t < S9.burst) return;
+      shake(3); puff(m.mark.x, m.mark.y, m.c, 16); A.lights.push({ x: m.x, y: m.y, r: 170, t: 0, l: .5, c: [1, .6, .9] }); if (farFrom(m.mark, hero) < S9.burstR) hurt(m.mark.x, m.mark.y, .7); drop(A.marks, m.mark); m.mark = null; rest(m);
+    } else { if (m.t < .7) return; const g = aim(m, hero); for (const q of f.round > 1 ? [-.42, 0, .42] : [-.25, .25]) A.orbs.push({ x: m.x, y: m.y, vx: Math.cos(g + q) * S9.spark, vy: Math.sin(g + q) * S9.spark / SQ, t: 0 }); rest(m); }
+  }
+  const rest = m => { m.st = 'roam'; m.t = 0; m.cd = 2.2 + Math.random() * 2; };
+  // ---------------------------------------------------------------- the event itself
+  const title = f => { f.m.hp = sum(f.fill); $('foe').textContent = `The Great Sorting, round ${f.round + 1} of 3: ${sum(f.fill)} of ${sum(f.goal)} lights`; };
+  const sorting = function* (f) {
+    const { A } = f; f.last = true; /* no finale of the usual kind */ f.m.hits = sum(FULL);
+    for (const [n, r] of ROUND.entries()) {
+      f.round = n; f.goal = r.goal; f.rush = r.rush; f.calm = 1.5; title(f); GUARD9.tell(f, TOLD[n], 6); let next = .4;
+      while (FULL.some((_, c) => wanted(f, c))) { const dt = yield; next -= dt; f.calm -= dt; if (next <= 0 && A.foes.length < r.crowd) { const c = choose(f, r); if (c >= 0) come(f, c); next = r.every; } }
+      for (const m of A.foes.slice()) { puff(m.x, m.y, m.c, 6); gone(A, m); } A.orbs.length = 0; shake(3); f.calm = 9;
+      if (n < 2) { if (f.hearts < S9.hearts) { f.hearts = Math.min(S9.hearts, f.hearts + 1); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } GUARD9.tell(f, n ? 'Twenty-one lights, and the shape is easy to see: red and yellow are common, pink is rare' : 'Nine lights. That is not much, but the bars begin to show a shape', S9.pause); yield* wait(S9.pause); }
+    }
+    yield* wait(1.2); AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .5; shake(5); A.msg = 'Every light is back where it belongs. One alone says nothing, but sorted and counted they show what is common and what is rare. The Convergence Trial wakes up!'; A.msgT = T + 12;
+    for (const [c, [x]] of BAR.entries()) puff(A.x + x, A.y + FRONT + 10, c, 12); const s = GUARD9.stoneOf(A); for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, COL[3].slice(1), 22, 90); stop(true);
+  };
+  // ---------------------------------------------------------------- pictures
+  function light9(f, m) {
+    const c = COL[m.c], on = wanted(f, m.c), hot = m.st === 'roam' ? 0 : m.st === 'rush' && m.t > S9.aim ? 1 : .5 + Math.sin(T * 30) * .5, X = m.x - camX, Y = m.y - yOf(m.x, m.y) - camY - 15 - Math.sin(m.ph) * 3, r = 8.5 + hot * 2;
+    for (let j = -22; j <= 13; j++) for (let i = -13; i <= 13; i++) { const u = i + (j < 0 ? Math.sin(T * 9 + j * .4 + m.ph) * -j * .12 : 0), d = j < 0 ? Math.hypot(u, j * .52) : Math.hypot(u, j); if (d < r) px(Math.round(X + i), Math.round(Y + j), m.white > .05 && m.white > bay(i & 7, j & 7) + .5 ? 0xffffffff : c[clamp(Math.floor((on ? 3.9 : 3) - d / r * 2.2 + hot * .7), 0, 4)], d / r > .86 ? 0 : 1, 255); }
+    // two eyes, shut when nobody needs it
+    for (const q of [-3, 3]) for (let j = on ? -2 : 0; j <= 1; j++) for (let i = 0; i < 2; i++) px(Math.round(X + q + i - .5), Math.round(Y + j), c[0], 0, 255);
+    for (let k = 0; k < 72; k++) { const g = k / 72 * TAU, R1 = on ? 14 + Math.sin(T * 5 + m.ph) : 13; if (on ? k % 9 < 5 : 1) for (let w = 0; w < (on ? 1 : 3); w++) px(Math.round(X + Math.cos(g) * (R1 + w)), Math.round(Y - 1 + Math.sin(g) * (R1 + w)), on ? c[4] : SHADE, on ? 1 : 0, 255); }
+  }
+  // the land has the bars at their full height; what is missing of a bar is dark here, and a dashed line shows how far it has to go
+  function bar9(A, c, goal) {
+    const [x, h] = BAR[c], show = A.show[c] / FULL[c], X = Math.round(A.x + x - camX), Y = Math.round(A.y + FRONT - yOf(A.x, A.y) - camY); if (X < -HALF || X > W + HALF || Y < 0 || Y - h - DEEP > H) return; const from = Math.round(show * h);
+    if (show < .995) for (let up = from; up < h + DEEP; up++) { const y = Y - up; if (y < 0 || y >= H) continue; for (let i = -HALF; i <= HALF; i++) { const a = X + i; if (a < 0 || a >= W) continue; const q = y * W + a; fb[q] = tint(fb[q], SHADE, Math.abs(i) > HALF - 3 || up > h - 3 && up < h ? 120 : 196); emi[q] = 0; if (up - from < 3) { fb[q] = COL[c][4]; emi[q] = 1; } } }
+    if (goal) { const y = Y - Math.round(goal[c] / FULL[c] * h); for (let i = -HALF - 7; i <= HALF + 7; i++) if (((i + T * 14 | 0) % 10 + 10) % 10 < 6) for (let j = 0; j < 2; j++) px(X + i, y + j, 0xffffffff, 1, 255); }
+  }
+  // the same bars small, below the hearts, because from the yard the large ones are out of sight. White line: as many as belong in now
+  function chart9(f) {
+    const X0 = 16, Y0 = 102, step9 = 7, dot = (x, y, c) => { const q = y * W + x; fb[q] = c; emi[q] = 1; lit[q] = 255; }; for (let y = Y0 - 62; y < Y0 + 5; y++) for (let x = X0 - 6; x < X0 + 89; x++) { const q = y * W + x; fb[q] = tint(fb[q], SHADE, 214); emi[q] = 1; lit[q] = 255; }
+    for (let c = 0; c < 7; c++) { const x = X0 + c * 12, on = wanted(f, c), h = Math.round(f.A.show[c] * step9), g = f.goal[c] * step9; for (let i = 0; i < 10; i++) { for (let j = 0; j < FULL[c] * step9; j++) if (j < h) dot(x + i, Y0 - j, COL[c][j % step9 === step9 - 1 ? 1 : i < 2 ? 4 : i > 7 ? 2 : 3]); else if (j < g && (i === 0 || i === 9)) dot(x + i, Y0 - j, COL[c][2]); dot(x + i, Y0 + 2, COL[c][3]); if (on || g === h) dot(x + i, Y0 - g, on ? 0xffffffff : COL[c][4]); } }
+  }
+  Object.assign(FIGHTS, { sorting: {
+    hits: 35, size: 1, hearts: S9.hearts, guard: 1, event: 1, rest: 'All the lights are out again, and the bars are empty. Catch your breath and sort them once more!',
+    props(A) { A.fill = FULL.map(() => 0); A.show = FULL.map(() => 0); A.flying = []; return []; },
+    near: A => Math.abs(hero.x - A.x) < 400 && hero.y < A.y + 95 && hero.y > A.y - 210,
+    left() { const { A } = fight; return Math.abs(hero.x - A.x) > 600 || hero.y > A.y + 290 || hero.y < A.y - 260; },
+    main(f) { f.fill = f.A.fill; f.goal = ROUND[0].goal; f.round = 0; f.calm = 9; return sorting(f); },
+    always(f, dt) {
+      if ((f.noteT -= dt) <= 0) f.note = ''; const { A } = f; for (const m of A.foes.slice()) { step(f, m, dt); if (fight !== f) return; }
+      for (let i = A.orbs.length; i--;) { const o = A.orbs[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.t += dt; const hit = farFrom(o, hero) < 14; if (hit) hurt(o.x - o.vx * .1, o.y - o.vy * .1, .5); if (hit || o.t > 3.4) { burst(o.x, o.y, 14, STARE.slice(1), 9, 34); A.orbs.splice(i, 1); } }
+    },
+    struck(f, m) {
+      const { A } = f, c = m.c; if (m.age < .3) return true; gone(A, m);
+      if (wanted(f, c)) { f.fill[c]++; A.flying.push({ x0: m.x, y0: m.y, c, n: f.fill[c], t: 0 }); puff(m.x, m.y, c, 8); title(f); if (!wanted(f, c)) GUARD9.once(f, 'full' + f.round, 'One bar has reached its line. Lights of this colour have no place any more', 3.5); return true; }
+      f.fill[c] = Math.max(0, f.fill[c] - 2); puff(A.x + BAR[c][0], A.y + FRONT + 8, c, 20); puff(m.x, m.y, c, 16); hurt(m.x, m.y, .5); title(f); GUARD9.tell(f, 'Too many of this colour! The bar spills over and loses two lights', 3); return true;
+    },
+    idle(A, dt) { if (A.over) { A.show = FULL.slice(); return; } for (const q of A.flying) q.t += dt * 1.6; for (const q of A.flying.filter(q => q.t >= 1)) { drop(A.flying, q); puff(A.x + BAR[q.c][0], A.y + FRONT + 6, q.c, 6); } const fly = c => A.flying.filter(q => q.c === c).length; for (let c = 0; c < 7; c++) A.show[c] += clamp(Math.max(0, A.fill[c] - fly(c)) - A.show[c], -dt * 4, dt * 4); },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; if (A.over) return GUARD9.sayAfter(A); return Math.abs(hero.x - A.x) < 560 && hero.y < A.y + 290 && hero.y > A.y + 95 ? 'The bars of Histo-Hold are empty. Their lights fly around over the yard' : ''; },
+    draw(A, live) {
+      if (!A.show) return; const f = fight?.A === A ? fight : null; if (!A.over || A.show.some((n, c) => n < FULL[c])) for (let c = 0; c < 7; c++) live.push({ y: A.y + FRONT + 1, f: () => bar9(A, c, f?.goal) });
+      if (f?.goal) live.push({ y: 2e9, f: () => chart9(f) }); if (f) for (const m of A.foes) live.push({ y: m.y + 2, f: () => light9(f, m) });
+      for (const q of A.flying) live.push({ y: 1e8, f: () => { for (let i = 0; i < 9; i++) { const k = clamp(q.t - i * .025, 0, 1), e = k * k * (3 - 2 * k), x = lerp(q.x0, A.x + BAR[q.c][0], e), y = lerp(q.y0, A.y + FRONT, e), up = lerp(15, q.n / FULL[q.c] * BAR[q.c][1], e) + Math.sin(k * Math.PI) * 50; disc(x - camX, y - yOf(A.x, A.y) - camY - up, 6 - i * .6, COL[q.c][i < 2 ? 4 : 3 - (i > 5 ? 1 : 0)], 1); } } });
+      // before it begins, some lights wander over the yard
+      if (!f && !A.over) for (let i = 0; i < 9; i++) { const c = [0, 5, 1, 6, 2, 0, 3, 5, 4][i], x = A.x + Math.sin(T * .23 + i * 2.1) * 380, y = A.y + Math.sin(T * .31 + i * 1.3) * 105; live.push({ y, f: () => { const X = x - camX, Y = y - yOf(A.x, A.y) - camY - 26 - Math.sin(T * 1.7 + i) * 7; disc(X, Y, 7, COL[c][1], 1); disc(X, Y, 5, COL[c][2], 1); disc(X, Y, 2.5, COL[c][4], 1); } }); }
+    },
+    lights(A) { const l = [], z = yOf(A.x, A.y); if (fight?.A === A) { l.push([hero.x, hero.y, 26 + z, 200, .34, .32, .34]); for (const m of A.foes) { const c = COL[m.c][2]; l.push([m.x, m.y, 16 + z, 84, (c & 255) / 420, (c >> 8 & 255) / 420, (c >> 16 & 255) / 420]); } } return A.over ? GUARD9.stoneLight(A) : l; },
+  } });
+}
+// ================================================================ The Mind Reader (an event of Stochapolis in The Payoff Matrix Arena, no boss)
+// An old machine plays against everybody who enters the arena. Three fields on the floor pay coins. When the time is up, the hero gets the coins of the field
+// they stand on, unless the machine has struck exactly this one. It does not guess, it remembers: over every field burns a lamp for each of the last five visits,
+// and it strikes the field with the most lamps (if two have the same number: the one visited last, its newest lamp blinks).
+//   round 1: all fields pay the same · round 2: one field pays much more, which tempts the hero into a habit, and dice roll through the arena
+//   round 3: it also knows the order. An arrow shows where the hero went last time from here, and this field is struck as well. One field always stays safe
+// The idea is the mixed strategy of game theory: whoever has a habit can be read, and against somebody who watches it pays to be hard to predict.
+{
+  const M9 = { hearts: 5, r: 56, keep: 5, strike: .5, after: 1.5, die: 300, dieWarn: .85, dieHit: 19 };
+  const FIELD = [[-190, 18], [0, 108], [190, 18]], NAME = ['left', 'middle', 'right'], HOUSE = [0, -118]; // measured from the middle of the arena; HOUSE: the machine
+  const STAGE = [{ until: 8, pay: [2, 2, 2], time: 4, dice: 0 }, { until: 20, pay: [1, 2, 4], time: 3.8, dice: 1 }, { until: 32, pay: [4, 2, 2], time: 3.8, dice: 1, order: 1 }], ALL = 32;
+  const TOLD = ['Stand on one of the three fields until the time is up. The machine strikes the field where it has seen you most often', 'Now the right field pays four coins. Count the lamps before you get greedy. And mind the dice!', 'It has learned your order too. The arrow shows where you went from here last time. Go somewhere else!'];
+  const TILE = [R('#0c3a48 #187890 #38b8d0 #98ecf4'), R('#4a3008 #a06c14 #e8b030 #ffe490'), R('#341058 #6c2cb0 #a460ec #dcb4ff')], COIN = R('#6a3c08 #c07c18 #f4c03c #fff0a0'), BOLT = R('#3c1480 #8848f0 #d0a8ff #ffffff');
+  const fieldAt = (A, i) => ({ x: A.x + FIELD[i][0], y: A.y + FIELD[i][1] }), standsOn = A => FIELD.findIndex((_, i) => farFrom(fieldAt(A, i), hero) < M9.r), count = (f, i) => f.seen.filter(q => q === i).length;
+  // the field with the most lamps, and among equals the one visited last
+  const favourite = f => { let b = -1; for (let i = 0; i < 3; i++) if (count(f, i) && (b < 0 || count(f, i) > count(f, b) || count(f, i) === count(f, b) && f.seen.lastIndexOf(i) > f.seen.lastIndexOf(b))) b = i; return b; };
+  // where the hero went the last time from the field they stand on now
+  const habit = f => { const l = f.all, now = l[l.length - 1]; for (let j = l.length - 2; j >= 0; j--) if (l[j] === now) return l[j + 1]; return -1; };
+  const targets = f => [...new Set([favourite(f), STAGE[f.stage].order ? habit(f) : -1])].filter(i => i >= 0);
+  // ---------------------------------------------------------------- dice roll straight through the arena, towards where the hero is
+  const die9 = () => own('die', () => sprite(44, 44, 22, 30, [box(0, 9, 0, 9, 9, 9, C.cream, { rd: 1.6, p: (x, y, z) => { const a = Math.abs(z) > 8.4 ? [x, y - 9] : Math.abs(x) > 8.4 ? [z, y - 9] : [x, z]; return [[0, 0], [-4.6, -4.6], [4.6, 4.6], [-4.6, 4.6], [4.6, -4.6]].some(([u, v]) => Math.hypot(a[0] - u, a[1] - v) < 1.7) ? HC.line : null; } })], { yaw: .5, zoom: 1.1 }));
+  const dice = function* (f) {
+    const { A } = f; yield* wait(.5 + Math.random() * .6); const side = Math.random() < .5 ? -1 : 1, x = A.x + side * 275, y = clamp(hero.y, A.y - 50, A.y + 75), o = { x, y }, g = Math.atan2((hero.y - y) * SQ, hero.x - x), lane = { type: 'lane', x, y, g, u0: 0, len: 540, w: 15, dash: 1 }; A.marks.push(lane);
+    yield* during(M9.dieWarn, k => { if (k > .55) lane.dash = 0; }); const d = { x, y, up: 0, hit: 0 }; A.dice.push(d); let u = 0; while (u < 540) { const dt = yield; u += M9.die * dt; Object.assign(d, ahead(o, g, u)); d.up = Math.abs(Math.sin(u * .045)) * 16; lane.u0 = u; if (!d.hit && farFrom(d, hero) < M9.dieHit) { d.hit = 1; hurt(d.x, d.y, .7); } } drop(A.marks, lane); drop(A.dice, d); burst(d.x, d.y, 10, WHITE, 16, 60);
+  };
+  // ---------------------------------------------------------------- the event itself
+  const title = f => { f.m.hp = Math.min(f.coins, ALL); $('foe').textContent = `The Mind Reader, round ${f.stage + 1} of 3: ${f.coins} of ${STAGE[f.stage].until} coins`; };
+  function strike(f, i) { const { A } = f, p = fieldAt(A, i); A.bolts.push({ ...p, t: 0 }); A.lights.push({ ...p, r: 260, t: 0, l: .6, c: [1, .7, 1.5] }); A.marks.unshift({ type: 'scorch', keep: 1, ...p, r: 40, l: 5 }); for (let k = 0; k < 3; k++) burst(p.x, p.y, 4 + k * 12, BOLT, 16, 90); }
+  const playing = function* (f) {
+    const { A } = f; f.last = true; /* no finale of the usual kind */ f.m.hits = ALL; f.coins = 0; f.seen = []; f.all = []; f.stage = 0; title(f); GUARD9.tell(f, 'The old machine wakes up. "A new player! Nobody has ever surprised me"', 3); yield* wait(2.8);
+    for (const [n, s] of STAGE.entries()) {
+      f.stage = n; f.pay = s.pay; title(f); GUARD9.tell(f, TOLD[n], 6.5); yield* wait(n ? 2.6 : 1.2);
+      while (f.coins < s.until) {
+        f.open = 1; for (let i = 0; i < s.dice; i++) task(dice(f)); yield* during(s.time, k => { f.k = k; }); f.open = 0; f.k = 0;
+        const at = standsOn(A), l = targets(f); for (const i of l) strike(f, i); if (l.length) shake(5);
+        if (at < 0) GUARD9.tell(f, 'You stood on no field: no coins, and nothing to remember', 2.4);
+        else if (l.includes(at)) { const p = fieldAt(A, at); hurt(p.x, p.y + 4, .8); if (f.lost) return; GUARD9.tell(f, at === favourite(f) ? `"I knew it! You like the ${NAME[at]} field best"` : `"I knew it! From there you always go to the ${NAME[at]} field"`, 2.6); }
+        else { const p = fieldAt(A, at); f.coins += f.pay[at]; for (let i = 0; i < f.pay[at]; i++) A.coins.push({ x: p.x + (i - (f.pay[at] - 1) / 2) * 14, y: p.y, t: -i * .12 }); burst(p.x, p.y, 20, COIN.slice(1), 16, 60); title(f); GUARD9.tell(f, l.length ? ['"Hm. I did not expect that"', '"Missed! How did you know?"', '"That is not like you at all!"'][f.all.length % 3] : '"Aha. I will remember that"', 2.2); }
+        if (at >= 0) { f.all.push(at); f.seen.push(at); if (f.seen.length > M9.keep) f.seen.shift(); } yield* wait(M9.after);
+      }
+      if (n < 2) { if (f.hearts < M9.hearts) { f.hearts = Math.min(M9.hearts, f.hearts + 2); burst(hero.x, hero.y, 30, RED.slice(2), 14, 40); } GUARD9.tell(f, n ? '"Impossible. Then I must look more closely"' : '"Beginner\'s luck. Let us raise the stakes"', 2.4); yield* wait(2.4); }
+    }
+    f.open = 0; GUARD9.tell(f, '"I have watched you the whole time, and I still do not know what you will do next..."', 3); for (let i = 0; i < 5; i++) { burst(A.x + HOUSE[0] + (Math.random() - .5) * 40, A.y + HOUSE[1] + 8, 30 + Math.random() * 50, SMOKE, 16, 50); shake(3); yield* wait(.5); }
+    AWAKE.add(A.boss); keepAwake(); A.won = T; flash = .5; A.msg = 'The machine gives up. Whoever has a habit can be read, so against somebody who watches it pays to be hard to predict. Stoxel ' + A.guard + ' wakes up!'; A.msgT = T + 12; const s = GUARD9.stoneOf(A); for (let i = 0; i < 4; i++) burst(s.x, s.y, 10 + i * 16, COIN.slice(1), 22, 90); stop(true);
+  };
+  // ---------------------------------------------------------------- pictures
+  const IRON = R('#15161e #262a36 #3e4454 #5e6678 #8a92a0 #b8bec4'), BRASS = R('#3a2210 #6e4418 #a87428 #d8a848 #f4d88c');
+  const house9 = on => own('reader' + (on ? 1 : 0), () => sprite(130, 170, 65, 140, [box(0, 5, 0, 24, 5, 15, IRON, { rd: 1 }), box(0, 31, 0, 18, 22, 11, IRON, { rd: 1.4, p: (x, y, z) => z > 9 && Math.abs(Math.abs(x) - 14) < 1 ? BRASS : z > 9 && y < 20 && Math.abs(x) < 10 && Math.abs((y + 40) % 3) < 1 ? HC.line : null }), ring(0, 38, 11, 9.5, 1.9, BRASS), ball(0, 38, 9, [8.4, 8.4, 5], on ? BOLT : IRON.slice(0, 3), { e: on ? 1 : 0, p: (x, y, z) => z > 11 && Math.hypot(x, y - 38) < 3 ? HC.line : null }), box(0, 55, 0, 14, 3, 9, BRASS, { rd: .8 }), ...[-9, 0, 9].flatMap((x, i) => [limb(V(x, 57, 0), V(x, 63, 0), 1.2, 1.2, IRON), ball(x, 66, 0, 3.4, on ? TILE[i] : IRON.slice(0, 3), { e: on ? 1 : 0 })]), ...[-1, 1].flatMap(q => [limb(V(q * 18, 42, 0), V(q * 28, 34, 3), 2.6, 2.2, IRON), limb(V(q * 28, 34, 3), V(q * 27, 22, 8), 2.2, 1.8, BRASS), ball(q * 27, 20, 8, 3.4, IRON)])], { yaw: 0, pitch: .32, zoom: 1.35 }));
+  const coin9 = (X, Y, t) => { const w = Math.abs(Math.cos(t)) * 6.6 + 1; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) { const d = Math.hypot(i / w, j / 7.6); if (d < 1) px(Math.round(X + i), Math.round(Y + j), COIN[d > .78 ? 0 : d > .55 ? 1 : i < 0 ? 3 : 2], 1, 255); } };
+  Object.assign(FIGHTS, { reader: {
+    hits: ALL, size: 1, hearts: M9.hearts, guard: 1, event: 1, rest: '"I told you so," says the machine. Take a break, and try to be less like yourself!',
+    warm() { task9.push(() => house9(0), () => house9(1), die9); },
+    props(A) { A.dice = []; A.coins = []; A.bolts = []; return []; },
+    left() { const { A } = fight; return within(A, hero) > 1.45; },
+    main: playing,
+    always(f, dt) { if ((f.noteT -= dt) <= 0) f.note = ''; },
+    idle(A, dt) { for (const l of [A.coins, A.bolts]) for (let i = l.length; i--;) if ((l[i].t += dt) > (l === A.coins ? 1 : .4)) l.splice(i, 1); },
+    say(A) { if (fight?.A === A) return fight.note; if (A.msgT > T) return A.msg; if (A.over) return Math.hypot(hero.x - A.x - HOUSE[0], hero.y - A.y - HOUSE[1] - 26) < 44 ? 'The machine is silent. Its last card says: no idea' : GUARD9.sayAfter(A); return hero.x > A.x + 300 && hero.x < A.x + 520 && Math.abs(hero.y - A.y) < 90 ? 'A machine waits in the arena. It says it knows what you will do before you do' : ''; },
+    floor(A) {
+      const f = fight?.A === A ? fight : null, lit9 = f?.pay && !f.lost; for (let i = 0; i < 3; i++) { const p = fieldAt(A, i), c = TILE[i], r = M9.r, here = f && farFrom(p, hero) < r, turn = f?.open ? f.k * TAU : 0;
+        ground(p.x - r, p.y - r / SQ, p.x + r, p.y + r / SQ, (X, Y, q) => { const a = X - p.x, b = (Y - p.y) * SQ, d = Math.hypot(a, b); if (d > r) return; if (!lit9) { if (d > r - 3) glowing(q, c[1], A.over ? 90 : 150, 0); return; } if (d > r - 4) return glowing(q, c[(Math.atan2(a, -b) + TAU) % TAU < turn ? 3 : 1], 235, 1); if (here || d < r - 9 && d > r - 11) glowing(q, c[2], here ? 90 : 120, 4); }); }
+      // the arrow: where the hero went last time from here
+      if (f?.open && STAGE[f.stage].order) { const now = f.all[f.all.length - 1], to = habit(f); if (to >= 0) { const a = fieldAt(A, now), b = fieldAt(A, to); if (now === to) { ground(a.x - 30, a.y - 26, a.x + 30, a.y + 26, (X, Y, q) => { const d = Math.hypot(X - a.x, (Y - a.y) * SQ); if (d > 21 && d < 27 && (Math.atan2(Y - a.y, X - a.x) + TAU + T * 3) % 2.1 < 1.5) glowing(q, RED[3], 230, 1); }); } else { const g = aim(a, b), L = farFrom(a, b), c = Math.cos(g), s = Math.sin(g); ground(Math.min(a.x, b.x) - 12, Math.min(a.y, b.y) - 12, Math.max(a.x, b.x) + 12, Math.max(a.y, b.y) + 12, (X, Y, q) => { const u = (X - a.x) * c + (Y - a.y) * SQ * s, v = Math.abs((Y - a.y) * SQ * c - (X - a.x) * s); if (u < 34 || u > L - 14) return; const tip = L - 14 - u; if (tip < 22 ? v < tip * .62 : v < 3.5 && ((u - T * 60) % 18 + 18) % 18 < 11) glowing(q, RED[3], 230, 1); }); } } }
+    },
+    draw(A, live) {
+      const f = fight?.A === A ? fight : null, hx = A.x + HOUSE[0], hy = A.y + HOUSE[1], pic = house9(f ? 1 : 0); GUARD9.shadow(pic, hx, hy); live.push({ y: hy + 10, f: () => blit(pic, hx, hy, 0, 245) });
+      if (f?.pay) for (let i = 0; i < 3; i++) { const p = fieldAt(A, i), z = yOf(p.x, p.y), n = f.pay[i];
+        // the coins it pays, and above them the lamps: one for every visit the machine remembers
+        if (f.open) for (let k = 0; k < n; k++) live.push({ y: p.y - 24, f: () => coin9(p.x - camX + (k - (n - 1) / 2) * 18, p.y - z - camY - 30 + Math.sin(T * 3 + k) * 2, T * 3 + k) });
+        const c = count(f, i), red = f.stage === 0 && favourite(f) === i, last = f.seen[f.seen.length - 1] === i; live.push({ y: p.y - 23, f: () => { for (let k = 0; k < M9.keep; k++) { const X = p.x - camX + (k - 2) * 17, Y = p.y - z - camY - 58, on = k < c && !(last && k === c - 1 && T * 3 % 1 > .6); disc(X, Y, 7, IRON[0], 0); disc(X, Y, 5.6, on ? (red ? RED[2] : COIN[2]) : IRON[2], on ? 1 : 0); if (on) disc(X - 1.5, Y - 1.5, 2, red ? RED[4] : COIN[3], 1); } } }); }
+      for (const d of A.dice || []) { GUARD9.shadow(die9(), d.x, d.y); live.push({ y: d.y, f: () => stamp(die9(), d.x, d.y, d.up) }); }
+      for (const q of A.coins || []) if (q.t > 0) live.push({ y: 1e8, f: () => coin9(lerp(q.x, hero.x, q.t * q.t) - camX, lerp(q.y, hero.y, q.t * q.t) - yOf(q.x, q.y) - camY - 30 - Math.sin(q.t * Math.PI) * 46, T * 14) });
+      for (const b of A.bolts || []) live.push({ y: b.y + 2, f: () => { let X = b.x - camX; const Y = b.y - yOf(b.x, b.y) - camY, w = 5 * (1 - b.t / .4); for (let j = 0; j < 320; j++) { if (j % 13 === 0) X += (ih(j, b.t * 30 | 0) - .5) * 24 * Math.min(1, j / 40); for (let i = -w - 2 | 0; i <= w + 2; i++) px(Math.round(X + i), Math.round(Y - j), BOLT[Math.abs(i) < w * .5 ? 3 : Math.abs(i) < w ? 2 : 1], 1, 255); } } });
+      // the people of the city come to watch and hop when something happens
+      if (f) for (let i = 0; i < 26; i++) { const g = Math.PI * (1.06 + .88 * (i + .5) / 26), e = [.66, .76, .86][i % 3], x = Math.round(A.x + Math.cos(g) * 560 * e), y = Math.round(A.y + Math.sin(g) * 330 * e), s = SPR['stocha man' + i % 4]; if (!s || Math.abs(x - camX - W / 2) > W / 2 + 30) continue; const hop = f.open ? 0 : Math.max(0, Math.sin(T * 11 + i * 1.9)) * 7; live.push({ y, f: () => blit(s, x, y, 0, 225, Math.round(hop)) }); }
+    },
+    lights(A) { const z = yOf(A.x, A.y); if (A.over) return GUARD9.stoneLight(A); if (fight?.A !== A) return [[A.x + HOUSE[0], A.y + HOUSE[1] + 20, 40 + z, 90, .24, .12, .4]]; return [[A.x, A.y + 20, 90 + z, 360, .34, .32, .4], [A.x + HOUSE[0], A.y + HOUSE[1] + 20, 50 + z, 150, .5, .3, .9], ...FIELD.map((_, i) => { const p = fieldAt(A, i), c = TILE[i][2]; return [p.x, p.y, 24 + z, 120, (c & 255) / 560, (c >> 8 & 255) / 560, (c >> 16 & 255) / 560]; })]; },
   } });
 }
 // ---------------------------------------------------------------- drawing one frame
