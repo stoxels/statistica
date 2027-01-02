@@ -12,7 +12,7 @@
   canvas { display: block; width: 100%; image-rendering: pixelated; background: #0a0812; }
   #name { position: absolute; left: 0; right: 0; top: 9%; text-align: center; font: 600 clamp(20px, 3.4vw, 42px) Georgia, serif; letter-spacing: .04em; color: #f6ead0; text-shadow: 0 2px 0 #1c1024, 0 0 18px #000; opacity: 0; transition: opacity .7s; pointer-events: none; }
   #world { position: absolute; left: 19%; right: 19%; top: 9%; text-align: center; text-wrap: balance; font: 600 clamp(22px, 4.2vw, 54px)/1.15 Georgia, serif; letter-spacing: .05em; color: #fbeecb; text-shadow: 0 3px 0 #1c1024, 0 0 26px #000, 0 0 8px #000; opacity: 0; transition: opacity .9s; pointer-events: none; }
-  #world small { display: block; font-size: .36em; letter-spacing: .3em; text-transform: uppercase; color: #e6b455; } #world b { font-weight: 600; } #world b::after { content: ''; display: block; width: 34%; height: 2px; margin: .18em auto 0; background: linear-gradient(90deg, transparent, #e6b455, transparent); }
+  #world b { font-weight: 600; } #world b::after { content: ''; display: block; width: 34%; height: 2px; margin: .18em auto 0; background: linear-gradient(90deg, transparent, #e6b455, transparent); }
   #life { position: absolute; left: 50%; top: 3%; transform: translateX(-50%); width: 38%; text-align: center; font: 600 clamp(13px, 1.5vw, 20px) Georgia, serif; color: #f6ead0; text-shadow: 0 2px 0 #1c1024; opacity: 0; transition: opacity .5s; pointer-events: none; }
   #life div { height: 12px; margin-top: 3px; background: #1c1024; border: 2px solid #1c1024; outline: 1px solid #8a6c58; }
   #bar { display: block; height: 100%; width: 100%; background: linear-gradient(#ff7a5c, #c0282c 55%, #7c1424); }
@@ -16962,7 +16962,7 @@ function worldName(dt) {
   titleT9 -= dt; const e = $('world'); if (titleT9 <= 1 || fight) e.style.opacity = 0; // faded out before the name of the place follows
    if (inWorld9 && frameNo % 6) return; const w = worldHere(); if (!w || w.id === inWorld9 || fight) { newWorld9 = T; return; }
   // not at once: whoever only steps over the edge and back again sees nothing
-  if (inWorld9 && T - newWorld9 < .7) return; inWorld9 = w.id; titleT9 = 5.4; nameT = 0; $('name').style.opacity = 0; e.replaceChildren(Object.assign(document.createElement('small'), { textContent: w.nr && w.id !== 'caves' ? 'World ' + w.nr : w.nr ? 'Below the ground' : 'Where it begins' }), Object.assign(document.createElement('b'), { textContent: w.name })); e.style.opacity = 1;
+  if (inWorld9 && T - newWorld9 < .7) return; inWorld9 = w.id; titleT9 = 5.4; nameT = 0; $('name').style.opacity = 0; e.replaceChildren(Object.assign(document.createElement('b'), { textContent: w.name })); e.style.opacity = 1;
 }
 // ---------------------------------------------------------------- the buttons below the picture
 if (DEEP9) { $('weather').style.display = 'none'; $('times').querySelector('[data-time=auto]').remove(); }

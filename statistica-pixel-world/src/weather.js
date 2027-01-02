@@ -64,7 +64,7 @@ function worldName(dt) {
   titleT9 -= dt; const e = $('world'); if (titleT9 <= 1 || fight) e.style.opacity = 0; // faded out before the name of the place follows
    if (inWorld9 && frameNo % 6) return; const w = worldHere(); if (!w || w.id === inWorld9 || fight) { newWorld9 = T; return; }
   // not at once: whoever only steps over the edge and back again sees nothing
-  if (inWorld9 && T - newWorld9 < .7) return; inWorld9 = w.id; titleT9 = 5.4; nameT = 0; $('name').style.opacity = 0; e.replaceChildren(Object.assign(document.createElement('small'), { textContent: w.nr && w.id !== 'caves' ? 'World ' + w.nr : w.nr ? 'Below the ground' : 'Where it begins' }), Object.assign(document.createElement('b'), { textContent: w.name })); e.style.opacity = 1;
+  if (inWorld9 && T - newWorld9 < .7) return; inWorld9 = w.id; titleT9 = 5.4; nameT = 0; $('name').style.opacity = 0; e.replaceChildren(Object.assign(document.createElement('b'), { textContent: w.name })); e.style.opacity = 1;
 }
 // ---------------------------------------------------------------- the buttons below the picture
 if (DEEP9) { $('weather').style.display = 'none'; $('times').querySelector('[data-time=auto]').remove(); }
